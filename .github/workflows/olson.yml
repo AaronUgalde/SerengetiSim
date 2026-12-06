@@ -1,0 +1,79 @@
+# Corre un diseño de la réplica de Olson repartido en muchos trabajos de GitHub Actions.
+# Lanzar: gh workflow run olson.yml -f design=experiments/olson_retina.json
+# Bajar:  scripts/gh_fetch.sh            (la última corrida) o scripts/gh_fetch.sh <run-id>
+name: olson
+on:
+  workflow_dispatch:
+    inputs:
+      design:
+        description: "Diseño (JSON en experiments/)"
+        required: true
+        default: experiments/olson_retina.json
+      seeds_per_job:
+        description: "Semillas por trabajo (cada trabajo tiene 4 núcleos)"
+        default: "4"
+      gens:
+        description: "Sobrescribe 'gens' del diseño (vacío = el del diseño)"
+        default: ""
+
+run-name: olson ${{ inputs.design }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      name: ${{ steps.m.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: |
+          echo "matrix=$(python3 scripts/gh_matrix.py '${{ inputs.design }}' '${{ inputs.seeds_per_job }}')" >> "$GITHUB_OUTPUT"
+          echo "name=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["name"])' '${{ inputs.design }}')" >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar
+        run: make build/olson
+      - name: Correr ${{ matrix.cond }} semillas ${{ matrix.seeds }}
+        run: |
+          design='${{ inputs.design }}'
+          if [ -n '${{ inputs.gens }}' ]; then
+            python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); d["gens"]=int(sys.argv[2]); json.dump(d,open(sys.argv[1],"w"))' "$design" '${{ inputs.gens }}'
+          fi
+          python3 scripts/run_olson.py "$design" --conditions '${{ matrix.cond }}' --seeds '${{ matrix.seeds }}' --jobs "$(nproc)" --no-summary
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: part-${{ matrix.cond }}-${{ matrix.seeds }}
+          path: runs/${{ needs.plan.outputs.name }}/
+          retention-days: 30
+
+  summary:
+    needs: [plan, run]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          merge-multiple: true
+          path: runs/${{ needs.plan.outputs.name }}/
+      - name: Resumen
+        run: |
+          python3 scripts/run_olson.py '${{ inputs.design }}' --summary-only | tee summary.txt
+          { echo '```'; cat summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          cp summary.txt runs/${{ needs.plan.outputs.name }}/summary.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ needs.plan.outputs.name }}
+          path: runs/${{ needs.plan.outputs.name }}/
+          retention-days: 90

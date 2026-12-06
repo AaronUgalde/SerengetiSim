@@ -1,0 +1,5 @@
+build/
+runs/
+viewer/sim.js
+viewer/sim.wasm
+__pycache__/

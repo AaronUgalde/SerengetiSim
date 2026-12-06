@@ -1,0 +1,12 @@
+{
+  "name": "olson_replica",
+  "config": "configs/olson.cfg",
+  "replicates": 15,
+  "gens": 600,
+  "pop": 60,
+  "conditions": {
+    "sin_confusion": {"set": {"confusion": 0}},
+    "con_confusion": {"set": {"confusion": 1}},
+    "con_confusion_coevo_angulo": {"set": {"confusion": 1}, "evolve_pred_angle": 1}
+  }
+}

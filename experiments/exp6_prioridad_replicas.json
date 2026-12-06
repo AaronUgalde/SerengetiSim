@@ -1,0 +1,7 @@
+{
+  "name": "exp6_prioridad_replicas",
+  "base": "configs/base.cfg",
+  "replicates": 20,
+  "factors": {"confusion": [0, 1]},
+  "set": {"ticks": 400000, "patchy": 1, "boids_mode": "priority", "prey_init_coh": 0.3, "prey_init_align": 1.0, "snapshot_every": 10000}
+}

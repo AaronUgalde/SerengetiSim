@@ -1,0 +1,178 @@
+#include "controller.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <stdexcept>
+
+namespace {
+constexpr float PI = 3.14159265358979f;
+
+inline float wrap_angle(float a) {
+    while (a > PI) a -= 2 * PI;
+    while (a < -PI) a += 2 * PI;
+    return a;
+}
+inline float rel_angle(float vx, float vy, float h) { return wrap_angle(std::atan2(vy, vx) - h); }
+inline void add_unit(float& vx, float& vy, float x, float y, float w) {
+    float n = std::sqrt(x * x + y * y);
+    if (n > 1e-6f) { vx += w * x / n; vy += w * y / n; }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Fase 1: reglas tipo Couzin/boids con pesos genéticos.
+class BoidsController : public Controller {
+public:
+    const char* name() const override { return "boids"; }
+
+    Action decide(const Perception& p, Agent& a, const Params& P, Rng& rng, float*) const override {
+        const auto& b = a.g.b;
+        float vx = 0, vy = 0;
+        bool urgent = false;
+        Action act;
+        // boids_mode=priority (solo presa, estilo zonas de Couzin): con hambre y sin depredador a la vista
+        // la manada no tira del rumbo; manda el pasto. Saciada o amenazada, cohesión y alineación cuentan.
+        float flock = 1.f;
+        if (P.boids_mode == "priority" && a.kind == PREY && p.n_enemy == 0 && p.energy_frac < P.prio_hunger)
+            flock = 0.f;
+        if (p.n_kin > 0 && flock > 0) {
+            add_unit(vx, vy, p.kin_cx, p.kin_cy, flock * b[G_COH]);
+            add_unit(vx, vy, p.kin_hx, p.kin_hy, flock * b[G_ALIGN]);
+        }
+        vx += b[G_SEP] * p.sep_x;
+        vy += b[G_SEP] * p.sep_y;
+        if (a.kind == PREY) {
+            vx += b[G_FOOD] * p.food_vx;
+            vy += b[G_FOOD] * p.food_vy;
+            if (p.n_enemy > 0 && p.enemy_d < b[G_FLEEDIST]) {
+                add_unit(vx, vy, -p.enemy_x, -p.enemy_y, b[G_FLEE] * (1.5f - p.enemy_d / b[G_FLEEDIST]));
+                urgent = true;
+            }
+        } else if (p.n_enemy > 0) {
+            add_unit(vx, vy, p.enemy_x, p.enemy_y, b[G_CHASE]);
+            urgent = b[G_CHASE] > 0.05f;
+            act.attack = true;
+        }
+        // deriva aleatoria suave para que nadie quede inmóvil sin estímulos
+        vx += 0.15f * a.hx;
+        vy += 0.15f * a.hy;
+        float desired = std::atan2(vy, vx);
+        float diff = wrap_angle(desired - a.h);
+        act.turn = std::clamp(diff / (float)P.max_turn + (float)rng.normal() * 0.3f, -1.f, 1.f);
+        float cruise = b[G_CRUISE];
+        if (a.kind == PREY && p.food_here > 0.3f * P.grass_max) cruise *= 0.3f;  // pastar despacio
+        act.throttle = urgent ? 1.f : cruise;
+        return act;
+    }
+};
+
+// ---------------------------------------------------------------------------------------------
+// Fase 2: red recurrente pequeña con pesos evolutivos y conexiones que se encienden/apagan.
+class NeuralController : public Controller {
+public:
+    const char* name() const override { return "neural"; }
+    int trace_size() const override { return nn::NI + nn::NH + nn::NO; }
+
+    void init_brain(Genome& g, int kind, Rng& rng, bool seeded = true) const override {
+        using namespace nn;
+        g.w.assign(NW, 0.f);
+        g.on.assign(NW, 0);
+        for (int k = 0; k < NW; k++) {
+            g.w[k] = (float)(rng.normal() * 0.5);
+            g.on[k] = rng.uni() < 0.05 ? 1 : 0;  // pocas conexiones aleatorias de partida
+        }
+        if (!seeded) return;  // cerebro al azar, como los de Olson et al.
+        // Semilla mínima viable sin reglas de manada: buscar comida/presa y huir.
+        auto io = [&](int in, int out, float w) { g.w[W_IO + in * NO + out] = w; g.on[W_IO + in * NO + out] = 1; };
+        if (kind == PREY) {
+            io(12, 0, 3.f);   // food_lr -> girar hacia el pasto
+            io(9, 0, -3.f);   // enemy_sin -> girar lejos del depredador
+            io(0, 1, -0.5f);  // bias -> crucero lento
+            io(8, 1, 3.f);    // enemigo visto -> acelerar
+            io(0, 2, -2.f);   // no atacar
+        } else {
+            io(9, 0, 3.f);    // girar hacia la presa
+            io(0, 1, 0.f);
+            io(8, 1, 3.f);
+            io(0, 2, 2.f);    // atacar
+        }
+    }
+
+    void reset(Agent& a) const override { a.hstate.assign(nn::NH, 0.f); }
+
+    Action decide(const Perception& p, Agent& a, const Params& P, Rng&, float* trace) const override {
+        using namespace nn;
+        float in[NI];
+        float R = a.g.b[G_VRANGE];
+        in[0] = 1;
+        const bool retina = P.pred_retina && a.kind == PRED;
+        if (retina) {
+            // retina tipo Olson: solo sabe en qué sectores hay presas, no cuál está más cerca ni a qué distancia
+            for (int k = 0; k < 12; k++) in[1 + k] = (p.retina >> k) & 1u;
+            in[13] = in[14] = in[15] = 0;
+        } else {
+        in[1] = std::min(1.f, p.n_kin / 5.f);
+        if (p.n_kin > 0) {
+            float ang = rel_angle(p.kin_cx, p.kin_cy, a.h);
+            in[2] = std::sin(ang);
+            in[3] = std::cos(ang);
+            in[4] = std::min(1.f, std::sqrt(p.kin_cx * p.kin_cx + p.kin_cy * p.kin_cy) / R);
+            in[5] = std::sin(rel_angle(p.kin_hx, p.kin_hy, a.h));
+            in[6] = std::min(1.f, p.near_kin_d / R);
+            in[7] = std::sin(rel_angle(p.near_kin_x, p.near_kin_y, a.h));
+        } else {
+            in[2] = in[3] = in[5] = in[7] = 0;
+            in[4] = in[6] = 1;
+        }
+        if (p.n_enemy > 0) {
+            float ang = rel_angle(p.enemy_x, p.enemy_y, a.h);
+            in[8] = 1;
+            in[9] = std::sin(ang);
+            in[10] = std::cos(ang);
+            in[11] = std::min(1.f, p.enemy_d / R);
+        } else {
+            in[8] = in[9] = in[10] = 0;
+            in[11] = 1;
+        }
+        in[12] = (p.food_l - p.food_r) / (float)P.grass_max;
+        in[13] = p.food_here / (float)P.grass_max;
+        in[14] = p.energy_frac;
+        in[15] = std::min(1.f, p.n_enemy / 5.f);
+        }
+
+        const auto& w = a.g.w;
+        const auto& on = a.g.on;
+        if (a.hstate.size() != (size_t)NH) a.hstate.assign(NH, 0.f);
+        float hid[NH], out[NO] = {0, 0, 0};
+        for (int k = 0; k < NH; k++) {
+            float s = 0;
+            for (int i = 0; i < NI; i++) { int ix = W_IH + i * NH + k; if (on[ix]) s += in[i] * w[ix]; }
+            for (int j = 0; j < NH; j++) { int ix = W_HH + j * NH + k; if (on[ix]) s += a.hstate[j] * w[ix]; }
+            hid[k] = std::tanh(s);
+        }
+        for (int o = 0; o < NO; o++) {
+            for (int k = 0; k < NH; k++) { int ix = W_HO + k * NO + o; if (on[ix]) out[o] += hid[k] * w[ix]; }
+            for (int i = 0; i < NI; i++) { int ix = W_IO + i * NO + o; if (on[ix]) out[o] += in[i] * w[ix]; }
+        }
+        std::copy(hid, hid + NH, a.hstate.begin());
+        Action act;
+        act.turn = std::tanh(out[0]);
+        act.throttle = 1.f / (1.f + std::exp(-out[1]));
+        act.attack = out[2] > 0;
+        if (retina) { act.throttle = 1.f; act.attack = true; }  // Olson: velocidad constante, captura al contacto
+        if (trace) {
+            std::copy(in, in + NI, trace);
+            std::copy(hid, hid + NH, trace + NI);
+            trace[NI + NH] = act.turn;
+            trace[NI + NH + 1] = act.throttle;
+            trace[NI + NH + 2] = out[2];
+        }
+        return act;
+    }
+};
+}  // namespace
+
+std::unique_ptr<Controller> make_controller(const std::string& name) {
+    if (name == "boids") return std::make_unique<BoidsController>();
+    if (name == "neural") return std::make_unique<NeuralController>();
+    throw std::runtime_error("controlador desconocido: " + name);
+}

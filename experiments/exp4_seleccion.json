@@ -1,0 +1,7 @@
+{
+  "name": "exp4_seleccion",
+  "base": "configs/base.cfg",
+  "replicates": 5,
+  "factors": {"confusion": [0, 1]},
+  "set": {"ticks": 200000, "patchy": 1, "prey_init_coh": 0.3, "prey_init_align": 1.0}
+}

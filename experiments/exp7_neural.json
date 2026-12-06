@@ -1,0 +1,8 @@
+{
+  "name": "exp7_neural",
+  "base": "configs/base.cfg",
+  "replicates": 15,
+  "factors": {"confusion": [0, 1]},
+  "set": {"ticks": 400000, "patchy": 1, "controller": "neural", "snapshot_every": 10000,
+          "neural_log_every": 2000, "neural_log_sample": 50}
+}

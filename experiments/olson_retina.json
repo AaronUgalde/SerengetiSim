@@ -1,0 +1,11 @@
+{
+  "name": "olson_retina",
+  "config": "configs/olson.cfg",
+  "replicates": 10,
+  "gens": 1200,
+  "pop": 60,
+  "conditions": {
+    "sin_confusion": {"set": {"confusion": 0, "controller": "neural", "pred_controller": "neural", "pred_retina": 1, "nn_seed_brain": 0}},
+    "con_confusion": {"set": {"confusion": 1, "controller": "neural", "pred_controller": "neural", "pred_retina": 1, "nn_seed_brain": 0}}
+  }
+}

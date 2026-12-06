@@ -1,0 +1,13 @@
+{
+  "name": "exp3_escala_competencia",
+  "base": "configs/base.cfg",
+  "replicates": 5,
+  "factors": {
+    "confusion": [0, 1],
+    "pasto": [
+      {"label": "fino20", "grass_cell": 20, "grass_max": 5},
+      {"label": "grueso50", "grass_cell": 50, "grass_max": 31.25}
+    ]
+  },
+  "set": {"ticks": 200000, "patchy": 1, "prey_init_coh": 0.3, "prey_init_align": 1.0}
+}
