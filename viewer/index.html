@@ -207,7 +207,16 @@
             <option value="noconf">evolucionado sin confusión</option>
             <option value="naive">sin manada (cohesión 0)</option>
           </optgroup>
-          <optgroup label="Redes coevolucionadas (depredador con retina)">
+          <optgroup label="Olson 2013 · retinas completas (gen 1200)">
+            <option value="rn2013_conf">con confusión · enjambre (densidad 8.9)</option>
+            <option value="rn2013_noconf">sin confusión · dispersas (0.4)</option>
+          </optgroup>
+          <optgroup label="Olson 2016 · visión del depredador coevoluciona (gen 1200)">
+            <option value="rn2016_conf_enjambre">con confusión · visión 60°, enjambre (5.0)</option>
+            <option value="rn2016_conf_estrecho">con confusión · visión 46°, dispersas (0.5)</option>
+            <option value="rn2016_noconf">sin confusión · visión 133° (0.5)</option>
+          </optgroup>
+          <optgroup label="Presa neural + depredador con retina">
             <option value="retina1200_conf">neural · con confusión · gen 1200</option>
             <option value="retina1200_noconf">neural · sin confusión · gen 1200</option>
             <option value="retina_conf">neural · con confusión · gen 200</option>
@@ -295,8 +304,15 @@ const $ = id => document.getElementById(id);
 const SEASONS = ['N', 'E', 'S', 'O'];
 const S = 9;          // floats por agente en el arreglo normalizado (igual que sim_agents)
 const FOOT = 46;      // franja inferior del lienzo del mundo: leyenda, escala y pie
-const NI = 16, NH = 8, NO = 3;
-const W_IH = 0, W_HH = W_IH + NI*NH, W_HO = W_HH + NH*NH, W_IO = W_HO + NH*NO, NW = W_IO + NI*NO;
+// Arquitecturas de red: "neural" (16 entradas procesadas, 3 salidas) y "retina" (Olson 2013: sesgo + 12 sectores con
+// congéneres + 12 con enemigos, una salida: girar). Se reconocen por el número de pesos.
+function mkLayout(NI, NH, NO, ctrl) {
+  const W_IH = 0, W_HH = W_IH + NI*NH, W_HO = W_HH + NH*NH, W_IO = W_HO + NH*NO, NW = W_IO + NI*NO;
+  return { NI, NH, NO, W_IH, W_HH, W_HO, W_IO, NW, ctrl };
+}
+const LAYOUTS = [mkLayout(16, 8, 3, 'neural'), mkLayout(25, 8, 1, 'retina')];
+const layoutFor = nw => LAYOUTS.find(L => L.NW === nw) || null;
+const { NI, NH, NO, W_IH, W_HH, W_HO, W_IO, NW } = LAYOUTS[0];
 const GENE_NAMES = ['alcance visual', 'semiángulo visual', 'velocidad', 'cría (fr. energía)', 'armadura', 'cohesión',
   'alineación', 'separación', 'dist. separación', 'comida', 'dist. huida', 'huida', 'persecución', 'crucero'];
 const IN_NAMES = ['sesgo', 'n.º congéneres', 'centroide · sen', 'centroide · cos', 'dist. centroide', 'rumbo medio · sen',
@@ -524,7 +540,7 @@ function chartParams() {
 
 // ---------------------------------------------------------------- redes neuronales
 // net: { kind, retina, genes, w, on, nw, trace (o null), id }
-function netLayout(W, H, live) {
+function netLayout(W, H, live, NI, NH, NO) {
   const pt = 14, pb = 14, ih = H - pt - pb;
   const inX = live ? 150 : 118, outX = W - 92, hidX = Math.round((inX + outX) / 2 - 8);
   const span = ih * 0.62;
@@ -532,12 +548,13 @@ function netLayout(W, H, live) {
     inX, outX, hidX, pt, pb,
     yi: i => pt + i * ih / (NI - 1),
     yh: k => H/2 + (k - (NH - 1)/2) * span / (NH - 1),
-    yo: o => H/2 + (o - 1) * span / 3,
+    yo: o => H/2 + (o - (NO - 1)/2) * span / 3,
   };
 }
 function drawNet(x, W, H, net) {
   paper(x, W, H);
-  const live = !!net.trace, tr = net.trace, Lr = netLayout(W, H, live), w = net.w, on = net.on;
+  const { NI, NH, NO, W_IH, W_HH, W_HO, W_IO } = net.L;
+  const live = !!net.trace, tr = net.trace, Lr = netLayout(W, H, live, NI, NH, NO), w = net.w, on = net.on;
   const act = { i: i => tr ? tr[i] : 0, h: k => tr ? tr[NI + k] : 0, o: o => tr ? tr[NI + NH + o] : 0 };
   const used = { i: new Array(NI).fill(false), h: new Array(NH).fill(false), o: new Array(NO).fill(false) };
   const edges = [];
@@ -545,7 +562,12 @@ function drawNet(x, W, H, net) {
   for (let j = 0; j < NH; j++) for (let k = 0; k < NH; k++) { const ix = W_HH + j*NH + k; if (on[ix]) { edges.push(['hh', j, k, w[ix]]); used.h[j] = used.h[k] = true; } }
   for (let k = 0; k < NH; k++) for (let o = 0; o < NO; o++) { const ix = W_HO + k*NO + o; if (on[ix]) { edges.push(['ho', k, o, w[ix]]); used.h[k] = used.o[o] = true; } }
   for (let i = 0; i < NI; i++) for (let o = 0; o < NO; o++) { const ix = W_IO + i*NO + o; if (on[ix]) { edges.push(['io', i, o, w[ix]]); used.i[i] = used.o[o] = true; } }
-  if (net.retina) {
+  if (net.L.ctrl === 'retina' && net.kind === 1) {
+    // depredador del controlador retina: la capa de congéneres (entradas 1–12) siempre vale 0 (hay un solo depredador)
+    for (let e = edges.length - 1; e >= 0; e--) if ((edges[e][0] === 'ih' || edges[e][0] === 'io') && edges[e][1] >= 1 && edges[e][1] <= 12) edges.splice(e, 1);
+    for (let i = 1; i <= 12; i++) used.i[i] = false;
+  }
+  if (net.retina && net.L.ctrl === 'neural') {
     // depredador con retina: las entradas 13–15 valen siempre 0; sus conexiones no tienen efecto y no se dibujan
     for (let e = edges.length - 1; e >= 0; e--) if ((edges[e][0] === 'ih' || edges[e][0] === 'io') && edges[e][1] >= 13) edges.splice(e, 1);
     for (let i = 13; i < NI; i++) used.i[i] = false;
@@ -580,7 +602,10 @@ function drawNet(x, W, H, net) {
     x.fillStyle = live && isUsed && !fixed ? mix(C.bg, v >= 0 ? C.pos : C.neg, Math.min(1, Math.abs(v))) : C.bg; x.fill();
     x.strokeStyle = isUsed ? C.ink : C.faint; x.lineWidth = 1; x.stroke();
   };
-  const names = net.retina ? IN_RETINA : (net.kind === 1 ? IN_NAMES.map(s => s.replace('enemigo', 'presa').replace('enemigos', 'presas')) : IN_NAMES);
+  const names = net.L.ctrl === 'retina'
+    ? ['sesgo', ...Array.from({ length: 12 }, (_, k) => `congénere ${k + 1}`),
+       ...Array.from({ length: 12 }, (_, k) => `${net.kind === 1 ? 'presa' : 'depredador'} ${k + 1}`)]
+    : net.retina ? IN_RETINA : (net.kind === 1 ? IN_NAMES.map(s => s.replace('enemigo', 'presa').replace('enemigos', 'presas')) : IN_NAMES);
   x.textBaseline = 'middle';
   for (let i = 0; i < NI; i++) {
     const y = Lr.yi(i);
@@ -595,7 +620,7 @@ function drawNet(x, W, H, net) {
   x.fillStyle = alpha(C.bg, .85); x.fillRect(Lr.hidX - hw/2 - 3, Lr.yh(0) - 24, hw + 6, 15);
   x.fillStyle = C.muted; x.fillText(hl, Lr.hidX, Lr.yh(0) - 10);
   for (let o = 0; o < NO; o++) {
-    const y = Lr.yo(o), fixed = net.retina && o > 0;
+    const y = Lr.yo(o), fixed = net.retina && net.L.ctrl === 'neural' && o > 0;
     node(Lr.outX, y, 6, o === 1 && live ? act.o(o)*2 - 1 : act.o(o), used.o[o] || fixed, fixed);
     x.textAlign = 'left'; x.textBaseline = 'middle'; x.font = font(11.5, 500); x.fillStyle = C.ink;
     x.fillText(OUT_NAMES[o], Lr.outX + 12, y - (live || fixed ? 6 : 0));
@@ -612,13 +637,13 @@ function setNetPanel(which, net, title, why) {
   const titleEl = $(which === 'pred' ? 'netPredTitle' : 'netPreyTitle'), aux = $(which === 'pred' ? 'netPredAux' : 'netPreyAux');
   const genesEl = $(which === 'pred' ? 'genesPred' : 'genesPrey');
   titleEl.textContent = title;
-  const hasNet = net && net.nw === NW;
+  const hasNet = !!(net && net.L);
   cv.hidden = !hasNet; ph.hidden = hasNet;
   if (!hasNet) { ph.textContent = why; aux.textContent = ''; }
   else {
-    const Wc = cv.parentElement.clientWidth || 440, Hc = 300;
+    const Wc = cv.parentElement.clientWidth || 440, Hc = net.L.NI > 16 ? 420 : 300;
     const n = drawNet(fit(cv, Wc, Hc), Wc, Hc, net);
-    aux.textContent = `${n} / ${NW} conexiones activas`;
+    aux.textContent = `${n} / ${net.L.NW} conexiones activas`;
   }
   const key = net ? net.id + ':' + net.genes.join(',') : '';
   if (genesEl.dataset.key !== key) {
@@ -631,8 +656,8 @@ function setNetPanel(which, net, title, why) {
 let M = null, api = null;
 async function loadWasm() {
   try {
-    await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'sim.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
-    M = await SimModule();
+    await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'sim.js?v=' + Date.now(); s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    M = await SimModule({ locateFile: f => f + '?v=' + Date.now() });
     api = {
       set: M.cwrap('sim_set', 'number', ['string', 'string']), reset: M.cwrap('sim_reset_params', null, []),
       gene: M.cwrap('sim_set_gene', null, ['number', 'number', 'number']), loadGenome: M.cwrap('sim_load_genome', 'number', ['number', 'string']),
@@ -676,7 +701,8 @@ async function restart() {
   if (!api) return;
   syncControls();
   const sel = $('olsonGenome').value;
-  if (isOlson() && sel.startsWith('retina')) {
+  const brained = sel.startsWith('retina') || sel.startsWith('rn');
+  if (isOlson() && brained) {
     try { await loadBrains(sel); } catch (e) { $('wasmMsg').textContent = 'Faltan los cerebros en viewer/genomes/.'; return; }
   }
   $('wasmMsg').textContent = '';
@@ -685,13 +711,13 @@ async function restart() {
   if (isOlson()) {
     for (const [k, v] of Object.entries(OLSON_PARAMS)) api.set(k, String(v));
     api.set('confusion', $('confusion').checked ? '1' : '0');
-    const retina = sel.startsWith('retina');
-    api.set('controller', retina ? 'neural' : 'boids');
-    api.set('pred_controller', retina ? 'neural' : '');
+    const retina = sel.startsWith('retina'), full = sel.startsWith('rn');
+    api.set('controller', full ? 'retina' : retina ? 'neural' : 'boids');
+    api.set('pred_controller', full ? 'retina' : retina ? 'neural' : '');
     api.set('pred_retina', retina ? '1' : '0');
-    api.init(+$('seed').value + evalCount);
-    brainKey = retina ? sel : null;
-    if (retina) { api.loadGenome(0, BRAINS[sel].prey); api.loadGenome(1, BRAINS[sel].pred); return; }
+    if (!api.init(+$('seed').value + evalCount)) { initFailed(); return; }
+    brainKey = brained ? sel : null;
+    if (brained) { api.loadGenome(0, BRAINS[sel].prey); api.loadGenome(1, BRAINS[sel].pred); return; }
     const g = OLSON_GENOMES[sel];
     const prey = { vrange: 100, vangle: Math.PI/2, speed: 1, armor: 0, food: 0, chase: 0, ...g };
     const pred = { vrange: 200, vangle: Math.PI/2, speed: 3, armor: 0, chase: 3, cruise: 1, coh: 0, align: 0, sep: 0 };
@@ -704,7 +730,12 @@ async function restart() {
   api.set('confusion', $('confusion').checked ? '1' : '0');
   api.set('patchy', $('patchy').checked ? '1' : '0');
   api.set('reinject', $('reinject').value);
-  api.init(+$('seed').value);
+  if (!api.init(+$('seed').value)) initFailed();
+}
+function initFailed() {
+  // p. ej. un sim.wasm viejo en caché que no conoce un controlador nuevo
+  paused = true;
+  $('wasmMsg').textContent = 'No se pudo iniciar el mundo. Si acabas de recompilar, recarga sin caché (Cmd+Shift+R).';
 }
 function heapSlice(ptr, n) { return M.HEAPF32.slice(ptr >> 2, (ptr >> 2) + n); }
 function readNet(i, a) {
@@ -712,8 +743,9 @@ function readNet(i, a) {
   const nw = M.HEAPF32[bp >> 2];
   const all = heapSlice(bp + 4, 14 + 2*nw);
   const tp = api.trace(i);
-  return { id: a[i*S+7], kind: a[i*S+3], retina: !!brainKey && a[i*S+3] === 1, nw, genes: all.slice(0, 14),
-           w: all.slice(14, 14 + nw), on: all.slice(14 + nw), trace: tp ? heapSlice(tp, NI + NH + NO) : null };
+  const L = layoutFor(nw);
+  return { id: a[i*S+7], kind: a[i*S+3], retina: !!brainKey && a[i*S+3] === 1, nw, L, genes: all.slice(0, 14),
+           w: all.slice(14, 14 + nw), on: all.slice(14 + nw), trace: tp && L ? heapSlice(tp, L.NI + L.NH + L.NO) : null };
 }
 
 // ---------------------------------------------------------------- agentes seguidos
@@ -900,7 +932,7 @@ function exportWorldNow() {
 }
 function exportFigureNow() {
   const K = 3, pad = 28, Ww = 720, Rw = 500, gap = 36, titleH = 24;
-  const nets = mode === 'live' ? [['pred', NETS.pred], ['prey', NETS.prey]].filter(([, n]) => n && n.nw === NW) : [];
+  const nets = mode === 'live' ? [['pred', NETS.pred], ['prey', NETS.prey]].filter(([, n]) => n && n.L) : [];
   const chartH = 190, netH = 280;
   const rightH = titleH + chartH + nets.length * (gap/2 + titleH + netH);
   const H = pad*2 + titleH + Math.max(Ww + FOOT, rightH), Wt = pad*2 + Ww + gap + Rw;

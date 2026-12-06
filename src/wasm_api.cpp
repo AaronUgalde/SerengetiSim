@@ -121,8 +121,9 @@ API float* sim_agents() {
     return g_agents.data();
 }
 
-// Traza de la última decisión del agente i (índice en sim_agents): NI entradas, NH ocultas y NO salidas
-// (girar = tanh, acelerar = sigmoide, atacar = suma cruda; >0 ataca). Nulo si su controlador no es neural.
+// Traza de la última decisión del agente i (índice en sim_agents): NI entradas, NH ocultas y NO salidas.
+// Controlador neural: 16 + 8 + 3 (girar = tanh, acelerar = sigmoide, atacar = suma cruda; >0 ataca).
+// Controlador retina: 25 + 8 + 1 (girar = tanh). Nulo si su controlador no es de red.
 API int sim_trace_size() { return nn::NI + nn::NH + nn::NO; }
 API float* sim_trace(int i) {
     if (!g_world || i < 0 || i >= (int)g_world->agents.size()) return nullptr;
@@ -130,7 +131,7 @@ API float* sim_trace(int i) {
     auto* t = g_tracer[a.kind];
     if (!t) return nullptr;
     auto it = t->traces.find(a.id);
-    if (it == t->traces.end() || (int)it->second.size() != sim_trace_size()) return nullptr;
+    if (it == t->traces.end() || (int)it->second.size() != t->trace_size()) return nullptr;
     return it->second.data();
 }
 
