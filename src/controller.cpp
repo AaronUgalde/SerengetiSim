@@ -19,7 +19,7 @@ inline void add_unit(float& vx, float& vy, float x, float y, float w) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Fase 1: reglas tipo Couzin/boids con pesos genéticos.
+// Reglas tipo Couzin/boids con pesos genéticos.
 class BoidsController : public Controller {
 public:
     const char* name() const override { return "boids"; }
@@ -29,20 +29,13 @@ public:
         float vx = 0, vy = 0;
         bool urgent = false;
         Action act;
-        // boids_mode=priority (solo presa, estilo zonas de Couzin): con hambre y sin depredador a la vista
-        // la manada no tira del rumbo; manda el pasto. Saciada o amenazada, cohesión y alineación cuentan.
-        float flock = 1.f;
-        if (P.boids_mode == "priority" && a.kind == PREY && p.n_enemy == 0 && p.energy_frac < P.prio_hunger)
-            flock = 0.f;
-        if (p.n_kin > 0 && flock > 0) {
-            add_unit(vx, vy, p.kin_cx, p.kin_cy, flock * b[G_COH]);
-            add_unit(vx, vy, p.kin_hx, p.kin_hy, flock * b[G_ALIGN]);
+        if (p.n_kin > 0) {
+            add_unit(vx, vy, p.kin_cx, p.kin_cy, b[G_COH]);
+            add_unit(vx, vy, p.kin_hx, p.kin_hy, b[G_ALIGN]);
         }
         vx += b[G_SEP] * p.sep_x;
         vy += b[G_SEP] * p.sep_y;
         if (a.kind == PREY) {
-            vx += b[G_FOOD] * p.food_vx;
-            vy += b[G_FOOD] * p.food_vy;
             if (p.n_enemy > 0 && p.enemy_d < b[G_FLEEDIST]) {
                 add_unit(vx, vy, -p.enemy_x, -p.enemy_y, b[G_FLEE] * (1.5f - p.enemy_d / b[G_FLEEDIST]));
                 urgent = true;
@@ -52,21 +45,19 @@ public:
             urgent = b[G_CHASE] > 0.05f;
             act.attack = true;
         }
-        // deriva aleatoria suave para que nadie quede inmóvil sin estímulos
+        // deriva suave hacia adelante para que nadie quede inmóvil sin estímulos
         vx += 0.15f * a.hx;
         vy += 0.15f * a.hy;
         float desired = std::atan2(vy, vx);
         float diff = wrap_angle(desired - a.h);
         act.turn = std::clamp(diff / (float)P.max_turn + (float)rng.normal() * 0.3f, -1.f, 1.f);
-        float cruise = b[G_CRUISE];
-        if (a.kind == PREY && p.food_here > 0.3f * P.grass_max) cruise *= 0.3f;  // pastar despacio
-        act.throttle = urgent ? 1.f : cruise;
+        act.throttle = urgent ? 1.f : b[G_CRUISE];
         return act;
     }
 };
 
 // ---------------------------------------------------------------------------------------------
-// Fase 2: red recurrente pequeña con pesos evolutivos y conexiones que se encienden/apagan.
+// Red recurrente pequeña con pesos evolutivos y conexiones que se encienden/apagan.
 class NeuralController : public Controller {
 public:
     const char* name() const override { return "neural"; }
@@ -81,10 +72,9 @@ public:
             g.on[k] = rng.uni() < 0.05 ? 1 : 0;  // pocas conexiones aleatorias de partida
         }
         if (!seeded) return;  // cerebro al azar, como los de Olson et al.
-        // Semilla mínima viable sin reglas de manada: buscar comida/presa y huir.
+        // Semilla mínima viable sin reglas de manada: huir (presa) o perseguir (depredador).
         auto io = [&](int in, int out, float w) { g.w[W_IO + in * NO + out] = w; g.on[W_IO + in * NO + out] = 1; };
         if (kind == PREY) {
-            io(12, 0, 3.f);   // food_lr -> girar hacia el pasto
             io(9, 0, -3.f);   // enemy_sin -> girar lejos del depredador
             io(0, 1, -0.5f);  // bias -> crucero lento
             io(8, 1, 3.f);    // enemigo visto -> acelerar
@@ -133,9 +123,8 @@ public:
             in[8] = in[9] = in[10] = 0;
             in[11] = 1;
         }
-        in[12] = (p.food_l - p.food_r) / (float)P.grass_max;
-        in[13] = p.food_here / (float)P.grass_max;
-        in[14] = p.energy_frac;
+        in[12] = in[13] = 0;  // sin uso (conservan el formato de 16 entradas y 264 pesos)
+        in[14] = 0.6f;        // entrada constante (segundo sesgo)
         in[15] = std::min(1.f, p.n_enemy / 5.f);
         }
 

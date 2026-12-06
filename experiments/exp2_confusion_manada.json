@@ -1,7 +1,0 @@
-{
-  "name": "exp2_confusion_manada",
-  "base": "configs/base.cfg",
-  "replicates": 5,
-  "factors": {"confusion": [0, 1], "prey_init_coh": [0.3, 1.5]},
-  "set": {"ticks": 200000, "patchy": 1, "confusion_radius": 50, "prey_init_align": 1.0}
-}

@@ -1,6 +1,6 @@
 #pragma once
 // Controlador intercambiable: el mundo calcula la percepción y el controlador decide la acción.
-// El mismo mundo puede correr con "boids" (genes simples) o "neural" (red evolutiva).
+// "boids" (pesos genéticos de reglas de manada), "neural" (red recurrente) o "retina" (Olson 2013).
 #include <memory>
 #include <string>
 
@@ -18,13 +18,8 @@ struct Perception {
     // enemigos: depredadores para la presa, presas para el depredador
     int n_enemy = 0, enemy_idx = -1;
     float enemy_d = 1e9f, enemy_x = 0, enemy_y = 0;
-    // pasto: muestras a la izquierda, al frente, a la derecha y aquí
-    float food_l = 0, food_c = 0, food_r = 0, food_here = 0;
-    float food_vx = 0, food_vy = 0;  // gradiente aproximado
-    float energy_frac = 0;
     unsigned retina = 0;      // bit k = hay enemigo visible en el sector k (12 sectores sobre el campo visual)
     unsigned retina_kin = 0;  // ídem para congéneres
-
 };
 
 struct Action {

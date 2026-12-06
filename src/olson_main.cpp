@@ -1,7 +1,7 @@
 // Réplica de Olson et al. 2013/2016 ("Predator confusion is sufficient to evolve swarming behaviour";
-// "Exploring the coevolution of predator and prey morphology and behavior") con el mismo motor.
+// "Exploring the coevolution of predator and prey morphology and behavior").
 //
-// Algoritmo genético generacional, sin ecología:
+// Algoritmo genético generacional:
 //   - cada evaluación: S presas clonadas de UN genoma + 1 depredador, `ticks` pasos, mundo de 512
 //   - aptitud presa = Σ_t A_t (presas vivas); aptitud depredador = Σ_t (S − A_t)       (Eq. 1–2)
 //   - selección proporcional a la aptitud, reproducción asexual con mutación
@@ -31,11 +31,11 @@ struct Eval {
 
 void fix_prey_body(Genome& g) {
     g.b[G_VRANGE] = 100; g.b[G_VANGLE] = PI / 2;  // 180°, 100 m (Olson 2016)
-    g.b[G_SPEED] = 1; g.b[G_ARMOR] = 0; g.b[G_BIRTH] = 0.5f; g.b[G_FOOD] = 0; g.b[G_CHASE] = 0;
+    g.b[G_SPEED] = 1; g.b[G_FREE2] = 0; g.b[G_FREE1] = 0.5f; g.b[G_FREE3] = 0; g.b[G_CHASE] = 0;
 }
 void fix_pred_body(Genome& g, bool keep_angle) {
     float a = g.b[G_VANGLE];
-    g.b[G_VRANGE] = 200; g.b[G_SPEED] = 3; g.b[G_ARMOR] = 0; g.b[G_BIRTH] = 0.5f;
+    g.b[G_VRANGE] = 200; g.b[G_SPEED] = 3; g.b[G_FREE2] = 0; g.b[G_FREE1] = 0.5f;
     g.b[G_CHASE] = 3; g.b[G_CRUISE] = 1; g.b[G_COH] = 0; g.b[G_ALIGN] = 0; g.b[G_SEP] = 0;
     g.b[G_VANGLE] = keep_angle ? a : PI / 2;
 }
@@ -126,9 +126,8 @@ int main(int argc, char** argv) {
         else if (a == "--evolve-pred-angle") evolve_angle = std::stoi(need()) != 0;
         else { std::fprintf(stderr, "argumento desconocido: %s\n", a.c_str()); return 2; }
     }
-    P.olson = 1;
     std::filesystem::create_directories(out);
-    std::ofstream(out + "/params.cfg") << dump_params(P) << "# olson: gens=" << gens << " pop=" << pop
+    std::ofstream(out + "/params.cfg") << dump_params(P) << "# gens=" << gens << " pop=" << pop
                                        << " ticks=" << ticks << " evolve_pred_angle=" << evolve_angle << "\n";
 
     Rng rng((uint64_t)seed * 7919 + 17);

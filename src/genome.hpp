@@ -1,6 +1,7 @@
 #pragma once
-// Genoma = genes de cuerpo y de conducta tipo boids (siempre presentes, evolucionan en ambas fases)
-// + pesos y máscara de una red neuronal pequeña (solo cuando el controlador es "neural").
+// Genoma = 14 genes de cuerpo y de conducta tipo boids + pesos y máscara de una red pequeña
+// (solo con los controladores "neural" y "retina"). Los genes libre1..3 no tienen efecto: se conservan
+// para mantener el formato de los genomas guardados y la secuencia aleatoria de las corridas publicadas.
 #include <array>
 #include <cstdint>
 #include <vector>
@@ -14,14 +15,14 @@ enum Gene {
     G_VRANGE,    // radio de visión
     G_VANGLE,    // semiángulo de visión (rad); π = visión panorámica completa
     G_SPEED,     // velocidad máxima
-    G_BIRTH,     // energía de la cría como fracción de emax (tamaño al nacer)
-    G_ARMOR,     // armadura 0..1 (cuesta energía y velocidad)
-    // conducta fase 1 (Couzin/boids)
+    G_FREE1,     // sin efecto
+    G_FREE2,     // sin efecto
+    // conducta (Couzin/boids)
     G_COH,       // atracción al centro de vecinos
     G_ALIGN,     // alineación con vecinos
     G_SEP,       // repulsión de vecinos muy cercanos
     G_SEPDIST,   // distancia de repulsión
-    G_FOOD,      // atracción al pasto (presa)
+    G_FREE3,     // sin efecto
     G_FLEEDIST,  // distancia de huida (presa)
     G_FLEE,      // fuerza de huida (presa)
     G_CHASE,     // fuerza de persecución (depredador)

@@ -13,16 +13,9 @@ using Reg = std::vector<std::pair<const char*, Ptr>>;
 #define R(x) {#x, &p.x}
 Reg registry(Params& p) {
     return {
-        R(world), R(grass_cell), R(grass_max), R(regrow), R(patchy), R(fert_plain), R(fert_wet),
-        R(fert_dry), R(fert_oasis), R(patch_dist), R(patch_radius), R(oasis_radius), R(season_len),
-        R(ticks), R(seed), R(census_every), R(snapshot_every), R(frames_every), R(neural_log_every),
-        R(neural_log_sample), R(olson), R(log_genomes), R(quiet), R(controller), R(pred_controller), R(boids_mode), R(prio_hunger), R(confusion), R(confusion_k),
-        R(confusion_radius), R(armor_scale), R(bite_steepness), R(attack_cooldown), R(capture_prob), R(pred_lock), R(pred_retina), R(digest_time), R(attack_cost),
-        R(pred_efficiency), R(init_prey), R(init_pred), R(prey_init_coh), R(prey_init_align), R(min_prey), R(min_pred), R(reinject),
-        R(archive_size), R(max_agents), R(prey_emax), R(prey_basal), R(prey_body), R(prey_graze),
-        R(prey_maturity), R(prey_maxage), R(prey_radius), R(pred_emax), R(pred_basal),
-        R(pred_maturity), R(pred_maxage), R(pred_radius), R(move_cost), R(vision_cost),
-        R(armor_cost), R(repro_reserve), R(brood_time), R(pred_brood_time), R(max_turn), R(pred_max_turn), R(mut_rate), R(mut_scale),
+        R(world), R(seed), R(init_prey), R(init_pred), R(prey_radius), R(pred_radius), R(max_turn),
+        R(pred_max_turn), R(controller), R(pred_controller), R(pred_retina), R(pred_lock), R(confusion),
+        R(confusion_k), R(confusion_radius), R(attack_cooldown), R(capture_prob), R(mut_rate), R(mut_scale),
         R(nn_seed_brain), R(nn_mut_rate), R(nn_mut_sigma), R(nn_toggle_rate),
     };
 }

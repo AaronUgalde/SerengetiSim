@@ -1,4 +1,4 @@
-// API mínima para el visor en vivo (WebAssembly). Mismo motor que el binario nativo, sin registro a disco.
+// API mínima para el visor en vivo (WebAssembly). Mismo motor que el binario nativo.
 #include <cmath>
 #include <memory>
 #include <sstream>
@@ -59,9 +59,6 @@ API int sim_set(const char* key, const char* val) { return set_param(g_params, k
 
 API int sim_init(int seed) {
     g_params.seed = seed;
-    g_params.snapshot_every = 0;
-    g_params.frames_every = 0;
-    g_params.neural_log_every = 0;
     try {
         g_world = std::make_unique<World>(g_params);
     } catch (...) {
@@ -72,7 +69,7 @@ API int sim_init(int seed) {
     return 1;
 }
 
-// Fija un gen en todos los agentes vivos de un tipo (modo Olson: presas clonadas).
+// Fija un gen en todos los agentes vivos de un tipo (las presas son clones).
 API void sim_set_gene(int kind, int gene, float value) {
     if (!g_world || gene < 0 || gene >= NG) return;
     for (auto& a : g_world->agents)
@@ -109,14 +106,14 @@ API void sim_step(int n) {
 
 API int sim_count() { return g_world ? (int)g_world->agents.size() : 0; }
 
-// [x, y, rumbo, tipo, tamaño, semiángulo de visión, sectores de retina (bits), id, radio de visión]
+// [x, y, rumbo, tipo, tamaño (siempre 1), semiángulo de visión, sectores de retina (bits), id, radio de visión]
 // por agente (9 floats)
 API float* sim_agents() {
     g_agents.clear();
     if (!g_world) return nullptr;
     for (auto& a : g_world->agents) {
         g_agents.insert(g_agents.end(),
-                        {a.x, a.y, a.h, (float)a.kind, a.size, a.g.b[G_VANGLE], (float)a.retina, (float)a.id, a.g.b[G_VRANGE]});
+                        {a.x, a.y, a.h, (float)a.kind, 1.f, a.g.b[G_VANGLE], (float)a.retina, (float)a.id, a.g.b[G_VRANGE]});
     }
     return g_agents.data();
 }
@@ -148,24 +145,18 @@ API float* sim_brain(int i) {
     return g_brain.data();
 }
 
-API int sim_grass_n() { return g_world ? g_world->gn : 0; }
-API float* sim_grass() { return g_world ? g_world->grass.data() : nullptr; }
-
-// [t, temporada, presas, depredadores, L, pasto_max, vangle_dep, armor_presa, coh_presa, align_presa,
-//  speed_dep, reinyectados_dep]
+// [t, presas, depredadores, L, semiángulo medio del depredador, ataques, capturas, fallos por confusión]
 API float* sim_stats() {
-    g_stats.assign(12, 0.f);
+    g_stats.assign(8, 0.f);
     if (!g_world) return g_stats.data();
     World& w = *g_world;
     int n[2] = {0, 0};
-    double va = 0, ar = 0, co = 0, al = 0, sp = 0;
+    double va = 0;
     for (auto& a : w.agents) {
         n[a.kind]++;
-        if (a.kind == PRED) { va += a.g.b[G_VANGLE]; sp += a.g.b[G_SPEED]; }
-        else { ar += a.g.b[G_ARMOR]; co += a.g.b[G_COH]; al += a.g.b[G_ALIGN]; }
+        if (a.kind == PRED) va += a.g.b[G_VANGLE];
     }
-    g_stats = {(float)w.t, (float)w.season(), (float)n[0], (float)n[1], w.L, (float)w.P.grass_max,
-               n[1] ? (float)(va / n[1]) : 0.f, n[0] ? (float)(ar / n[0]) : 0.f, n[0] ? (float)(co / n[0]) : 0.f,
-               n[0] ? (float)(al / n[0]) : 0.f, n[1] ? (float)(sp / n[1]) : 0.f, (float)w.total_reinjected[PRED]};
+    g_stats = {(float)w.t, (float)n[0], (float)n[1], w.L, n[1] ? (float)(va / n[1]) : 0.f,
+               (float)w.cnt.attacks, (float)w.cnt.kills, (float)w.cnt.fail_confused};
     return g_stats.data();
 }

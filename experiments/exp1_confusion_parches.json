@@ -1,7 +1,0 @@
-{
-  "name": "exp1_confusion_parches",
-  "base": "configs/base.cfg",
-  "replicates": 5,
-  "factors": {"confusion": [0, 1], "patchy": [0, 1]},
-  "set": {"ticks": 200000}
-}

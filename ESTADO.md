@@ -8,11 +8,11 @@ Actualizado el 2026-12-06. Este documento basta para retomar el proyecto en otro
 
 ## 1. Qué es
 
-**SerengetiSim** es un simulador evolutivo depredador–presa escrito desde cero. Estudia si la **confusión del depredador** y otros factores hacen evolucionar manadas y enjambres en las presas, y la visión del depredador.
+**SwarmConfusion** replica y extiende Olson et al. 2013/2016 con un motor propio: estudia si la **confusión del depredador** hace evolucionar enjambres en las presas, y cómo coevoluciona la visión del depredador.
 
-- **Repo:** https://github.com/AaronUgalde/SerengetiSim (público, rama `main`).
-- **Carpeta local:** `/Users/huron/proyects/SerengetiSim`.
-- **Motor:** C++17 determinista (RNG xoshiro256**). Compila a nativo (`build/sim`, `build/olson`) y a WebAssembly (`viewer/sim.js` y `viewer/sim.wasm`, que no están en git).
+- **Repo:** https://github.com/AaronUgalde/SwarmConfusion (público, rama `main`; la URL vieja SerengetiSim redirige).
+- **Carpeta local:** `/Users/huron/proyects/SwarmConfusion`.
+- **Motor:** C++17 determinista (RNG xoshiro256**). Compila a nativo (`build/olson`) y a WebAssembly (`viewer/sim.js` y `viewer/sim.wasm`, que no están en git).
 - **Análisis:** Python con la biblioteca estándar únicamente (sin numpy).
 - **Objetivo actual:** un paper. La pregunta es si la confusión es *necesaria* para que evolucione el enjambre, y si eso depende de la maniobrabilidad (giro) y de la información sensorial del depredador. Ver la sección 6.
 
@@ -26,14 +26,12 @@ Actualizado el 2026-12-06. Este documento basta para retomar el proyecto en otro
 ## 3. Estructura y comandos
 
 ```
-src/            motor: rng, params (registro R(x)), genome, agent, controller, world, logger
-src/main.cpp    build/sim: mundo ecológico "Serengeti"
-src/olson_main.cpp  build/olson: algoritmo genético tipo Olson (sin ecología)
+src/            motor: rng, params (registro R(x)), genome, agent, controller, world
+src/olson_main.cpp  build/olson: algoritmo genético de Olson
 src/wasm_api.cpp    API del visor
-configs/        base.cfg (Serengeti), olson.cfg (réplica de Olson)
-experiments/    diseños JSON (exp1–7, olson_*)
-scripts/        run_experiment.py, run_olson.py, analyze.py, selection.py, behavior.py,
-                gh_matrix.py, gh_fetch.sh
+configs/        olson.cfg (parámetros de Olson; son también los valores por defecto)
+experiments/    diseños JSON (olson_*)
+scripts/        run_olson.py, gh_matrix.py, gh_fetch.sh
 viewer/index.html   visor (un solo archivo, sin dependencias); viewer/genomes/*.txt = cerebros evolucionados
 runs/           resultados (no están en git)
 RESULTADOS.md   bitácora de todos los experimentos
@@ -44,9 +42,9 @@ reports/, research_notes/   revisión de literatura amplia (4 frentes + informe)
 **Compilar y correr:**
 
 ```bash
-make                       # build/sim y build/olson. NO correrlo si hay corridas usando build/olson (ver §8)
+make                       # build/olson. NO correrlo si hay corridas usando build/olson (ver §8)
 make wasm                  # visor (requiere em++)
-make serve                 # visor en http://localhost:8790 (en la app: launch config "serengeti-viewer")
+make serve                 # visor en http://localhost:8790 (en la app: launch config "swarmconfusion-viewer")
 python3 scripts/run_olson.py experiments/olson2013_retina.json --jobs 9     # local
 python3 scripts/run_olson.py <diseño> --conditions a,b --seeds 1-4 --no-summary
 python3 scripts/run_olson.py <diseño> --summary-only
@@ -64,7 +62,7 @@ scripts/gh_fetch.sh [run-id]     # baja a runs/gh<id>/<diseño>/ y muestra los r
 
 ## 4. Modelo: lo esencial
 
-### Modo Olson (`olson=1`, `configs/olson.cfg`)
+### Modelo de Olson (`configs/olson.cfg`)
 
 - **Mundo:** 512 × 512, 50 presas clonadas de un solo genoma y 1 depredador 3 veces más rápido, durante 2000 pasos.
 - **Giro máximo por paso:** presa 8°, depredador 6° (`max_turn` y `pred_max_turn`).
@@ -82,30 +80,22 @@ scripts/gh_fetch.sh [run-id]     # baja a runs/gh<id>/<diseño>/ y muestra los r
 | Nombre | Entradas | Salidas | Notas |
 |---|---|---|---|
 | `boids` | percepción procesada | rumbo deseado | genes coh/align/sep/flee/chase/cruise; el depredador persigue a la presa más cercana con **posición exacta** |
-| `neural` | 16 procesadas: centroide, vecino, enemigo (dirección y distancia), pasto, energía… | girar, acelerar, atacar | red recurrente de 8 ocultas, 264 pesos más máscara; `nn_seed_brain=0` arranca al azar |
+| `neural` | 16 procesadas: centroide, vecino, enemigo (dirección y distancia), n.º de enemigos; las entradas 12–14 son dos nulas y una constante (0.6) | girar, acelerar, atacar | red recurrente de 8 ocultas, 264 pesos más máscara; `nn_seed_brain=0` arranca al azar |
 | `neural` + `pred_retina=1` | depredador: sesgo + 12 bits de retina | girar (velocidad 1, ataca siempre) | el "depredador con retina" de `olson_retina` |
 | `retina` | sesgo + 12 sectores con congéneres + 12 con enemigos = 25 | girar | velocidad constante, la **réplica fiel de Olson 2013**; 297 pesos |
 
 - **Retina:** 12 sectores sobre el campo visual (de rumbo − semiángulo a rumbo + semiángulo). Cada sector vale 1 si hay al menos un agente de ese tipo visible. Se calcula en `World::perceive` (`p.retina` y `p.retina_kin`).
-- **Formato de genoma** (`viewer/genomes/*.txt`, `best_*.txt`): línea 1, los 14 genes; línea 2, los pesos; línea 3, la máscara 0/1. Orden de genes: vrange, vangle, speed, birth, armor, coh, align, sep, sepdist, food, fleedist, flee, chase, cruise.
+- **Formato de genoma** (`viewer/genomes/*.txt`, `best_*.txt`): línea 1, los 14 genes; línea 2, los pesos; línea 3, la máscara 0/1. Orden de genes: vrange, vangle, speed, libre1, libre2, coh, align, sep, sepdist, libre3, fleedist, flee, chase, cruise. Los `libre*` no tienen efecto: se conservan para que los genomas y las corridas viejas se reproduzcan bit a bit.
 
-### Mundo Serengeti (`build/sim`)
+### Limpieza del 2026-12-06
 
-Ecología completa:
-- pasto en parches estacionales;
-- energía, reproducción y crecimiento;
-- reinyección de individuos cuando una población se extingue;
-- todos los rasgos del cuerpo evolucionan.
-
-Los experimentos exp1–7 se hicieron aquí; ver RESULTADOS.md.
+- Se quitó del repo el mundo ecológico anterior (pasto, energía, reproducción, reinyección) con sus experimentos y scripts. El motor quedó solo con el modelo de Olson.
+- El código viejo y sus datos están archivados fuera del repo, en `/Users/huron/proyects/archivo_serengeti/`, y en la historia de git (commit `6e36572`).
+- **Regresión:** 7 configuraciones cortas (boids, neural, `pred_retina`, retina, ángulo coevolutivo, `--fix-prey`). 6 salen idénticas bit a bit.
+- La única distinta usa un depredador `neural` sin retina: su entrada 14 era su energía y ahora es la constante 0.6. Con ese cambio aplicado al motor viejo, la salida coincide bit a bit. Ningún experimento publicado usa ese depredador.
+- **Orden de evaluación:** las posiciones iniciales se sortean ahora en orden explícito (x y luego y). Antes dependían del orden en que el compilador evalúa los argumentos: clang en la Mac lo hace de izquierda a derecha y coincide; g++ (GitHub Actions) podía hacerlo al revés. Por eso las corridas viejas de GitHub quizá no se reproduzcan bit a bit con g++, aunque sí estadísticamente.
 
 ## 5. Resultados principales (detalle en RESULTADOS.md)
-
-**Mundo Serengeti (exp1–7):**
-- El costo de la manada es de **navegación**: la cohesión diluye el vector hacia la comida. Lo muestran los gradientes de Lande–Arnold y el modo `priority`.
-- La confusión **mantiene** la cohesión, pero no crea manadas: −0.19 frente a +0.23, p = 0.006.
-- **La visión del depredador se estrecha con confusión** en 5 experimentos (por ejemplo, 87° frente a 193° y 88° frente a 152°). Es el resultado más robusto.
-- Las presas neuronales no redescubren la manada cuando comer importa, y con confusión relajan la huida.
 
 **Réplicas de Olson** (densidad = presas a menos de 30; supervivientes de 50; generación final):
 
@@ -148,8 +138,8 @@ Los experimentos exp1–7 se hicieron aquí; ver RESULTADOS.md.
 | `ssh huron@ia-lab.local` | Ryzen 5 3600X, 6 núcleos / 12 hilos, 15 GB, Ubuntu 26.04, `sudo` sin contraseña | **corridas largas** (más de 6 h): ciclos de Olson 2016 |
 
 - **ia-lab:** la clave SSH ya funciona. **No tiene compilador:** falta `sudo apt install build-essential`, y **el usuario aún no aprobó instalarlo**. Después habría que clonar el repo, compilar, hacer una prueba de velocidad y lanzar con `tmux` o `nohup`.
-- **Visor:** http://localhost:8790 (`make serve` o la launch config "serengeti-viewer" en `/Users/huron/proyects/.claude/launch.json`).
-  - **Escenario Olson:** genomas boids (conf/noconf/naive), redes con depredador de retina (generaciones 200 y 1200) y retinas completas 2013/2016 (`rn2013_*`, `rn2016_*`).
+- **Visor:** http://localhost:8790 (`make serve` o la launch config "swarmconfusion-viewer" en `/Users/huron/proyects/.claude/launch.json`).
+  - **Genomas:** boids (conf/noconf/naive), redes con depredador de retina (generaciones 200 y 1200) y retinas completas 2013/2016 (`rn2013_*`, `rn2016_*`).
   - **Paneles:** muestra las redes del depredador y de la presa más cercana con activaciones en vivo; con un clic sigue a un agente.
   - **Exportación:** "PNG figura" (4 paneles) y casilla de fondo blanco. Estilo de papelería japonesa: kinari/sumi, hanko 群, washi.
 
@@ -158,7 +148,7 @@ Los experimentos exp1–7 se hicieron aquí; ver RESULTADOS.md.
 - **No recompilar `build/olson` mientras corre un experimento local:** puede matar las corridas. Para probar, compila en otra ruta (por ejemplo en el scratchpad).
 - **Mantén la reproducibilidad:** la simulación es determinista por semilla. Al agregar una función nueva, ponla detrás de un parámetro y verifica la regresión comparando un `olson.csv` corto con uno anterior.
 - **Caché del visor:** el visor ya pide `sim.js` y `sim.wasm` con `?v=` para evitar el caché. Si el mundo no inicia, muestra un aviso.
-- **`sim_agents`** devuelve 9 floats por agente: x, y, rumbo, tipo, tamaño, semiángulo, bits de retina, id y vrange.
+- **`sim_agents`** devuelve 9 floats por agente: x, y, rumbo, tipo, tamaño (siempre 1), semiángulo, bits de retina, id y vrange. **`sim_stats`** devuelve 8: paso, presas, depredadores, L, semiángulo del depredador, ataques, capturas y fallos por confusión.
 - **Visor y tamaños de red:** reconoce la arquitectura por el número de pesos (264 = neural, 297 = retina). Una red nueva requiere agregar su forma a `LAYOUTS` en `viewer/index.html`.
 - **Columnas `prey_coh…prey_cruise` en `olson.csv`:** no significan nada cuando la presa es neural o retina.
 - **Corrida local `olson_retina`:** se hizo con un binario sin guardado de cerebros. Las semillas 8 (con confusión) y 1 (sin confusión) se volvieron a correr con guardado en `runs/olson_retina_cerebros/` y salieron idénticas.
@@ -183,8 +173,7 @@ Los experimentos exp1–7 se hicieron aquí; ver RESULTADOS.md.
 4. **Prueba de capacidad del cerebro** (4, 8 y 16 ocultas). Si 16 cambia los resultados, considerar NEAT como controlador aparte. NEAT no está implementado: hoy la red tiene un techo de 8 ocultas y solo se encienden o apagan conexiones.
 5. **Más réplicas** en los experimentos finales (≥ 30) y análisis de los cerebros (lesiones, mapas de respuesta retina → giro).
 6. **Literatura pendiente:** verificar las referencias marcadas como no verificadas y revisar el "citado por" de Olson 2013 en Google Scholar y Web of Science.
-7. **Posible segundo paper con el mundo Serengeti:** el costo de navegación, la visión frontal y las presas neuronales.
-8. **Ideas a futuro:**
+7. **Ideas a futuro:**
    - el ojo híbrido del depredador (Olson 2016 lo propone para cerrar el ciclo);
    - evolución de cuerpos con compromisos, por ejemplo velocidad frente a giro, o el ángulo de visión de la presa con 12 sectores fijos.
 

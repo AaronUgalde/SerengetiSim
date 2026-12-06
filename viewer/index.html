@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Serengeti Sim — visor</title>
+<title>SwarmConfusion — visor</title>
 <style>
   /* ------------------------------------------------------------------ tema: papelería japonesa */
   :root {
@@ -17,14 +17,14 @@
   [data-theme="light"] {
     --bg:#f4efe4; --ink:#2b2723; --muted:#7a7164; --faint:#bfb5a3; --rule:#ddd3c0; --dot:rgba(43,39,35,.13);
     --prey:#29466a; --pred:#c2452d; --amber:#c4953a; --sel:#2b2723;
-    --pos:#2c5582; --neg:#c2452d; --grass0:#f4efe4; --grass1:#aab785; --field:#faf7f0;
+    --pos:#2c5582; --neg:#c2452d; --field:#faf7f0;
     --margin:#e2a49b; --tab:#ebe3d2; --tape1:rgba(196,149,58,.30); --tape2:rgba(44,85,130,.16); --seal:#c2452d;
   }
   /* sumi / kraft oscuro: carbón cálido y texto crema */
   [data-theme="dark"] {
     --bg:#221f1b; --ink:#ebe3d3; --muted:#a2988a; --faint:#585148; --rule:#3a352e; --dot:rgba(235,227,211,.08);
     --prey:#9dbbe0; --pred:#e57a5c; --amber:#d6a94f; --sel:#ebe3d3;
-    --pos:#86aed8; --neg:#e57a5c; --grass0:#221f1b; --grass1:#4d5a35; --field:#2a2621;
+    --pos:#86aed8; --neg:#e57a5c; --field:#2a2621;
     --margin:#7a3e36; --tab:#2b2722; --tape1:rgba(214,169,79,.22); --tape2:rgba(134,174,216,.14); --seal:#d0573c;
   }
   * { box-sizing:border-box; } [hidden] { display:none !important; }
@@ -50,14 +50,6 @@
   .nodate b { font:500 10.5px var(--sans); letter-spacing:.08em; }
   .nodate span { border-bottom:1px solid var(--faint); color:var(--ink); text-align:center; font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .tools { display:flex; gap:8px; align-items:center; padding-bottom:10px; }
-
-  /* pestañas de separador (index tabs) colgadas de la regla de la cabecera */
-  .tabs { display:flex; gap:4px; align-self:flex-end; margin-bottom:-1px; }
-  .tabs button { border:1px solid var(--ink); border-bottom-color:var(--ink); background:var(--tab); color:var(--muted);
-                 padding:8px 16px 7px; font-weight:500; box-shadow:none; }
-  .tabs button:hover { color:var(--ink); background:var(--tab); }
-  .tabs button.on { background:var(--bg); color:var(--ink); border-bottom-color:var(--bg); position:relative; }
-  .tabs button.on::before { content:""; position:absolute; left:-1px; right:-1px; top:-1px; height:3px; background:var(--pred); }
 
   /* ------------------------------------------------------------------ rejilla */
   main { flex:1; min-height:0; display:grid; grid-template-columns:232px minmax(0,1fr) 460px;
@@ -176,7 +168,7 @@
               font-family="Hiragino Mincho ProN, Yu Mincho, YuMincho, serif" font-size="23" font-weight="700">群</text>
       </g>
     </svg>
-    <div><h1>Serengeti Sim</h1><span class="sub">cuaderno de campo · simulador evolutivo depredador–presa</span></div>
+    <div><h1>SwarmConfusion</h1><span class="sub">cuaderno de campo · confusión del depredador y evolución de enjambres</span></div>
   </div>
   <div class="nodate" title="No. = semilla y evaluación · Date = paso de la simulación">
     <b>NO.</b><span id="hdrNo">—</span>
@@ -188,9 +180,6 @@
     <button id="exportWorld" class="quiet" title="Solo el mundo con leyenda y escala (×3)">PNG mundo</button>
     <button id="theme" class="quiet" title="Cambiar tema claro/oscuro">Sumi</button>
   </div>
-  <div class="tabs" role="tablist">
-    <button id="tabLive" class="on" role="tab">En vivo</button><button id="tabReplay" role="tab">Grabación</button>
-  </div>
 </header>
 
 <main>
@@ -198,9 +187,7 @@
   <div class="col" id="left">
     <section id="livePanel">
       <h2><span class="washi">Simulación</span></h2>
-      <label class="field"><span>Escenario</span>
-        <select id="scenario"><option value="serengeti">Serengeti (ecología)</option><option value="olson">Réplica de Olson</option></select></label>
-      <label class="field" id="olsonGenomeRow" hidden><span>Genoma de la presa</span>
+      <label class="field"><span>Genomas evolucionados</span>
         <select id="olsonGenome">
           <optgroup label="Boids (genes medios)">
             <option value="conf">evolucionado con confusión</option>
@@ -224,12 +211,7 @@
           </optgroup>
         </select></label>
       <label class="field"><span>Semilla</span><input id="seed" type="number" value="1"></label>
-      <label class="field serOnly"><span>Controlador</span>
-        <select id="ctrl"><option value="boids">boids (fase 1)</option><option value="neural">neural (fase 2)</option></select></label>
-      <label class="field serOnly"><span>Reinyección</span>
-        <select id="reinject"><option value="evolved">evolved</option><option value="template">template</option><option value="none">none</option></select></label>
       <label class="check"><input id="confusion" type="checkbox" checked> Confusión del depredador</label>
-      <label class="check serOnly"><input id="patchy" type="checkbox" checked> Comida en parches</label>
       <label class="check"><input id="cones" type="checkbox"> Conos de visión</label>
       <label class="field"><span>Pasos por cuadro</span>
         <span class="range"><input id="speed" type="range" min="1" max="300" value="10"><output id="speedv">10</output></span></label>
@@ -240,16 +222,6 @@
       </div>
       <p class="note">Clic sobre un agente para seguir su red. <span class="kbd">espacio</span> pausa.</p>
       <p id="wasmMsg" class="note"></p>
-    </section>
-
-    <section id="replayPanel" hidden>
-      <h2>Grabación</h2>
-      <p class="note" style="margin:0 0 10px">Abre un <code>frames.jsonl</code> generado con <code>--set frames_every=20</code>.</p>
-      <input id="file" type="file" accept=".jsonl,.json">
-      <label class="field" style="margin-top:14px"><span>Cuadro</span><input id="scrub" type="range" min="0" max="0" value="0"></label>
-      <label class="field"><span>Velocidad</span>
-        <span class="range"><input id="rspeed" type="range" min="1" max="20" value="2"><output id="rspeedv">2</output></span></label>
-      <div class="row"><button id="rplay" class="primary">Reproducir</button></div>
     </section>
 
     <section>
@@ -293,7 +265,7 @@
   </div>
 </main>
 <footer class="folio">
-  <span>SerengetiSim — cuaderno de campo</span>
+  <span>SwarmConfusion — cuaderno de campo</span>
   <span id="folioMid"></span>
   <span class="pg" id="folio">— 1 —</span>
 </footer>
@@ -301,7 +273,6 @@
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const SEASONS = ['N', 'E', 'S', 'O'];
 const S = 9;          // floats por agente en el arreglo normalizado (igual que sim_agents)
 const FOOT = 46;      // franja inferior del lienzo del mundo: leyenda, escala y pie
 // Arquitecturas de red: "neural" (16 entradas procesadas, 3 salidas) y "retina" (Olson 2013: sesgo + 12 sectores con
@@ -313,15 +284,15 @@ function mkLayout(NI, NH, NO, ctrl) {
 const LAYOUTS = [mkLayout(16, 8, 3, 'neural'), mkLayout(25, 8, 1, 'retina')];
 const layoutFor = nw => LAYOUTS.find(L => L.NW === nw) || null;
 const { NI, NH, NO, W_IH, W_HH, W_HO, W_IO, NW } = LAYOUTS[0];
-const GENE_NAMES = ['alcance visual', 'semiángulo visual', 'velocidad', 'cría (fr. energía)', 'armadura', 'cohesión',
-  'alineación', 'separación', 'dist. separación', 'comida', 'dist. huida', 'huida', 'persecución', 'crucero'];
+const GENE_NAMES = ['alcance visual', 'semiángulo visual', 'velocidad', 'libre 1', 'libre 2', 'cohesión',
+  'alineación', 'separación', 'dist. separación', 'libre 3', 'dist. huida', 'huida', 'persecución', 'crucero'];
 const IN_NAMES = ['sesgo', 'n.º congéneres', 'centroide · sen', 'centroide · cos', 'dist. centroide', 'rumbo medio · sen',
   'dist. vecino', 'vecino · sen', 'enemigo visto', 'enemigo · sen', 'enemigo · cos', 'dist. enemigo',
-  'pasto izq. − der.', 'pasto aquí', 'energía', 'n.º enemigos'];
+  'nula', 'nula', 'constante (0.6)', 'n.º enemigos'];
 const IN_RETINA = ['sesgo', ...Array.from({ length: 12 }, (_, k) => `retina ${k + 1}`), '—', '—', '—'];
 const OUT_NAMES = ['girar', 'acelerar', 'atacar'];
 
-let mode = 'live', paused = false;
+let paused = false;
 let hist = [];          // [t, presas, depredadores]
 let ghosts = [];        // curvas de supervivencia de evaluaciones anteriores (Olson)
 let F = null;           // último cuadro dibujado (para exportar)
@@ -331,7 +302,7 @@ let NETS = { pred: null, prey: null };
 const C = {};
 function readTheme() {
   const cs = getComputedStyle(document.documentElement);
-  for (const k of ['bg', 'ink', 'muted', 'faint', 'rule', 'dot', 'prey', 'pred', 'amber', 'sel', 'pos', 'neg', 'grass0', 'grass1', 'seal', 'sans', 'serif'])
+  for (const k of ['bg', 'ink', 'muted', 'faint', 'rule', 'dot', 'prey', 'pred', 'amber', 'sel', 'pos', 'neg', 'seal', 'sans', 'serif'])
     C[k] = cs.getPropertyValue('--' + k).trim();
   C.plain = false;
 }
@@ -356,8 +327,8 @@ const thin = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 function setTheme(t) {
   document.documentElement.dataset.theme = t;
   $('theme').textContent = t === 'dark' ? 'Kinari' : 'Sumi';  // nombre del tema al que se cambia
-  try { localStorage.setItem('serengeti-theme', t); } catch (e) {}
-  readTheme(); grassKey = '';
+  try { localStorage.setItem('swarmconfusion-theme', t); } catch (e) {}
+  readTheme();
 }
 // ajusta un lienzo a un tamaño CSS con la densidad de la pantalla; devuelve el contexto en px CSS
 function fit(cv, w, h) {
@@ -376,42 +347,14 @@ function niceBar(max) { // mayor 1·2·5×10^k que no excede max
 }
 
 // ---------------------------------------------------------------- mundo
-const grassCv = document.createElement('canvas'), gctx = grassCv.getContext('2d');
-let grassKey = '';
-function grassImage(vals, n, gmax) {
-  if (grassCv.width !== n) { grassCv.width = n; grassCv.height = n; }
-  const img = gctx.createImageData(n, n), A = rgb(C.grass0), B = rgb(C.grass1);
-  for (let i = 0; i < n*n; i++) {
-    const v = Math.max(0, Math.min(1, vals[i] / gmax));
-    img.data[i*4] = A[0] + (B[0] - A[0])*v; img.data[i*4+1] = A[1] + (B[1] - A[1])*v;
-    img.data[i*4+2] = A[2] + (B[2] - A[2])*v; img.data[i*4+3] = 255;
-  }
-  gctx.putImageData(img, 0, 0);
-  return grassCv;
-}
 function wrapD(d, L) { return d > L/2 ? d - L : d < -L/2 ? d + L : d; }
-function preyR(F, size, W) { return F.olson ? Math.max(2, 2*W/F.L) : (1.1 + 1.2*size) * Math.max(1, 1000/F.L) * W/760; }
-function predR(F, size, W) { return F.olson ? Math.max(4.5, 4.5*W/F.L) : (3 + 3*size) * W/760; }
+function preyR(F, W) { return Math.max(2, 2*W/F.L); }
+function predR(F, W) { return Math.max(4.5, 4.5*W/F.L); }
 
 function drawWorld(x, W, F, focus) {
   const s = W / F.L, a = F.a;
   paper(x, W, W + FOOT);
   x.save(); x.beginPath(); x.rect(0, 0, W, W); x.clip();
-  if (F.grass && !F.olson) {
-    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
-    x.drawImage(grassImage(F.grass, F.gn, F.gmax), 0, 0, W, W);
-  }
-  // parches estacionales (Serengeti)
-  if (!F.olson && F.patchy) {
-    const c = F.L/2, d = 0.3*F.L, r = 0.15*F.L;
-    [[c, c - d], [c + d, c], [c, c + d], [c - d, c]].forEach(([px, py], i) => {
-      x.beginPath(); x.arc(px*s, py*s, r*s, 0, 7);
-      x.setLineDash(i === F.season ? [] : [3, 4]);
-      x.strokeStyle = i === F.season ? C.ink : alpha(C.ink, .3); x.lineWidth = i === F.season ? 1.2 : .8; x.stroke();
-    });
-    x.setLineDash([]);
-    x.beginPath(); x.arc(c*s, c*s, 0.05*F.L*s, 0, 7); x.strokeStyle = alpha(C.sel, .55); x.lineWidth = 1; x.stroke();
-  }
   // campo visual de los depredadores
   for (let i = 0; i < F.n; i++) {
     const o = i*S; if (a[o+3] !== 1) continue;
@@ -434,13 +377,13 @@ function drawWorld(x, W, F, focus) {
   x.fillStyle = C.prey;
   for (let i = 0; i < F.n; i++) {
     const o = i*S; if (a[o+3] !== 0) continue;
-    x.beginPath(); x.arc(a[o]*s, a[o+1]*s, preyR(F, a[o+4], W), 0, 7); x.fill();
+    x.beginPath(); x.arc(a[o]*s, a[o+1]*s, preyR(F, W), 0, 7); x.fill();
   }
   // depredadores
   x.fillStyle = C.pred; x.strokeStyle = C.bg; x.lineWidth = .8; x.lineJoin = 'miter';
   for (let i = 0; i < F.n; i++) {
     const o = i*S; if (a[o+3] !== 1) continue;
-    const px = a[o]*s, py = a[o+1]*s, h = a[o+2], r = predR(F, a[o+4], W);
+    const px = a[o]*s, py = a[o+1]*s, h = a[o+2], r = predR(F, W);
     x.beginPath();
     x.moveTo(px + Math.cos(h)*r*1.5, py + Math.sin(h)*r*1.5);
     x.lineTo(px + Math.cos(h + 2.5)*r, py + Math.sin(h + 2.5)*r);
@@ -450,7 +393,7 @@ function drawWorld(x, W, F, focus) {
   // agentes seguidos por el panel de redes
   if (focus) for (const idx of [focus.pred, focus.prey]) {
     if (idx < 0) continue;
-    const o = idx*S, r = (a[o+3] ? predR(F, a[o+4], W)*1.5 : preyR(F, a[o+4], W)) + 4;
+    const o = idx*S, r = (a[o+3] ? predR(F, W)*1.5 : preyR(F, W)) + 4;
     x.beginPath(); x.arc(a[o]*s, a[o+1]*s, r, 0, 7); x.strokeStyle = C.sel; x.lineWidth = 1.3; x.stroke();
   }
   x.restore();
@@ -468,8 +411,6 @@ function drawWorldFooter(x, W, F) {
     x.fillStyle = alpha(C.amber, .6); x.fill(); }, 'sector de retina con presa');
   else if (F.cones) item((px, py) => { x.beginPath(); x.moveTo(px - 5, py + 5); x.arc(px - 5, py + 5, 12, -1.1, -.45); x.closePath();
     x.fillStyle = alpha(C.pred, .15); x.fill(); }, 'campo visual');
-  if (!F.olson && F.grass) item((px, py) => { const g = x.createLinearGradient(px - 5, 0, px + 5, 0); g.addColorStop(0, C.grass0); g.addColorStop(1, C.grass1);
-    x.fillStyle = g; x.fillRect(px - 5, py - 4, 10, 8); x.strokeStyle = C.rule; x.lineWidth = .5; x.strokeRect(px - 5, py - 4, 10, 8); }, 'pasto');
   if (F.focus) item((px, py) => { x.beginPath(); x.arc(px, py, 4, 0, 7); x.strokeStyle = C.sel; x.lineWidth = 1.3; x.stroke(); }, 'seguido');
   // barra de escala
   const len = niceBar(F.L / 5), bw = len * W / F.L, bx = W - bw;
@@ -527,15 +468,7 @@ function drawChart(x, W, H, P) {
   if (P.right) { x.textAlign = 'right'; x.fillStyle = C.pred; x.fillText(P.yrlabel, W, 0); }
 }
 function chartParams() {
-  const olson = F && F.olson;
-  const pts = hist;
-  if (olson) return { pts, ghosts, x0: 0, x1: 2000, yl: 50, xlabel: 'paso de la evaluación', ylabel: 'presas vivas', right: false,
-                      cursor: null };
-  const x0 = pts.length ? pts[0][0] : 0, x1 = Math.max(x0 + 1, pts.length ? pts[pts.length - 1][0] : 1);
-  const yl = Math.max(10, ...pts.map(p => p[1])) * 1.08, yr = Math.max(5, ...pts.map(p => p[2])) * 1.08;
-  return { pts, x0, x1, yl: niceStep(yl, 4) * Math.ceil(yl / niceStep(yl, 4)), yr: niceStep(yr, 4) * Math.ceil(yr / niceStep(yr, 4)),
-           xlabel: mode === 'replay' ? 'tick (grabación)' : 'tick', ylabel: 'presas', yrlabel: 'depredadores', right: true,
-           leftColor: C.prey, cursor: mode === 'replay' && frames.length && hist[fi] ? hist[fi][0] : null };
+  return { pts: hist, ghosts, x0: 0, x1: 2000, yl: 50, xlabel: 'paso de la evaluación', ylabel: 'presas vivas', right: false, cursor: null };
 }
 
 // ---------------------------------------------------------------- redes neuronales
@@ -662,13 +595,12 @@ async function loadWasm() {
       set: M.cwrap('sim_set', 'number', ['string', 'string']), reset: M.cwrap('sim_reset_params', null, []),
       gene: M.cwrap('sim_set_gene', null, ['number', 'number', 'number']), loadGenome: M.cwrap('sim_load_genome', 'number', ['number', 'string']),
       init: M.cwrap('sim_init', 'number', ['number']), step: M.cwrap('sim_step', null, ['number']), count: M.cwrap('sim_count', 'number', []),
-      agents: M.cwrap('sim_agents', 'number', []), gn: M.cwrap('sim_grass_n', 'number', []),
-      grass: M.cwrap('sim_grass', 'number', []), stats: M.cwrap('sim_stats', 'number', []),
+      agents: M.cwrap('sim_agents', 'number', []), stats: M.cwrap('sim_stats', 'number', []),
       trace: M.cwrap('sim_trace', 'number', ['number']), brain: M.cwrap('sim_brain', 'number', ['number']),
     };
     restart();
   } catch (e) {
-    $('wasmMsg').textContent = 'No se pudo cargar sim.js/sim.wasm. Compila con `make wasm` y sirve la carpeta con `make serve` (http://localhost:8790). Mientras, usa Grabación.';
+    $('wasmMsg').textContent = 'No se pudo cargar sim.js/sim.wasm. Compila con `make wasm` y sirve la carpeta con `make serve` (http://localhost:8790).';
   }
 }
 // Medias de los genes de conducta evolucionados en runs/olson_replica (última generación)
@@ -677,12 +609,11 @@ const OLSON_GENOMES = {
   conf:   { coh: 2.584, align: 1.279, sep: 1.539, sepdist: 9.31, fleedist: 81.3, flee: 1.027, cruise: 0.73 },
   naive:  { coh: 0, align: 0, sep: 1.0, sepdist: 6, fleedist: 60, flee: 2.0, cruise: 0.6 },
 };
-const GENE = { vrange: 0, vangle: 1, speed: 2, birth: 3, armor: 4, coh: 5, align: 6, sep: 7, sepdist: 8, food: 9, fleedist: 10, flee: 11, chase: 12, cruise: 13 };
-const OLSON_PARAMS = { olson: 1, world: 512, grass_cell: 32, init_prey: 50, init_pred: 1, min_prey: 0, min_pred: 0,
-  reinject: 'none', controller: 'boids', boids_mode: 'sum', confusion_k: 1, confusion_radius: 30, capture_prob: 1,
-  attack_cooldown: 10, digest_time: 0, armor_scale: 0, prey_radius: 2, pred_radius: 2, max_turn: 0.1396, pred_max_turn: 0.1047 };
+const GENE = { vrange: 0, vangle: 1, speed: 2, libre1: 3, libre2: 4, coh: 5, align: 6, sep: 7, sepdist: 8, libre3: 9, fleedist: 10, flee: 11, chase: 12, cruise: 13 };
+// Parámetros de Olson et al. (los mismos que configs/olson.cfg y los valores por defecto del motor)
+const OLSON_PARAMS = { world: 512, init_prey: 50, init_pred: 1, controller: 'boids', confusion_k: 1, confusion_radius: 30,
+  capture_prob: 1, attack_cooldown: 10, prey_radius: 2, pred_radius: 2, max_turn: 0.1396, pred_max_turn: 0.1047 };
 let evalCount = 0;
-function isOlson() { return $('scenario').value === 'olson'; }
 // Cerebros evolucionados (presa y depredador con retina) guardados por build/olson en viewer/genomes/
 const BRAINS = {};
 async function loadBrains(name) {
@@ -692,45 +623,30 @@ async function loadBrains(name) {
   return BRAINS[name];
 }
 let brainKey = null;
-function syncControls() {
-  const ol = isOlson();
-  $('olsonGenomeRow').hidden = !ol;
-  document.querySelectorAll('.serOnly').forEach(el => el.hidden = ol);
-}
 async function restart() {
   if (!api) return;
-  syncControls();
   const sel = $('olsonGenome').value;
   const brained = sel.startsWith('retina') || sel.startsWith('rn');
-  if (isOlson() && brained) {
+  if (brained) {
     try { await loadBrains(sel); } catch (e) { $('wasmMsg').textContent = 'Faltan los cerebros en viewer/genomes/.'; return; }
   }
   $('wasmMsg').textContent = '';
   api.reset();
   hist = [];
-  if (isOlson()) {
-    for (const [k, v] of Object.entries(OLSON_PARAMS)) api.set(k, String(v));
-    api.set('confusion', $('confusion').checked ? '1' : '0');
-    const retina = sel.startsWith('retina'), full = sel.startsWith('rn');
-    api.set('controller', full ? 'retina' : retina ? 'neural' : 'boids');
-    api.set('pred_controller', full ? 'retina' : retina ? 'neural' : '');
-    api.set('pred_retina', retina ? '1' : '0');
-    if (!api.init(+$('seed').value + evalCount)) { initFailed(); return; }
-    brainKey = brained ? sel : null;
-    if (brained) { api.loadGenome(0, BRAINS[sel].prey); api.loadGenome(1, BRAINS[sel].pred); return; }
-    const g = OLSON_GENOMES[sel];
-    const prey = { vrange: 100, vangle: Math.PI/2, speed: 1, armor: 0, food: 0, chase: 0, ...g };
-    const pred = { vrange: 200, vangle: Math.PI/2, speed: 3, armor: 0, chase: 3, cruise: 1, coh: 0, align: 0, sep: 0 };
-    for (const [k, v] of Object.entries(prey)) api.gene(0, GENE[k], v);
-    for (const [k, v] of Object.entries(pred)) api.gene(1, GENE[k], v);
-    return;
-  }
-  brainKey = null;
-  api.set('controller', $('ctrl').value);
+  for (const [k, v] of Object.entries(OLSON_PARAMS)) api.set(k, String(v));
   api.set('confusion', $('confusion').checked ? '1' : '0');
-  api.set('patchy', $('patchy').checked ? '1' : '0');
-  api.set('reinject', $('reinject').value);
-  if (!api.init(+$('seed').value)) initFailed();
+  const retina = sel.startsWith('retina'), full = sel.startsWith('rn');
+  api.set('controller', full ? 'retina' : retina ? 'neural' : 'boids');
+  api.set('pred_controller', full ? 'retina' : retina ? 'neural' : '');
+  api.set('pred_retina', retina ? '1' : '0');
+  if (!api.init(+$('seed').value + evalCount)) { initFailed(); return; }
+  brainKey = brained ? sel : null;
+  if (brained) { api.loadGenome(0, BRAINS[sel].prey); api.loadGenome(1, BRAINS[sel].pred); return; }
+  const g = OLSON_GENOMES[sel];
+  const prey = { vrange: 100, vangle: Math.PI/2, speed: 1, libre2: 0, libre3: 0, chase: 0, ...g };
+  const pred = { vrange: 200, vangle: Math.PI/2, speed: 3, libre2: 0, chase: 3, cruise: 1, coh: 0, align: 0, sep: 0 };
+  for (const [k, v] of Object.entries(prey)) api.gene(0, GENE[k], v);
+  for (const [k, v] of Object.entries(pred)) api.gene(1, GENE[k], v);
 }
 function initFailed() {
   // p. ej. un sim.wasm viejo en caché que no conoce un controlador nuevo
@@ -795,92 +711,31 @@ function liveFrame() {
   else if (stepOnce) { api.step(1); }
   const stepped = !paused || stepOnce; stepOnce = false;
   const n = api.count(), a = n ? heapSlice(api.agents(), n*S) : new Float32Array(0);
-  const st = heapSlice(api.stats(), 12);
-  const gn = api.gn(), grass = gn ? heapSlice(api.grass(), gn*gn) : null;
-  const olson = isOlson();
-  const focus = resolveFocus(a, n, st[4]);
-  F = { L: st[4], a, n, grass, gn, gmax: st[5], season: st[1], patchy: $('patchy').checked, olson, retina: !!brainKey,
-        cones: $('cones').checked, focus,
-        caption: olson ? `Réplica de Olson · genoma ${$('olsonGenome').value} · confusión ${$('confusion').checked ? 'activa' : 'inactiva'} · evaluación ${evalCount + 1} · paso ${thin(st[0])} / 2000`
-                       : `Serengeti · ${$('ctrl').value} · tick ${thin(st[0])} · temporada húmeda ${SEASONS[st[1]]} · ${st[2]} presas, ${st[3]} depredadores` };
-  if (stepped) { hist.push([st[0], st[2], st[3]]); if (hist.length > 3000) hist.shift(); }
+  const st = heapSlice(api.stats(), 8);  // t, presas, depredadores, L, semiángulo dep., ataques, capturas, confusiones
+  const focus = resolveFocus(a, n, st[3]);
+  F = { L: st[3], a, n, retina: !!brainKey, cones: $('cones').checked, focus,
+        caption: `Olson · genoma ${$('olsonGenome').value} · confusión ${$('confusion').checked ? 'activa' : 'inactiva'} · evaluación ${evalCount + 1} · paso ${thin(st[0])} / 2000` };
+  if (stepped) { hist.push([st[0], st[1], st[2]]); if (hist.length > 3000) hist.shift(); }
   renderWorld();
   // redes
   const pn = focus.pred >= 0 ? readNet(focus.pred, a) : null, qn = focus.prey >= 0 ? readNet(focus.prey, a) : null;
   NETS = { pred: pn, prey: qn };
-  const ctrlName = olson ? (brainKey ? 'neural' : 'boids') : $('ctrl').value;
-  const noNet = ctrlName === 'boids' ? 'Controlador boids: este agente no tiene red neuronal.' : 'Sin red.';
+  const noNet = brainKey ? 'Sin red.' : 'Controlador boids: este agente no tiene red neuronal.';
   setNetPanel('pred', pn, pn ? `Depredador #${pn.id}${focus.why.pred ? ' · ' + focus.why.pred : ''}` : 'Depredador', pn ? noNet : 'No hay depredadores vivos.');
   setNetPanel('prey', qn, qn ? `Presa #${qn.id} · ${focus.why.prey}` : 'Presa', qn ? noNet : 'No hay presas vivas.');
   // estado y gráfica
-  if (olson) {
-    setStats({ 'paso': `${thin(st[0])} / 2000`, 'presas vivas': `${st[2]} / 50`, 'evaluación': evalCount + 1,
-               'confusión': $('confusion').checked ? 'sí' : 'no', 'genoma': $('olsonGenome').value });
-    $('chartAux').textContent = ghosts.length ? `evaluación actual y ${ghosts.length} anteriores` : 'evaluación actual';
-  } else {
-    setStats({
-      'tick': thin(st[0]), 'temporada húmeda': SEASONS[st[1]], 'presas': st[2], 'depredadores': st[3],
-      'visión depredador (°, total)': (st[6]*2*180/Math.PI).toFixed(0), 'velocidad depredador': st[10].toFixed(2),
-      'armadura presa': st[7].toFixed(2), 'cohesión presa': st[8].toFixed(2), 'alineación presa': st[9].toFixed(2),
-      'depredadores reinyectados': st[11].toFixed(0),
-    });
-    $('chartAux').textContent = 'ejes independientes';
-  }
+  setStats({ 'paso': `${thin(st[0])} / 2000`, 'presas vivas': `${st[1]} / 50`, 'evaluación': evalCount + 1,
+             'confusión': $('confusion').checked ? 'sí' : 'no', 'genoma': $('olsonGenome').value,
+             'ataques': st[5], 'capturas': st[6], 'fallos por confusión': st[7] });
+  $('chartAux').textContent = ghosts.length ? `evaluación actual y ${ghosts.length} anteriores` : 'evaluación actual';
   renderChart();
   const seed = +$('seed').value;
-  if (olson) setFolio(`${seed}-${String(evalCount + 1).padStart(2, '0')}`, `paso ${thin(st[0])}`, evalCount + 1, `semilla ${seed} · evaluación ${evalCount + 1}`);
-  else setFolio(String(seed).padStart(3, '0'), `tick ${thin(st[0])}`, Math.floor(st[0] / 1000) + 1, `semilla ${seed} · temporada ${SEASONS[st[1]]}`);
-  if (olson && !paused && (st[0] >= 2000 || st[2] === 0)) {
+  setFolio(`${seed}-${String(evalCount + 1).padStart(2, '0')}`, `paso ${thin(st[0])}`, evalCount + 1, `semilla ${seed} · evaluación ${evalCount + 1}`);
+  if (!paused && (st[0] >= 2000 || st[1] === 0)) {
     ghosts.push(hist.slice()); if (ghosts.length > 12) ghosts.shift();
     evalCount++; restart();
   }
 }
-
-// ---------------------------------------------------------------- modo grabación (frames.jsonl)
-let frames = [], fi = 0, playing = false;
-$('file').onchange = async e => {
-  const txt = await e.target.files[0].text();
-  frames = txt.split('\n').filter(Boolean);
-  $('scrub').max = frames.length - 1; fi = 0; hist = [];
-  // historia de poblaciones para la gráfica (parseo ligero)
-  for (const line of frames) {
-    const f = JSON.parse(line); let np = 0, nd = 0;
-    for (let i = 3; i < f.a.length; i += 5) f.a[i] ? nd++ : np++;
-    hist.push([f.t, np, nd]);
-  }
-  playing = true; $('rplay').textContent = 'Pausa';
-};
-function replayFrame() {
-  if (!frames.length) {
-    F = { L: 2000, a: new Float32Array(0), n: 0, olson: false, caption: 'Sin grabación cargada' };
-    renderWorld(); setStats({}); renderChart(); setFolio('—', '—', 1, 'sin grabación');
-    for (const w of ['pred', 'prey']) setNetPanel(w, null, w === 'pred' ? 'Depredador' : 'Presa', 'Las grabaciones no guardan los cerebros.');
-    return;
-  }
-  if (playing) {
-    fi = Math.min(frames.length - 1, fi + +$('rspeed').value); $('scrub').value = fi;
-    if (fi === frames.length - 1) { playing = false; $('rplay').textContent = 'Reproducir'; }
-  } else fi = +$('scrub').value;
-  const f = JSON.parse(frames[fi]);
-  const g = new Float32Array(f.gm*f.gm); for (let i = 0; i < g.length; i++) g[i] = f.g.charCodeAt(i) - 48;
-  const n = f.a.length / 5, a = new Float32Array(n*S);
-  let np = 0, nd = 0;
-  for (let i = 0; i < n; i++) {
-    const o = i*5, q = i*S;
-    a[q] = f.a[o]; a[q+1] = f.a[o+1]; a[q+2] = f.a[o+2]/100; a[q+3] = f.a[o+3]; a[q+4] = f.a[o+4]/10;
-    a[q+5] = 0; a[q+6] = 0; a[q+7] = -1; a[q+8] = 0;
-    f.a[o+3] ? nd++ : np++;
-  }
-  F = { L: f.L, a, n, grass: g, gn: f.gm, gmax: 9, season: f.s, patchy: true, olson: false, retina: false, cones: false,
-        caption: `Grabación · tick ${thin(f.t)} · cuadro ${fi + 1} / ${frames.length} · ${np} presas, ${nd} depredadores` };
-  renderWorld();
-  setStats({ 'tick': thin(f.t), 'cuadro': `${fi + 1} / ${frames.length}`, 'temporada húmeda': SEASONS[f.s], 'presas': np, 'depredadores': nd });
-  $('chartAux').textContent = 'grabación completa';
-  renderChart();
-  setFolio('grab.', `tick ${thin(f.t)}`, fi + 1, `cuadro ${fi + 1} / ${frames.length}`);
-  for (const w of ['pred', 'prey']) setNetPanel(w, null, w === 'pred' ? 'Depredador' : 'Presa', 'Las grabaciones no guardan los cerebros.');
-}
-$('rplay').onclick = () => { if (fi >= frames.length - 1) fi = 0; playing = !playing; $('rplay').textContent = playing ? 'Pausa' : 'Reproducir'; };
 
 // ---------------------------------------------------------------- render en pantalla
 let worldW = 600;
@@ -908,8 +763,8 @@ function download(cv, name) {
   cv.toBlob(b => { const u = URL.createObjectURL(b), l = document.createElement('a'); l.href = u; l.download = name; l.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); }, 'image/png');
 }
 function stamp() {
-  const base = mode === 'replay' ? 'grabacion' : isOlson() ? `olson_${$('olsonGenome').value}` : 'serengeti';
-  const t = hist.length ? hist[mode === 'replay' ? fi : hist.length - 1][0] : 0;
+  const base = `olson_${$('olsonGenome').value}`;
+  const t = hist.length ? hist[hist.length - 1][0] : 0;
   return `${base}_t${Math.round(t)}`;
 }
 // Exportación: papel con rejilla tenue, o fondo blanco liso con la paleta clara si se marca «fondo blanco».
@@ -917,7 +772,7 @@ function withExport(fn) {
   const theme = document.documentElement.dataset.theme, plain = $('plainExport').checked;
   if (plain) document.documentElement.dataset.theme = 'light';
   readTheme();
-  if (plain) { C.bg = '#ffffff'; C.grass0 = '#ffffff'; C.plain = true; }
+  if (plain) { C.bg = '#ffffff'; C.plain = true; }
   EXPORTING = true;
   try { fn(); } finally { EXPORTING = false; document.documentElement.dataset.theme = theme; readTheme(); }
 }
@@ -932,7 +787,7 @@ function exportWorldNow() {
 }
 function exportFigureNow() {
   const K = 3, pad = 28, Ww = 720, Rw = 500, gap = 36, titleH = 24;
-  const nets = mode === 'live' ? [['pred', NETS.pred], ['prey', NETS.prey]].filter(([, n]) => n && n.L) : [];
+  const nets = [['pred', NETS.pred], ['prey', NETS.prey]].filter(([, n]) => n && n.L);
   const chartH = 190, netH = 280;
   const rightH = titleH + chartH + nets.length * (gap/2 + titleH + netH);
   const H = pad*2 + titleH + Math.max(Ww + FOOT, rightH), Wt = pad*2 + Ww + gap + Rw;
@@ -947,10 +802,10 @@ function exportFigureNow() {
   const sub = (fn, px, py, w, h) => { x.save(); x.translate(px, py); fn(x, w, h); x.restore(); };
   let L = 0;
   const letters = 'ABCD';
-  panel(letters[L++], F.olson ? 'Mundo (réplica de Olson)' : mode === 'replay' ? 'Mundo (grabación)' : 'Mundo (Serengeti)', pad, pad);
+  panel(letters[L++], 'Mundo', pad, pad);
   sub((c) => drawWorld(c, Ww, F, F.focus), pad, pad + titleH + 6, Ww, Ww + FOOT);
   let ry = pad, rx = pad + Ww + gap;
-  panel(letters[L++], F.olson ? 'Supervivencia de presas' : 'Poblaciones', rx, ry);
+  panel(letters[L++], 'Supervivencia de presas', rx, ry);
   sub((c) => drawChart(c, Rw, chartH, chartParams()), rx, ry + titleH + 6, Rw, chartH);
   ry += titleH + 6 + chartH;
   for (const [k, n] of nets) {
@@ -965,30 +820,20 @@ function exportFigureNow() {
 
 // ---------------------------------------------------------------- controles y bucle
 let stepOnce = false;
-function setMode(m) {
-  mode = m; hist = []; ghosts = []; F = null;
-  $('livePanel').hidden = m !== 'live'; $('replayPanel').hidden = m !== 'replay';
-  $('brainSec').hidden = m !== 'live';
-  $('tabLive').classList.toggle('on', m === 'live'); $('tabReplay').classList.toggle('on', m === 'replay');
-  if (m === 'live') restart();
-}
-$('tabLive').onclick = () => setMode('live');
-$('tabReplay').onclick = () => setMode('replay');
 $('restart').onclick = () => { ghosts = []; evalCount = 0; restart(); };
-['ctrl', 'confusion', 'patchy', 'reinject', 'scenario', 'olsonGenome', 'seed'].forEach(id => $(id).onchange = () => { evalCount = 0; ghosts = []; selId = autoPred = autoPrey = null; restart(); });
+['confusion', 'olsonGenome', 'seed'].forEach(id => $(id).onchange = () => { evalCount = 0; ghosts = []; selId = autoPred = autoPrey = null; restart(); });
 function togglePause() { paused = !paused; $('pause').textContent = paused ? 'Seguir' : 'Pausa'; }
 $('pause').onclick = togglePause;
 $('stepBtn').onclick = () => { if (!paused) togglePause(); stepOnce = true; };
 $('speed').oninput = () => $('speedv').textContent = $('speed').value;
-$('rspeed').oninput = () => $('rspeedv').textContent = $('rspeed').value;
 $('exportFig').onclick = exportFigure;
 $('exportWorld').onclick = exportWorld;
 $('theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 document.addEventListener('keydown', e => {
-  if (e.code === 'Space' && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName) && mode === 'live') { e.preventDefault(); togglePause(); }
+  if (e.code === 'Space' && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); togglePause(); }
 });
 $('world').addEventListener('click', e => {
-  if (!F || mode !== 'live') return;
+  if (!F) return;
   const r = $('world').getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
   if (my > worldW) return;
   const s = worldW / F.L; let best = null, bd = 14*14;
@@ -1002,12 +847,12 @@ $('world').addEventListener('click', e => {
 new ResizeObserver(() => { layoutWorld(); renderWorld(); }).observe($('stageInner'));
 
 let initialTheme = 'light';
-try { initialTheme = localStorage.getItem('serengeti-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) {}
+try { initialTheme = localStorage.getItem('swarmconfusion-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) {}
 setTheme(initialTheme);
 layoutWorld();
 function loop() {
   try {
-    if (mode === 'live' && api) liveFrame(); else if (mode === 'replay') replayFrame();
+    if (api) liveFrame();
   } catch (e) { console.error(e); }
   requestAnimationFrame(loop);
 }
