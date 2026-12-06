@@ -3,6 +3,7 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "world.hpp"
@@ -16,7 +17,39 @@
 
 static Params g_params;
 static std::unique_ptr<World> g_world;
-static std::vector<float> g_agents, g_stats;
+static std::vector<float> g_agents, g_stats, g_brain;
+
+// Decorador de solo lectura: delega todo en el controlador real y guarda la traza (entradas, ocultas,
+// salidas) de la última decisión de cada agente, para que el visor muestre activaciones en vivo.
+// No toca world.cpp ni cambia ninguna decisión: la traza es una copia de lo que el controlador ya calcula.
+class TracingController : public Controller {
+public:
+    explicit TracingController(std::unique_ptr<Controller> c) : inner(std::move(c)) {}
+    const char* name() const override { return inner->name(); }
+    void init_brain(Genome& g, int kind, Rng& rng, bool seeded) const override { inner->init_brain(g, kind, rng, seeded); }
+    void reset(Agent& a) const override { inner->reset(a); }
+    int trace_size() const override { return inner->trace_size(); }
+    Action decide(const Perception& p, Agent& a, const Params& P, Rng& rng, float* trace) const override {
+        int n = inner->trace_size();
+        if (n <= 0) return inner->decide(p, a, P, rng, trace);
+        auto& buf = traces[a.id];
+        buf.resize(n);
+        Action act = inner->decide(p, a, P, rng, buf.data());
+        if (trace) std::copy(buf.begin(), buf.end(), trace);
+        return act;
+    }
+    std::unique_ptr<Controller> inner;
+    mutable std::unordered_map<int, std::vector<float>> traces;  // id de agente -> última traza
+};
+static TracingController* g_tracer[2] = {nullptr, nullptr};
+
+static void install_tracers() {
+    for (int k = 0; k < 2; k++) {
+        auto t = std::make_unique<TracingController>(std::move(g_world->ctrl[k]));
+        g_tracer[k] = t.get();
+        g_world->ctrl[k] = std::move(t);
+    }
+}
 
 // Vuelve todos los parámetros a sus valores por defecto.
 API void sim_reset_params() { g_params = Params{}; }
@@ -32,8 +65,10 @@ API int sim_init(int seed) {
     try {
         g_world = std::make_unique<World>(g_params);
     } catch (...) {
+        g_tracer[0] = g_tracer[1] = nullptr;
         return 0;
     }
+    install_tracers();
     return 1;
 }
 
@@ -64,19 +99,52 @@ API int sim_load_genome(int kind, const char* txt) {
 
 API void sim_step(int n) {
     if (!g_world) return;
-    for (int i = 0; i < n; i++) g_world->step();
+    for (int i = 0; i < n; i++) {
+        // solo se conserva la traza del último paso (los agentes muertos no se acumulan)
+        if (i == n - 1)
+            for (auto* t : g_tracer) if (t) t->traces.clear();
+        g_world->step();
+    }
 }
 
 API int sim_count() { return g_world ? (int)g_world->agents.size() : 0; }
 
-// [x, y, rumbo, tipo, tamaño, semiángulo de visión, sectores de retina (bits)] por agente
+// [x, y, rumbo, tipo, tamaño, semiángulo de visión, sectores de retina (bits), id, radio de visión]
+// por agente (9 floats)
 API float* sim_agents() {
     g_agents.clear();
     if (!g_world) return nullptr;
     for (auto& a : g_world->agents) {
-        g_agents.insert(g_agents.end(), {a.x, a.y, a.h, (float)a.kind, a.size, a.g.b[G_VANGLE], (float)a.retina});
+        g_agents.insert(g_agents.end(),
+                        {a.x, a.y, a.h, (float)a.kind, a.size, a.g.b[G_VANGLE], (float)a.retina, (float)a.id, a.g.b[G_VRANGE]});
     }
     return g_agents.data();
+}
+
+// Traza de la última decisión del agente i (índice en sim_agents): NI entradas, NH ocultas y NO salidas
+// (girar = tanh, acelerar = sigmoide, atacar = suma cruda; >0 ataca). Nulo si su controlador no es neural.
+API int sim_trace_size() { return nn::NI + nn::NH + nn::NO; }
+API float* sim_trace(int i) {
+    if (!g_world || i < 0 || i >= (int)g_world->agents.size()) return nullptr;
+    const Agent& a = g_world->agents[i];
+    auto* t = g_tracer[a.kind];
+    if (!t) return nullptr;
+    auto it = t->traces.find(a.id);
+    if (it == t->traces.end() || (int)it->second.size() != sim_trace_size()) return nullptr;
+    return it->second.data();
+}
+
+// Cerebro del agente i: [nw, NG genes, nw pesos, nw máscaras (0/1)]. nw = 0 si no tiene red.
+API float* sim_brain(int i) {
+    g_brain.clear();
+    if (!g_world || i < 0 || i >= (int)g_world->agents.size()) return nullptr;
+    const Genome& g = g_world->agents[i].g;
+    size_t nw = g.w.size() == g.on.size() ? g.w.size() : 0;
+    g_brain.push_back((float)nw);
+    g_brain.insert(g_brain.end(), g.b.begin(), g.b.end());
+    g_brain.insert(g_brain.end(), g.w.begin(), g.w.begin() + nw);
+    for (size_t k = 0; k < nw; k++) g_brain.push_back((float)g.on[k]);
+    return g_brain.data();
 }
 
 API int sim_grass_n() { return g_world ? g_world->gn : 0; }
