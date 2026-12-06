@@ -143,3 +143,34 @@ p_perm de la densidad < 0.0001.
 - **Ahora sí se replica el contraste central.** Sin confusión, las presas se dispersan (densidad 0.70, prácticamente el 0.69 del paper). Con confusión se agrupan. El artefacto de antes era el depredador boids, que perseguía sin error; con un depredador que tiene que aprender a cazar con información pobre, la confusión vuelve a ser la única ventaja de agruparse.
 - Con confusión, los enjambres son menos densos que en el paper (4.5 contra 12.5) y solo 4 de 10 réplicas superan el umbral. Hay mucha variación entre réplicas (densidades de 0.5 a 8.5). Posibles causas: aquí la presa no tiene la retina del paper, el cerebro es distinto (red recurrente frente a Markov network) y la carrera armamentista continúa.
 - Las columnas prey_coh…prey_cruise no aplican, porque la presa es neural.
+
+### Réplica fiel con retinas completas: olson2013_retina y olson2016_angulo (GitHub Actions, 20 réplicas × 1200 generaciones)
+Controlador `retina`: la presa tiene 25 entradas (sesgo + 12 sectores con congéneres + 12 con el depredador, 180°, alcance 100) y el depredador 12 sectores (180°, alcance 200). Velocidad constante; el cerebro solo decide el giro. Ambos arrancan con cerebro al azar. Corrida 47618215142; resultados en `runs/gh47618215142/`, con los mejores cerebros cada 100 generaciones.
+
+**olson2013_retina** (ángulo del depredador fijo en 180°)
+
+| | sin confusión | con confusión | Olson 2013 |
+|---|---|---|---|
+| Supervivientes de 50 | 26.4 ± 0.3 | 32.5 ± 0.4 | 25.5 / 34.7 |
+| Densidad | **0.82 ± 0.09** | **4.73 ± 0.42** | 0.69 / 12.5 |
+| Réplicas con enjambre | **0/20** | 8/20 | |
+
+- Confirma con 20 réplicas el resultado del depredador con retina: sin confusión no hay enjambre en ninguna réplica; con confusión sí lo hay (p < 0.0001).
+- Con confusión, la densidad **sigue subiendo** al final (3.5 en la generación 400, 5.3 en la 1200). Las 1200 generaciones no bastan para llegar al equilibrio y quizá explican parte de la diferencia con el 12.5 del paper.
+
+**olson2016_angulo** (el ángulo de visión del depredador coevoluciona)
+
+| | sin confusión | con confusión |
+|---|---|---|
+| Ángulo de visión del depredador | 114° ± 3 | **84° ± 6** |
+| Densidad | 0.91 ± 0.12 | 1.69 ± 0.27 (p = 0.01) |
+| Supervivientes | 25.3 | 28.3 |
+| Réplicas con enjambre | 0/20 | 0/20 |
+
+- **El depredador estrecha su visión, y más con confusión.** Con confusión baja de 180° a ~75° en 200 generaciones; sin confusión, a ~110–120°, porque sectores más finos también ayudan a apuntar.
+- **La contraadaptación del depredador erosiona el enjambre.** Con confusión, la densidad llega a 3.8 en la generación 100, igual que con ángulo fijo, pero cae a ~1.7–2.3 a medida que el ángulo se estrecha. La confusión solo cuenta las presas que el depredador ve; con visión estrecha ve menos vecinas del blanco y se confunde menos, así que el enjambre deja de pagar.
+- La correlación entre densidad y ángulo entre réplicas es más débil que con boids (r = −0.37 frente a −0.69).
+- Pendiente:
+  - ver si hay ciclos, revisando las trayectorias por réplica en lugar de las medias;
+  - comparar con lo que reporta Olson 2016 sobre el enjambre una vez coevoluciona el ángulo;
+  - correr más generaciones.
