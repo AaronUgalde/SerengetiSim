@@ -25,7 +25,7 @@ jobs:
       matrix: ${{ steps.m.outputs.matrix }}
       name: ${{ steps.m.outputs.name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - id: m
         run: |
           echo "matrix=$(python3 scripts/gh_matrix.py '${{ inputs.design }}' '${{ inputs.seeds_per_job }}')" >> "$GITHUB_OUTPUT"
@@ -39,7 +39,7 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Compilar
         run: make build/olson
       - name: Correr ${{ matrix.cond }} semillas ${{ matrix.seeds }}
@@ -49,7 +49,7 @@ jobs:
             python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); d["gens"]=int(sys.argv[2]); json.dump(d,open(sys.argv[1],"w"))' "$design" '${{ inputs.gens }}'
           fi
           python3 scripts/run_olson.py "$design" --conditions '${{ matrix.cond }}' --seeds '${{ matrix.seeds }}' --jobs "$(nproc)" --no-summary
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: part-${{ matrix.cond }}-${{ matrix.seeds }}
@@ -61,8 +61,8 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
         with:
           pattern: part-*
           merge-multiple: true
@@ -72,7 +72,7 @@ jobs:
           python3 scripts/run_olson.py '${{ inputs.design }}' --summary-only | tee summary.txt
           { echo '```'; cat summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           cp summary.txt runs/${{ needs.plan.outputs.name }}/summary.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: ${{ needs.plan.outputs.name }}
           path: runs/${{ needs.plan.outputs.name }}/

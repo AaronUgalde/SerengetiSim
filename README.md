@@ -159,7 +159,7 @@ junta los CSV y publica el resumen en la página de la corrida.
 ```bash
 gh workflow run olson.yml -f design=experiments/olson_retina.json   # opcional: -f gens=100 -f seeds_per_job=4
 gh run watch                                                       # seguir el progreso
-scripts/gh_fetch.sh                                                # bajar a runs/<name>/ y ver el resumen
+scripts/gh_fetch.sh                                                # bajar a runs/<name>_gh<id>/ y ver el resumen
 ```
 
 Localmente, el mismo corredor acepta `--conditions a,b --seeds 1-4` (una parte del diseño) y `--summary-only`.
