@@ -5,39 +5,63 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Serengeti Sim — visor</title>
 <style>
-  /* ------------------------------------------------------------------ tema */
+  /* ------------------------------------------------------------------ tema: papelería japonesa */
   :root {
-    --sans: "Inter", "Helvetica Neue", Helvetica, -apple-system, "Segoe UI", system-ui, Arial, sans-serif;
-    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Helvetica Neue", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    --serif: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
     --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
     --gap: 28px;
+    --margin-x: 14px;   /* línea de margen de la libreta */
   }
+  /* kinari (papel crema), sumi (tinta), ai (índigo), shu (bermellón), matcha, kincha */
   [data-theme="light"] {
-    --bg:#f7f5f0; --ink:#1d1d1b; --muted:#6c6a64; --faint:#b4b0a6; --rule:#d8d3c8;
-    --prey:#2b2b28; --pred:#c4452a; --amber:#e0a019; --sel:#1f63b5;
-    --pos:#2463a8; --neg:#c4452a; --grass0:#f7f5f0; --grass1:#b5c79c; --field:#ffffff;
+    --bg:#f4efe4; --ink:#2b2723; --muted:#7a7164; --faint:#bfb5a3; --rule:#ddd3c0; --dot:rgba(43,39,35,.13);
+    --prey:#29466a; --pred:#c2452d; --amber:#c4953a; --sel:#2b2723;
+    --pos:#2c5582; --neg:#c2452d; --grass0:#f4efe4; --grass1:#aab785; --field:#faf7f0;
+    --margin:#e2a49b; --tab:#ebe3d2; --tape1:rgba(196,149,58,.30); --tape2:rgba(44,85,130,.16); --seal:#c2452d;
   }
+  /* sumi / kraft oscuro: carbón cálido y texto crema */
   [data-theme="dark"] {
-    --bg:#131517; --ink:#e7e4dd; --muted:#8e8c86; --faint:#4b4d50; --rule:#2c2f33;
-    --prey:#e7e4dd; --pred:#ff6a4a; --amber:#f2b630; --sel:#6fb0ff;
-    --pos:#6aa8ec; --neg:#ff6a4a; --grass0:#131517; --grass1:#33503a; --field:#1a1d20;
+    --bg:#221f1b; --ink:#ebe3d3; --muted:#a2988a; --faint:#585148; --rule:#3a352e; --dot:rgba(235,227,211,.08);
+    --prey:#9dbbe0; --pred:#e57a5c; --amber:#d6a94f; --sel:#ebe3d3;
+    --pos:#86aed8; --neg:#e57a5c; --grass0:#221f1b; --grass1:#4d5a35; --field:#2a2621;
+    --margin:#7a3e36; --tab:#2b2722; --tape1:rgba(214,169,79,.22); --tape2:rgba(134,174,216,.14); --seal:#d0573c;
   }
   * { box-sizing:border-box; } [hidden] { display:none !important; }
   html, body { margin:0; height:100%; }
-  body { background:var(--bg); color:var(--ink); font:13px/1.45 var(--sans); -webkit-font-smoothing:antialiased;
-         display:flex; flex-direction:column; overflow:hidden; }
+  body { color:var(--ink); font:13px/1.5 var(--sans); -webkit-font-smoothing:antialiased;
+         font-feature-settings:"palt" 0; display:flex; flex-direction:column; overflow:hidden;
+         background-color:var(--bg);
+         /* margen rojo de libreta + rejilla de puntos de 5 mm (≈ 19 px) */
+         background-image:
+           linear-gradient(to right, transparent var(--margin-x), var(--margin) var(--margin-x), var(--margin) calc(var(--margin-x) + 1px), transparent calc(var(--margin-x) + 1px)),
+           radial-gradient(circle, var(--dot) .8px, transparent 1.1px);
+         background-size:100% 100%, 19px 19px; background-position:0 0, 9px 9px; }
 
   /* ------------------------------------------------------------------ cabecera */
-  header.top { display:flex; align-items:baseline; gap:var(--gap); padding:18px var(--gap) 14px;
-               border-bottom:1px solid var(--ink); }
-  .brand h1 { font:500 22px/1 var(--serif); margin:0; letter-spacing:.005em; }
-  .brand .sub { color:var(--muted); font-size:12.5px; margin-left:12px; }
-  .brand { flex:1; display:flex; align-items:baseline; flex-wrap:wrap; }
-  .tools { display:flex; gap:10px; align-items:center; }
+  header.top { display:flex; align-items:flex-end; gap:var(--gap); padding:16px var(--gap) 0 calc(var(--gap) + 10px);
+               border-bottom:1px solid var(--ink); position:relative; }
+  .brand { flex:1; display:flex; align-items:center; gap:14px; padding-bottom:12px; min-width:0; }
+  .hanko { width:38px; height:38px; flex:none; }
+  .brand h1 { font:600 23px/1 var(--serif); margin:0; letter-spacing:.02em; }
+  .brand .sub { color:var(--muted); font-size:12px; display:block; margin-top:5px; letter-spacing:.02em; }
+  .nodate { display:grid; grid-template-columns:auto 120px; gap:2px 8px; font-size:11px; color:var(--muted);
+            padding-bottom:12px; font-variant-numeric:tabular-nums; }
+  .nodate b { font:500 10.5px var(--sans); letter-spacing:.08em; }
+  .nodate span { border-bottom:1px solid var(--faint); color:var(--ink); text-align:center; font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tools { display:flex; gap:8px; align-items:center; padding-bottom:10px; }
+
+  /* pestañas de separador (index tabs) colgadas de la regla de la cabecera */
+  .tabs { display:flex; gap:4px; align-self:flex-end; margin-bottom:-1px; }
+  .tabs button { border:1px solid var(--ink); border-bottom-color:var(--ink); background:var(--tab); color:var(--muted);
+                 padding:8px 16px 7px; font-weight:500; box-shadow:none; }
+  .tabs button:hover { color:var(--ink); background:var(--tab); }
+  .tabs button.on { background:var(--bg); color:var(--ink); border-bottom-color:var(--bg); position:relative; }
+  .tabs button.on::before { content:""; position:absolute; left:-1px; right:-1px; top:-1px; height:3px; background:var(--pred); }
 
   /* ------------------------------------------------------------------ rejilla */
   main { flex:1; min-height:0; display:grid; grid-template-columns:232px minmax(0,1fr) 460px;
-         gap:var(--gap); padding:20px var(--gap) 20px; }
+         gap:var(--gap); padding:22px var(--gap) 14px calc(var(--gap) + 10px); }
   .col { min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-gutter:stable; }
   #right { padding-right:2px; }
   #stage { margin:0; display:flex; flex-direction:column; align-items:center; min-width:0; min-height:0; }
@@ -45,67 +69,81 @@
   canvas { display:block; }
   canvas#world { cursor:crosshair; }
 
-  section { padding:0 0 22px; }
-  section + section { border-top:1px solid var(--rule); padding-top:12px; }
-  h2 { font:600 13px/1 var(--sans); font-variant-caps:all-small-caps; letter-spacing:.07em; color:var(--muted);
-       margin:0 0 12px; display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
-  h2 .aux { font-variant-caps:normal; letter-spacing:0; font-weight:400; font-size:11.5px; color:var(--muted);
-            font-variant-numeric:tabular-nums; }
-  h3 { font:500 14px/1.2 var(--serif); margin:14px 0 4px; display:flex; justify-content:space-between; align-items:baseline; }
-  h3 .aux { font:400 11.5px var(--sans); color:var(--muted); font-variant-numeric:tabular-nums; }
+  footer.folio { display:flex; justify-content:space-between; align-items:baseline; gap:12px;
+                 padding:6px var(--gap) 8px calc(var(--gap) + 10px); border-top:1px solid var(--rule);
+                 font-size:10.5px; color:var(--muted); letter-spacing:.04em; font-variant-numeric:tabular-nums; }
+  footer.folio .pg { font-family:var(--serif); font-size:11.5px; color:var(--ink); }
 
-  /* ------------------------------------------------------------------ controles */
-  .field { display:grid; grid-template-columns:1fr; gap:4px; margin:0 0 12px; }
-  .field > span { font-size:11.5px; color:var(--muted); }
+  section { padding:0 0 22px; }
+  section + section { border-top:1px solid var(--rule); padding-top:14px; }
+  h2 { font:600 11px/1 var(--sans); letter-spacing:.14em; color:var(--muted); text-transform:uppercase;
+       margin:0 0 14px; display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  h2 .aux { text-transform:none; letter-spacing:0; font-weight:400; font-size:11px; color:var(--muted);
+            font-variant-numeric:tabular-nums; }
+  /* cinta washi: tira translúcida, levemente inclinada, con fibras y bordes rasgados */
+  h2 .washi { position:relative; color:var(--ink); padding:5px 12px 4px; margin-left:-6px; }
+  h2 .washi::before { content:""; position:absolute; inset:0; z-index:-1; transform:rotate(-1.6deg);
+       background:repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 2px, transparent 2px 5px), var(--tape1);
+       clip-path:polygon(0 8%, 3% 0, 6% 10%, 9% 0, 100% 0, 97% 12%, 100% 25%, 97% 40%, 100% 55%, 97% 70%, 100% 85%, 98% 100%, 0 100%, 3% 85%, 0 70%, 3% 55%, 0 40%, 3% 25%); }
+  h2 .washi.ai::before { background:repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 2px, transparent 2px 5px), var(--tape2); transform:rotate(1.2deg); }
+  h2 .washi { isolation:isolate; }
+  h3 { font:600 14px/1.25 var(--serif); margin:16px 0 4px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:0 10px; }
+  h3 .aux { font:400 11px var(--sans); color:var(--muted); font-variant-numeric:tabular-nums; }
+
+  /* ------------------------------------------------------------------ controles: campos rayados */
+  .field { display:grid; grid-template-columns:1fr; gap:2px; margin:0 0 12px; }
+  .field > span { font-size:10.5px; color:var(--muted); letter-spacing:.04em; }
   .check { display:flex; align-items:center; gap:8px; margin:0 0 9px; cursor:pointer; }
-  select, input[type=number] { width:100%; font:13px var(--sans); color:var(--ink); background:var(--field);
-       border:1px solid var(--rule); border-radius:0; padding:5px 6px; appearance:none; -webkit-appearance:none; }
+  select, input[type=number] { width:100%; font:13px var(--sans); color:var(--ink); background:transparent;
+       border:0; border-bottom:1px solid var(--ink); border-radius:0; padding:4px 2px 3px; appearance:none; -webkit-appearance:none; }
+  select option, select optgroup { background:var(--field); color:var(--ink); }
   select { background-image:linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(-45deg, transparent 50%, var(--muted) 50%);
-           background-position:calc(100% - 12px) 52%, calc(100% - 8px) 52%; background-size:4px 4px; background-repeat:no-repeat; padding-right:22px; }
-  select:focus, input:focus, button:focus-visible { outline:1px solid var(--ink); outline-offset:1px; }
-  input[type=checkbox] { accent-color:var(--ink); margin:0; width:13px; height:13px; }
+           background-position:calc(100% - 10px) 55%, calc(100% - 6px) 55%; background-size:4px 4px; background-repeat:no-repeat; padding-right:20px; }
+  select:focus, input:focus, button:focus-visible { outline:1px dashed var(--ink); outline-offset:2px; }
+  input[type=checkbox] { accent-color:var(--pred); margin:0; width:13px; height:13px; }
   input[type=range] { width:100%; accent-color:var(--ink); margin:2px 0; }
   .range { display:grid; grid-template-columns:1fr 34px; gap:8px; align-items:center; }
   .range output { text-align:right; font-variant-numeric:tabular-nums; }
   input[type=file] { font:12px var(--sans); color:var(--muted); width:100%; }
-  input[type=file]::file-selector-button { font:12px var(--sans); border:1px solid var(--ink); background:transparent; color:var(--ink);
-       padding:4px 9px; margin-right:8px; border-radius:0; cursor:pointer; }
+  input[type=file]::file-selector-button { font:12px var(--sans); border:1px solid var(--ink); background:var(--field); color:var(--ink);
+       padding:4px 9px; margin-right:8px; border-radius:0; cursor:pointer; box-shadow:inset 0 0 0 2px var(--field), inset 0 0 0 2.6px var(--faint); }
 
-  button { font:500 12.5px/1 var(--sans); color:var(--ink); background:transparent; border:1px solid var(--ink);
-           border-radius:0; padding:7px 11px; cursor:pointer; letter-spacing:.01em; }
-  button:hover { background:var(--ink); color:var(--bg); }
-  button.primary { background:var(--ink); color:var(--bg); }
-  button.primary:hover { opacity:.85; }
-  button.quiet { border-color:var(--rule); }
+  /* botones como etiquetas impresas (marco doble fino); el principal es un sello bermellón */
+  button { font:500 12px/1 var(--sans); color:var(--ink); background:var(--field); border:1px solid var(--ink);
+           border-radius:0; padding:7px 11px; cursor:pointer; letter-spacing:.04em;
+           box-shadow:inset 0 0 0 2px var(--field), inset 0 0 0 2.6px var(--faint); }
+  button:hover { background:var(--tab); box-shadow:inset 0 0 0 2px var(--tab), inset 0 0 0 2.6px var(--muted); }
+  button.primary { background:var(--seal); color:#fbf6ec; border-color:var(--seal); letter-spacing:.08em;
+                   box-shadow:inset 0 0 0 2px var(--seal), inset 0 0 0 2.6px rgba(251,246,236,.55); }
+  button.primary:hover { opacity:.88; background:var(--seal); }
+  button.quiet { border-color:var(--muted); color:var(--ink); }
   .row { display:flex; gap:8px; flex-wrap:wrap; }
-  .seg { display:inline-flex; }
-  .seg button { border-color:var(--ink); }
-  .seg button + button { border-left:0; }
-  .seg button.on { background:var(--ink); color:var(--bg); }
-  .note { color:var(--muted); font-size:11.5px; margin:8px 0 0; }
-  code { font:11.5px var(--mono); }
-  .kbd { font:10.5px var(--mono); border:1px solid var(--rule); padding:0 3px; }
+  .note { color:var(--muted); font-size:11px; margin:9px 0 0; }
+  code { font:11px var(--mono); }
+  .kbd { font:10px var(--mono); border:1px solid var(--faint); padding:0 3px; background:var(--field); }
 
-  /* ------------------------------------------------------------------ estado */
-  dl.stats { display:grid; grid-template-columns:1fr auto; gap:5px 12px; margin:0; font-variant-numeric:tabular-nums; }
+  /* ------------------------------------------------------------------ estado: renglones */
+  dl.stats { display:grid; grid-template-columns:1fr auto; gap:0 12px; margin:0; font-variant-numeric:tabular-nums; }
+  dl.stats dt, dl.stats dd { padding:4px 0 3px; border-bottom:1px solid var(--rule); }
   dl.stats dt { color:var(--muted); }
   dl.stats dd { margin:0; text-align:right; }
 
   /* ------------------------------------------------------------------ cerebros */
-  .netwrap { position:relative; }
-  .placeholder { color:var(--muted); font-size:12px; padding:16px 0; border-top:1px dashed var(--rule); border-bottom:1px dashed var(--rule); text-align:center; }
-  .legend { display:flex; flex-wrap:wrap; gap:4px 16px; color:var(--muted); font-size:11.5px; margin-top:10px; }
+  .placeholder { color:var(--muted); font-size:12px; padding:16px 0; border-top:1px dashed var(--faint); border-bottom:1px dashed var(--faint); text-align:center; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 16px; color:var(--muted); font-size:11px; margin-top:10px; }
   .legend i { display:inline-block; vertical-align:middle; margin-right:5px; }
   .sw-line { width:18px; height:0; border-top:2px solid; }
   .sw-dot { width:9px; height:9px; border-radius:50%; border:1px solid var(--ink); }
   details { margin-top:6px; }
-  details summary { cursor:pointer; color:var(--muted); font-size:11.5px; list-style:none; }
+  details summary { cursor:pointer; color:var(--muted); font-size:11px; list-style:none; }
   details summary::before { content:"+ "; font-family:var(--mono); }
   details[open] summary::before { content:"− "; }
-  .genes { display:grid; grid-template-columns:repeat(2, 1fr auto); gap:2px 10px; font-size:11.5px;
+  .genes { display:grid; grid-template-columns:repeat(2, 1fr auto); gap:0 10px; font-size:11px;
            font-variant-numeric:tabular-nums; margin-top:6px; }
+  .genes span { border-bottom:1px solid var(--rule); padding:2px 0; }
   .genes span:nth-child(odd) { color:var(--muted); }
   .genes span:nth-child(even) { text-align:right; padding-right:8px; }
+  .exportopt { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--muted); cursor:pointer; }
 
   /* ------------------------------------------------------------------ responsive */
   @media (max-width: 1280px) {
@@ -114,24 +152,44 @@
     #right { grid-column:1 / -1; }
     .col { overflow:visible; }
     #stageInner { height:auto; }
+    .nodate { display:none; }
   }
   @media (max-width: 760px) {
-    main { grid-template-columns:1fr; padding:14px; }
-    header.top { flex-wrap:wrap; padding:14px; gap:12px; }
+    main { grid-template-columns:1fr; padding:14px 14px 14px 26px; }
+    header.top { flex-wrap:wrap; padding:14px 14px 0 26px; gap:10px; }
+    .tools { flex-wrap:wrap; }
     #left { order:2; } #stage { order:1; } #right { order:3; }
   }
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><h1>Serengeti Sim</h1><span class="sub">simulador evolutivo depredador–presa · visor</span></div>
+  <div class="brand">
+    <!-- sello hanko: 群 (enjambre) en bermellón, borde con leve irregularidad -->
+    <svg class="hanko" viewBox="0 0 40 40" aria-hidden="true">
+      <defs><filter id="inkbleed" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter></defs>
+      <g filter="url(#inkbleed)" fill="none" stroke="var(--seal)">
+        <rect x="3" y="3" width="34" height="34" stroke-width="2.6"/>
+        <text x="20" y="28.5" text-anchor="middle" fill="var(--seal)" stroke="none"
+              font-family="Hiragino Mincho ProN, Yu Mincho, YuMincho, serif" font-size="23" font-weight="700">群</text>
+      </g>
+    </svg>
+    <div><h1>Serengeti Sim</h1><span class="sub">cuaderno de campo · simulador evolutivo depredador–presa</span></div>
+  </div>
+  <div class="nodate" title="No. = semilla y evaluación · Date = paso de la simulación">
+    <b>NO.</b><span id="hdrNo">—</span>
+    <b>DATE</b><span id="hdrDate">—</span>
+  </div>
   <div class="tools">
-    <div class="seg" role="tablist">
-      <button id="tabLive" class="on" role="tab">En vivo</button><button id="tabReplay" role="tab">Grabación</button>
-    </div>
+    <label class="exportopt" title="Exporta con fondo blanco liso y paleta clara, sin retícula"><input id="plainExport" type="checkbox"> fondo blanco</label>
     <button id="exportFig" class="quiet" title="Mundo, poblaciones y redes en una sola imagen (×3)">PNG figura</button>
     <button id="exportWorld" class="quiet" title="Solo el mundo con leyenda y escala (×3)">PNG mundo</button>
-    <button id="theme" class="quiet" title="Cambiar tema claro/oscuro">Oscuro</button>
+    <button id="theme" class="quiet" title="Cambiar tema claro/oscuro">Sumi</button>
+  </div>
+  <div class="tabs" role="tablist">
+    <button id="tabLive" class="on" role="tab">En vivo</button><button id="tabReplay" role="tab">Grabación</button>
   </div>
 </header>
 
@@ -139,7 +197,7 @@
   <!-- ============================================================ columna izquierda: controles -->
   <div class="col" id="left">
     <section id="livePanel">
-      <h2>Simulación</h2>
+      <h2><span class="washi">Simulación</span></h2>
       <label class="field"><span>Escenario</span>
         <select id="scenario"><option value="serengeti">Serengeti (ecología)</option><option value="olson">Réplica de Olson</option></select></label>
       <label class="field" id="olsonGenomeRow" hidden><span>Genoma de la presa</span>
@@ -199,7 +257,7 @@
       <canvas id="chart"></canvas>
     </section>
     <section id="brainSec">
-      <h2>Redes neuronales <span class="aux">activaciones del último paso</span></h2>
+      <h2><span class="washi ai">Redes neuronales</span> <span class="aux">activaciones del último paso</span></h2>
       <div id="netPred">
         <h3><span id="netPredTitle">Depredador</span><span class="aux" id="netPredAux"></span></h3>
         <canvas id="cvPred"></canvas>
@@ -223,6 +281,11 @@
     </section>
   </div>
 </main>
+<footer class="folio">
+  <span>SerengetiSim — cuaderno de campo</span>
+  <span id="folioMid"></span>
+  <span class="pg" id="folio">— 1 —</span>
+</footer>
 
 <script>
 'use strict';
@@ -250,8 +313,21 @@ let NETS = { pred: null, prey: null };
 const C = {};
 function readTheme() {
   const cs = getComputedStyle(document.documentElement);
-  for (const k of ['bg', 'ink', 'muted', 'faint', 'rule', 'prey', 'pred', 'amber', 'sel', 'pos', 'neg', 'grass0', 'grass1', 'sans', 'serif'])
+  for (const k of ['bg', 'ink', 'muted', 'faint', 'rule', 'dot', 'prey', 'pred', 'amber', 'sel', 'pos', 'neg', 'grass0', 'grass1', 'seal', 'sans', 'serif'])
     C[k] = cs.getPropertyValue('--' + k).trim();
+  C.plain = false;
+}
+// Fondo de lienzo. En pantalla es transparente (se ve el papel con su rejilla de puntos del CSS);
+// al exportar se pinta el papel y una rejilla de puntos de 19 px alineada con la figura completa.
+let EXPORTING = false;
+function paper(x, w, h) {
+  if (!EXPORTING) { x.clearRect(0, 0, w, h); return; }
+  x.fillStyle = C.bg; x.fillRect(0, 0, w, h);
+  if (C.plain) return;
+  const t = x.getTransform(), ox = t.e / t.a, oy = t.f / t.d, g = 19;
+  x.fillStyle = C.dot;
+  for (let yy = ((9 - oy) % g + g) % g; yy < h; yy += g)
+    for (let xx = ((9 - ox) % g + g) % g; xx < w; xx += g) x.fillRect(xx - .55, yy - .55, 1.1, 1.1);
 }
 function rgb(hex) { const h = hex.replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
 function mix(a, b, t) { const A = rgb(a), B = rgb(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v)*t)).join(',')})`; }
@@ -261,7 +337,7 @@ const fmt = (v, d = 2) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d);
 const thin = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 function setTheme(t) {
   document.documentElement.dataset.theme = t;
-  $('theme').textContent = t === 'dark' ? 'Claro' : 'Oscuro';
+  $('theme').textContent = t === 'dark' ? 'Kinari' : 'Sumi';  // nombre del tema al que se cambia
   try { localStorage.setItem('serengeti-theme', t); } catch (e) {}
   readTheme(); grassKey = '';
 }
@@ -301,7 +377,7 @@ function predR(F, size, W) { return F.olson ? Math.max(4.5, 4.5*W/F.L) : (3 + 3*
 
 function drawWorld(x, W, F, focus) {
   const s = W / F.L, a = F.a;
-  x.fillStyle = C.bg; x.fillRect(0, 0, W, W + FOOT);
+  paper(x, W, W + FOOT);
   x.save(); x.beginPath(); x.rect(0, 0, W, W); x.clip();
   if (F.grass && !F.olson) {
     x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
@@ -391,7 +467,7 @@ function drawWorldFooter(x, W, F) {
 // ---------------------------------------------------------------- gráfica de poblaciones
 function drawChart(x, W, H, P) {
   const m = { l: 38, r: P.right ? 38 : 10, t: 22, b: 30 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
-  x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
+  paper(x, W, H);
   const X = t => m.l + (t - P.x0) / Math.max(1e-9, P.x1 - P.x0) * pw;
   const Y = (v, max) => m.t + ph - v / max * ph;
   x.font = font(10.5); x.textBaseline = 'middle';
@@ -458,7 +534,7 @@ function netLayout(W, H, live) {
   };
 }
 function drawNet(x, W, H, net) {
-  x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
+  paper(x, W, H);
   const live = !!net.trace, tr = net.trace, Lr = netLayout(W, H, live), w = net.w, on = net.on;
   const act = { i: i => tr ? tr[i] : 0, h: k => tr ? tr[NI + k] : 0, o: o => tr ? tr[NI + NH + o] : 0 };
   const used = { i: new Array(NI).fill(false), h: new Array(NH).fill(false), o: new Array(NO).fill(false) };
@@ -673,7 +749,7 @@ function resolveFocus(a, n, L) {
       const dx = wrapD(a[cur*S] - a[pred*S], L), dy = wrapD(a[cur*S+1] - a[pred*S+1], L);
       prey = dx*dx + dy*dy <= bd * 1.44 ? cur : best;
     } else prey = best;
-    why.prey = 'la más cercana al depredador';
+    why.prey = 'cercana al depredador';
   }
   if (pred >= 0) autoPred = a[pred*S+7];
   if (prey >= 0) autoPrey = a[prey*S+7];
@@ -717,6 +793,9 @@ function liveFrame() {
     $('chartAux').textContent = 'ejes independientes';
   }
   renderChart();
+  const seed = +$('seed').value;
+  if (olson) setFolio(`${seed}-${String(evalCount + 1).padStart(2, '0')}`, `paso ${thin(st[0])}`, evalCount + 1, `semilla ${seed} · evaluación ${evalCount + 1}`);
+  else setFolio(String(seed).padStart(3, '0'), `tick ${thin(st[0])}`, Math.floor(st[0] / 1000) + 1, `semilla ${seed} · temporada ${SEASONS[st[1]]}`);
   if (olson && !paused && (st[0] >= 2000 || st[2] === 0)) {
     ghosts.push(hist.slice()); if (ghosts.length > 12) ghosts.shift();
     evalCount++; restart();
@@ -740,7 +819,7 @@ $('file').onchange = async e => {
 function replayFrame() {
   if (!frames.length) {
     F = { L: 2000, a: new Float32Array(0), n: 0, olson: false, caption: 'Sin grabación cargada' };
-    renderWorld(); setStats({}); renderChart();
+    renderWorld(); setStats({}); renderChart(); setFolio('—', '—', 1, 'sin grabación');
     for (const w of ['pred', 'prey']) setNetPanel(w, null, w === 'pred' ? 'Depredador' : 'Presa', 'Las grabaciones no guardan los cerebros.');
     return;
   }
@@ -764,6 +843,7 @@ function replayFrame() {
   setStats({ 'tick': thin(f.t), 'cuadro': `${fi + 1} / ${frames.length}`, 'temporada húmeda': SEASONS[f.s], 'presas': np, 'depredadores': nd });
   $('chartAux').textContent = 'grabación completa';
   renderChart();
+  setFolio('grab.', `tick ${thin(f.t)}`, fi + 1, `cuadro ${fi + 1} / ${frames.length}`);
   for (const w of ['pred', 'prey']) setNetPanel(w, null, w === 'pred' ? 'Depredador' : 'Presa', 'Las grabaciones no guardan los cerebros.');
 }
 $('rplay').onclick = () => { if (fi >= frames.length - 1) fi = 0; playing = !playing; $('rplay').textContent = playing ? 'Pausa' : 'Reproducir'; };
@@ -781,6 +861,10 @@ function renderChart() {
   const cv = $('chart'), Wc = cv.parentElement.clientWidth || 440, Hc = 170;
   drawChart(fit(cv, Wc, Hc), Wc, Hc, chartParams());
 }
+function setFolio(no, date, page, mid) {
+  $('hdrNo').textContent = no; $('hdrDate').textContent = date;
+  $('folio').textContent = `— ${page} —`; $('folioMid').textContent = mid || '';
+}
 function setStats(obj) {
   $('stats').innerHTML = Object.entries(obj).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
 }
@@ -794,16 +878,25 @@ function stamp() {
   const t = hist.length ? hist[mode === 'replay' ? fi : hist.length - 1][0] : 0;
   return `${base}_t${Math.round(t)}`;
 }
-function exportWorld() {
-  if (!F) return;
+// Exportación: papel con rejilla tenue, o fondo blanco liso con la paleta clara si se marca «fondo blanco».
+function withExport(fn) {
+  const theme = document.documentElement.dataset.theme, plain = $('plainExport').checked;
+  if (plain) document.documentElement.dataset.theme = 'light';
+  readTheme();
+  if (plain) { C.bg = '#ffffff'; C.grass0 = '#ffffff'; C.plain = true; }
+  EXPORTING = true;
+  try { fn(); } finally { EXPORTING = false; document.documentElement.dataset.theme = theme; readTheme(); }
+}
+function exportWorld() { if (F) withExport(exportWorldNow); }
+function exportFigure() { if (F) withExport(exportFigureNow); }
+function exportWorldNow() {
   const K = 3, W = 900, cv = document.createElement('canvas');
   cv.width = W*K; cv.height = (W + FOOT)*K;
   const x = cv.getContext('2d'); x.scale(K, K);
   drawWorld(x, W, F, F.focus);
   download(cv, `mundo_${stamp()}.png`);
 }
-function exportFigure() {
-  if (!F) return;
+function exportFigureNow() {
   const K = 3, pad = 28, Ww = 720, Rw = 500, gap = 36, titleH = 24;
   const nets = mode === 'live' ? [['pred', NETS.pred], ['prey', NETS.prey]].filter(([, n]) => n && n.nw === NW) : [];
   const chartH = 190, netH = 280;
@@ -811,7 +904,7 @@ function exportFigure() {
   const H = pad*2 + titleH + Math.max(Ww + FOOT, rightH), Wt = pad*2 + Ww + gap + Rw;
   const cv = document.createElement('canvas'); cv.width = Wt*K; cv.height = H*K;
   const x = cv.getContext('2d'); x.scale(K, K);
-  x.fillStyle = C.bg; x.fillRect(0, 0, Wt, H);
+  paper(x, Wt, H);
   const panel = (letter, title, px, py) => {
     x.textBaseline = 'alphabetic'; x.textAlign = 'left';
     x.font = font(17, 700, C.sans); x.fillStyle = C.ink; x.fillText(letter, px, py + 16);
