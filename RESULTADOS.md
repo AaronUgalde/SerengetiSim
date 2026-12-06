@@ -127,3 +127,19 @@ captura 1/A_NV en 30 m, manejo 10 pasos, aptitud Σ presas vivas. Presas boids c
 - **Las redes neuronales sí descubren el enjambre desde cero**: la densidad sube de ~0.4 a ~11 y la distancia al vecino baja de ~63 a ~8. A diferencia de exp7 (mundo Serengeti), aquí no hay pasto que compita con la cohesión.
 - La confusión casi duplica la supervivencia (34 vs 19), pero **no aumenta la densidad** (p_perm = 0.36). El patrón es el mismo que con boids: con este depredador, que persigue sin error y gira abierto, el enjambre ya es adaptativo sin confusión.
 - Las columnas prey_coh…prey_cruise no aplican a este experimento, porque el controlador neural no usa esos genes.
+
+### Réplica de Olson con depredador de retina coevolucionando (10 réplicas × 1200 generaciones)
+Diseño `experiments/olson_retina.json`. La presa es neural (16 entradas procesadas) y arranca con cerebro al azar. El depredador es neural, con retina binaria de 12 sectores, velocidad constante y captura al contacto, y también arranca al azar. Ambos coevolucionan.
+
+| | sin confusión | con confusión | Olson 2013 (sin / con) |
+|---|---|---|---|
+| Supervivientes de 50 | 27.4 ± 0.7 | 32.9 ± 0.7 | 25.5 / 34.7 |
+| Densidad (presas a < 30) | **0.70 ± 0.06** | **4.51 ± 0.81** | 0.69 / 12.5 |
+| Distancia al vecino más cercano | 43.3 | 21.5 | — |
+| Réplicas con enjambre (densidad ≥ 5) | **0/10** | 4/10 | 0 / la mayoría |
+
+p_perm de la densidad < 0.0001.
+
+- **Ahora sí se replica el contraste central.** Sin confusión, las presas se dispersan (densidad 0.70, prácticamente el 0.69 del paper). Con confusión se agrupan. El artefacto de antes era el depredador boids, que perseguía sin error; con un depredador que tiene que aprender a cazar con información pobre, la confusión vuelve a ser la única ventaja de agruparse.
+- Con confusión, los enjambres son menos densos que en el paper (4.5 contra 12.5) y solo 4 de 10 réplicas superan el umbral. Hay mucha variación entre réplicas (densidades de 0.5 a 8.5). Posibles causas: aquí la presa no tiene la retina del paper, el cerebro es distinto (red recurrente frente a Markov network) y la carrera armamentista continúa.
+- Las columnas prey_coh…prey_cruise no aplican, porque la presa es neural.
