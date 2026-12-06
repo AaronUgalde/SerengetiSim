@@ -157,9 +157,9 @@ Con el repo público, cada trabajo de Actions tiene 4 núcleos y corren hasta ~2
 junta los CSV y publica el resumen en la página de la corrida.
 
 ```bash
-gh workflow run olson.yml -f design=experiments/olson_retina.json   # opcional: -f gens=100 -f seeds_per_job=4
+gh workflow run olson.yml -f designs=experiments/a.json,experiments/b.json   # opcional: -f gens=100 -f seeds_per_job=4
 gh run watch                                                       # seguir el progreso
-scripts/gh_fetch.sh                                                # bajar a runs/<name>_gh<id>/ y ver el resumen
+scripts/gh_fetch.sh                                                # bajar a runs/gh<id>/<diseño>/ y ver los resúmenes
 ```
 
 Localmente, el mismo corredor acepta `--conditions a,b --seeds 1-4` (una parte del diseño) y `--summary-only`.

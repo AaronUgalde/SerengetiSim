@@ -177,7 +177,13 @@ void World::perceive(int i, Perception& p) {
                 float d = std::sqrt(d2);
                 bool vis = d < 1e-6f || (ex * a.hx + ey * a.hy) >= cos_half * d;
                 if (!vis && d > touch) continue;
+                int sector = -1;
+                if (vis && d > 1e-6f) {
+                    float ang = std::atan2(ey * a.hx - ex * a.hy, ex * a.hx + ey * a.hy);  // relativo al rumbo
+                    sector = std::clamp((int)((ang + b[G_VANGLE]) / (2 * b[G_VANGLE]) * 12), 0, 11);
+                }
                 if (o.kind == a.kind) {
+                    if (sector >= 0) p.retina_kin |= 1u << sector;
                     p.n_kin++;
                     p.kin_cx += ex; p.kin_cy += ey;
                     p.kin_hx += o.hx; p.kin_hy += o.hy;
@@ -189,11 +195,7 @@ void World::perceive(int i, Perception& p) {
                     }
                 } else {
                     p.n_enemy++;
-                    if (vis && d > 1e-6f) {
-                        float ang = std::atan2(ey * a.hx - ex * a.hy, ex * a.hx + ey * a.hy);  // relativo al rumbo
-                        int s = (int)((ang + b[G_VANGLE]) / (2 * b[G_VANGLE]) * 12);
-                        p.retina |= 1u << std::clamp(s, 0, 11);
-                    }
+                    if (sector >= 0) p.retina |= 1u << sector;
                     if (d < p.enemy_d) { p.enemy_d = d; p.enemy_x = ex; p.enemy_y = ey; p.enemy_idx = j; }
                     if (lock && o.id == a.target_id && vis) { lk_d = d; lk_x = ex; lk_y = ey; lk_j = j; }
                 }

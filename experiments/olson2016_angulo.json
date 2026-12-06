@@ -1,0 +1,12 @@
+{
+  "name": "olson2016_angulo",
+  "_nota": "Olson et al. 2016: como olson2013_retina, pero el ángulo de visión del depredador coevoluciona (12 sectores fijos: ver más ancho = menos resolución).",
+  "config": "configs/olson.cfg",
+  "replicates": 20,
+  "gens": 1200,
+  "pop": 60,
+  "conditions": {
+    "sin_confusion": {"set": {"confusion": 0, "controller": "retina", "pred_controller": "retina"}, "evolve_pred_angle": 1},
+    "con_confusion": {"set": {"confusion": 1, "controller": "retina", "pred_controller": "retina"}, "evolve_pred_angle": 1}
+  }
+}

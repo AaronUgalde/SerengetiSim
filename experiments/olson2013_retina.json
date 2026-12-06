@@ -1,0 +1,12 @@
+{
+  "name": "olson2013_retina",
+  "_nota": "Réplica fiel de Olson et al. 2013: presa con retina de 12 sectores × 2 capas (congéneres, depredador), depredador con retina de 12 sectores, ambos con velocidad constante, cerebros al azar coevolucionando.",
+  "config": "configs/olson.cfg",
+  "replicates": 20,
+  "gens": 1200,
+  "pop": 60,
+  "conditions": {
+    "sin_confusion": {"set": {"confusion": 0, "controller": "retina", "pred_controller": "retina"}},
+    "con_confusion": {"set": {"confusion": 1, "controller": "retina", "pred_controller": "retina"}}
+  }
+}

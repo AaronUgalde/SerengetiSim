@@ -46,6 +46,17 @@ constexpr int NW = W_IO + NI * NO;
 extern const char* INPUT_NAMES[NI];
 }  // namespace nn
 
+namespace rn {
+// Controlador "retina" (Olson et al. 2013): solo ve sectores binarios, velocidad constante, una salida (girar).
+// Entradas: sesgo + 12 sectores con congéneres + 12 sectores con enemigos.
+constexpr int NS = 12, NI = 1 + 2 * NS, NH = 8, NO = 1;
+constexpr int W_IH = 0;
+constexpr int W_HH = W_IH + NI * NH;
+constexpr int W_HO = W_HH + NH * NH;
+constexpr int W_IO = W_HO + NH * NO;
+constexpr int NW = W_IO + NI * NO;
+}  // namespace rn
+
 struct Genome {
     std::array<float, NG> b{};
     std::vector<float> w;     // pesos (vacío con boids)

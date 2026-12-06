@@ -1,35 +1,32 @@
-# Corre un diseño de la réplica de Olson repartido en muchos trabajos de GitHub Actions.
-# Lanzar: gh workflow run olson.yml -f design=experiments/olson_retina.json
+# Corre uno o varios diseños de la réplica de Olson repartidos en muchos trabajos de GitHub Actions.
+# Lanzar: gh workflow run olson.yml -f designs=experiments/a.json,experiments/b.json
 # Bajar:  scripts/gh_fetch.sh            (la última corrida) o scripts/gh_fetch.sh <run-id>
 name: olson
 on:
   workflow_dispatch:
     inputs:
-      design:
-        description: "Diseño (JSON en experiments/)"
+      designs:
+        description: "Diseños separados por comas (JSON en experiments/)"
         required: true
         default: experiments/olson_retina.json
       seeds_per_job:
         description: "Semillas por trabajo (cada trabajo tiene 4 núcleos)"
         default: "4"
       gens:
-        description: "Sobrescribe 'gens' del diseño (vacío = el del diseño)"
+        description: "Sobrescribe 'gens' de los diseños (vacío = el de cada diseño)"
         default: ""
 
-run-name: olson ${{ inputs.design }}
+run-name: olson ${{ inputs.designs }}
 
 jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
-      name: ${{ steps.m.outputs.name }}
     steps:
       - uses: actions/checkout@v5
       - id: m
-        run: |
-          echo "matrix=$(python3 scripts/gh_matrix.py '${{ inputs.design }}' '${{ inputs.seeds_per_job }}')" >> "$GITHUB_OUTPUT"
-          echo "name=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["name"])' '${{ inputs.design }}')" >> "$GITHUB_OUTPUT"
+        run: echo "matrix=$(python3 scripts/gh_matrix.py '${{ inputs.designs }}' '${{ inputs.seeds_per_job }}')" >> "$GITHUB_OUTPUT"
 
   run:
     needs: plan
@@ -42,9 +39,9 @@ jobs:
       - uses: actions/checkout@v5
       - name: Compilar
         run: make build/olson
-      - name: Correr ${{ matrix.cond }} semillas ${{ matrix.seeds }}
+      - name: Correr ${{ matrix.name }} / ${{ matrix.cond }} / semillas ${{ matrix.seeds }}
         run: |
-          design='${{ inputs.design }}'
+          design='${{ matrix.design }}'
           if [ -n '${{ inputs.gens }}' ]; then
             python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); d["gens"]=int(sys.argv[2]); json.dump(d,open(sys.argv[1],"w"))' "$design" '${{ inputs.gens }}'
           fi
@@ -52,8 +49,8 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: part-${{ matrix.cond }}-${{ matrix.seeds }}
-          path: runs/${{ needs.plan.outputs.name }}/
+          name: part-${{ matrix.name }}-${{ matrix.cond }}-${{ matrix.seeds }}
+          path: runs/
           retention-days: 30
 
   summary:
@@ -66,14 +63,18 @@ jobs:
         with:
           pattern: part-*
           merge-multiple: true
-          path: runs/${{ needs.plan.outputs.name }}/
+          path: runs/
       - name: Resumen
         run: |
-          python3 scripts/run_olson.py '${{ inputs.design }}' --summary-only | tee summary.txt
-          { echo '```'; cat summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          cp summary.txt runs/${{ needs.plan.outputs.name }}/summary.txt
+          IFS=',' read -ra designs <<< '${{ inputs.designs }}'
+          for design in "${designs[@]}"; do
+            name=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["name"])' "$design")
+            [ -d "runs/$name" ] || continue
+            python3 scripts/run_olson.py "$design" --summary-only | tee "runs/$name/summary.txt"
+            { echo "### $name"; echo '```'; cat "runs/$name/summary.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          done
       - uses: actions/upload-artifact@v5
         with:
-          name: ${{ needs.plan.outputs.name }}
-          path: runs/${{ needs.plan.outputs.name }}/
+          name: resultados
+          path: runs/
           retention-days: 90

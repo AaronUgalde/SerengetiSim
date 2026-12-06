@@ -169,10 +169,64 @@ public:
         return act;
     }
 };
+// ---------------------------------------------------------------------------------------------
+// Réplica fiel de los agentes de Olson et al. 2013: retina binaria de 12 sectores con dos capas
+// (congéneres y enemigos), velocidad constante y una sola decisión: cuánto girar. El depredador
+// ataca siempre que toca a una presa. Red recurrente con conexiones que se encienden/apagan.
+class RetinaController : public Controller {
+public:
+    const char* name() const override { return "retina"; }
+    int trace_size() const override { return rn::NI + rn::NH + rn::NO; }
+
+    void init_brain(Genome& g, int, Rng& rng, bool) const override {
+        g.w.assign(rn::NW, 0.f);
+        g.on.assign(rn::NW, 0);
+        for (int k = 0; k < rn::NW; k++) {
+            g.w[k] = (float)(rng.normal() * 0.5);
+            g.on[k] = rng.uni() < 0.05 ? 1 : 0;  // cerebro al azar, sin reflejos sembrados
+        }
+    }
+
+    void reset(Agent& a) const override { a.hstate.assign(rn::NH, 0.f); }
+
+    Action decide(const Perception& p, Agent& a, const Params&, Rng&, float* trace) const override {
+        using namespace rn;
+        float in[NI];
+        in[0] = 1;
+        for (int k = 0; k < NS; k++) {
+            in[1 + k] = (p.retina_kin >> k) & 1u;
+            in[1 + NS + k] = (p.retina >> k) & 1u;
+        }
+        const auto& w = a.g.w;
+        const auto& on = a.g.on;
+        if (a.hstate.size() != (size_t)NH) a.hstate.assign(NH, 0.f);
+        float hid[NH], out = 0;
+        for (int k = 0; k < NH; k++) {
+            float s = 0;
+            for (int i = 0; i < NI; i++) { int ix = W_IH + i * NH + k; if (on[ix]) s += in[i] * w[ix]; }
+            for (int j = 0; j < NH; j++) { int ix = W_HH + j * NH + k; if (on[ix]) s += a.hstate[j] * w[ix]; }
+            hid[k] = std::tanh(s);
+        }
+        for (int k = 0; k < NH; k++) { int ix = W_HO + k; if (on[ix]) out += hid[k] * w[ix]; }
+        for (int i = 0; i < NI; i++) { int ix = W_IO + i; if (on[ix]) out += in[i] * w[ix]; }
+        std::copy(hid, hid + NH, a.hstate.begin());
+        Action act;
+        act.turn = std::tanh(out);
+        act.throttle = 1.f;
+        act.attack = a.kind == PRED;
+        if (trace) {
+            std::copy(in, in + NI, trace);
+            std::copy(hid, hid + NH, trace + NI);
+            trace[NI + NH] = act.turn;
+        }
+        return act;
+    }
+};
 }  // namespace
 
 std::unique_ptr<Controller> make_controller(const std::string& name) {
     if (name == "boids") return std::make_unique<BoidsController>();
     if (name == "neural") return std::make_unique<NeuralController>();
+    if (name == "retina") return std::make_unique<RetinaController>();
     throw std::runtime_error("controlador desconocido: " + name);
 }
