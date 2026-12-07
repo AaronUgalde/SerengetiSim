@@ -1,0 +1,62 @@
+{
+  "name": "barrido_li",
+  "_nota": "Control tipo Li et al. 2023: depredador con información exacta y la misma velocidad que la presa (pred_speed=1, Li usa 1:1), con giro lento (3°, como los 2.9° de Li) y rápido (24°). Si a 3° sigue habiendo enjambre sin confusión, la región de Li del mapa no depende de que el depredador sea 3 veces más rápido.",
+  "config": "configs/olson.cfg",
+  "replicates": 20,
+  "gens": 1200,
+  "pop": 60,
+  "conditions": {
+    "exacta_g03_sin_v1": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 0.05236,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0,
+        "pred_speed": 1
+      }
+    },
+    "exacta_g03_con_v1": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 1,
+        "pred_max_turn": 0.05236,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0,
+        "pred_speed": 1
+      }
+    },
+    "exacta_g24_sin_v1": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 0.418879,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0,
+        "pred_speed": 1
+      }
+    },
+    "exacta_g24_con_v1": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 1,
+        "pred_max_turn": 0.418879,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0,
+        "pred_speed": 1
+      }
+    }
+  }
+}

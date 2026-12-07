@@ -44,9 +44,9 @@ void fix_prey_body(Genome& g) {
     g.b[G_VRANGE] = 100; g.b[G_VANGLE] = PI / 2;  // 180°, 100 m (Olson 2016)
     g.b[G_SPEED] = 1; g.b[G_FREE2] = 0; g.b[G_FREE1] = 0.5f; g.b[G_FREE3] = 0; g.b[G_CHASE] = 0;
 }
-void fix_pred_body(Genome& g, bool keep_angle) {
+void fix_pred_body(Genome& g, bool keep_angle, float speed) {
     float a = g.b[G_VANGLE];
-    g.b[G_VRANGE] = 200; g.b[G_SPEED] = 3; g.b[G_FREE2] = 0; g.b[G_FREE1] = 0.5f;
+    g.b[G_VRANGE] = 200; g.b[G_SPEED] = speed; g.b[G_FREE2] = 0; g.b[G_FREE1] = 0.5f;
     g.b[G_CHASE] = 3; g.b[G_CRUISE] = 1; g.b[G_COH] = 0; g.b[G_ALIGN] = 0; g.b[G_SEP] = 0;
     g.b[G_VANGLE] = keep_angle ? a : PI / 2;
 }
@@ -251,7 +251,7 @@ int main(int argc, char** argv) {
         pred[i] = template_genome(PRED);
         auto pctrl = make_controller(P.pred_controller.empty() ? P.controller : P.pred_controller, P);
         pctrl->init_brain(pred[i], PRED, rng, P.pred_retina == 0 && P.pred_seed_brain != 0);
-        fix_pred_body(pred[i], false);
+        fix_pred_body(pred[i], false, (float)P.pred_speed);
     }
 
     const std::string ck = out + "/checkpoint.bin", csv = out + "/olson.csv";
@@ -356,7 +356,7 @@ int main(int argc, char** argv) {
                 a = std::clamp(a, 0.5f * PI / 180, PI);
             }
             nd[i].b[G_VANGLE] = a;
-            fix_pred_body(nd[i], true);
+            fix_pred_body(nd[i], true, (float)P.pred_speed);
         }
         prey.swap(np);
         pred.swap(nd);

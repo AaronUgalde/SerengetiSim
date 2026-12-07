@@ -1,0 +1,112 @@
+{
+  "name": "barrido_giro_info",
+  "_nota": "Lleva a 30 réplicas (semillas 13-30, se suman a las 12 de barrido_giro_info.json) las celdas que sostienen el argumento del paper.",
+  "config": "configs/olson.cfg",
+  "replicates": 18,
+  "gens": 1200,
+  "pop": 60,
+  "conditions": {
+    "retina_g06_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 1,
+        "pred_max_turn": 0.10472,
+        "pred_controller": "neural",
+        "pred_retina": 1
+      }
+    },
+    "retina_g06_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 0.10472,
+        "pred_controller": "neural",
+        "pred_retina": 1
+      }
+    },
+    "retina_g12_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 1,
+        "pred_max_turn": 0.20944,
+        "pred_controller": "neural",
+        "pred_retina": 1
+      }
+    },
+    "exacta_g03_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 0.05236,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0
+      }
+    },
+    "exacta_g06_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 0.10472,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0
+      }
+    },
+    "exacta_g12_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 0.20944,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0
+      }
+    },
+    "exacta_g24_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 0.418879,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0
+      }
+    },
+    "fija_g24_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 0.418879,
+        "pred_controller": "boids"
+      }
+    },
+    "fija_g57_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 1.0,
+        "pred_controller": "boids"
+      }
+    }
+  },
+  "first_seed": 13
+}

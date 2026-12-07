@@ -86,7 +86,7 @@ Cada 100 generaciones y al final, `best_prey.txt` y `best_pred.txt` guardan al m
 `build/eval prey.txt pred.txt [--reps 20] [clave valor ...]` evalúa un par de genomas guardados en varias partidas (densidad,
 supervivientes, velocidad de la presa) con los parámetros que se le pasen; sirve para elegir los genomas del visor.
 
-Para el barrido de giro × información (`experiments/barrido_giro_info.json`): con `pred_const=1` el depredador va siempre a toda velocidad e intenta capturar al contacto, sea cual sea su controlador, y con `pred_seed_brain=0` el depredador `neural` con información exacta arranca con un cerebro al azar en vez de con el reflejo de persecución sembrado, como el de retina. Así, entre niveles de información solo cambia lo que ve el depredador.
+Para el barrido de giro × información (`experiments/barrido_giro_info.json`): con `pred_const=1` el depredador va siempre a toda velocidad e intenta capturar al contacto, sea cual sea su controlador, y con `pred_seed_brain=0` el depredador `neural` con información exacta arranca con un cerebro al azar en vez de con el reflejo de persecución sembrado, como el de retina. Así, entre niveles de información solo cambia lo que ve el depredador. `pred_speed` fija la velocidad del depredador de `build/olson` (3 por defecto; la presa va a 1).
 
 Las conexiones de las redes se encienden y apagan por mutación. `nn_seed_brain=0` hace que la presa
 neural parta de un cerebro al azar.
