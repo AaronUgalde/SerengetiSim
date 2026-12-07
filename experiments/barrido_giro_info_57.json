@@ -1,0 +1,76 @@
+{
+  "name": "barrido_giro_info",
+  "_nota": "Extensión de barrido_giro_info.json con el giro extremo de 1 rad (57.3°) por paso: radio de giro ~3, menor que el alcance de captura (5). Es el giro con el que el depredador boids producía enjambre sin confusión. Mismo nombre de diseño para que los resultados caigan en la misma carpeta.",
+  "config": "configs/olson.cfg",
+  "replicates": 12,
+  "gens": 1200,
+  "pop": 60,
+  "conditions": {
+    "retina_g57_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 1.0,
+        "pred_controller": "neural",
+        "pred_retina": 1
+      }
+    },
+    "retina_g57_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 1,
+        "pred_max_turn": 1.0,
+        "pred_controller": "neural",
+        "pred_retina": 1
+      }
+    },
+    "exacta_g57_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 1.0,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0
+      }
+    },
+    "exacta_g57_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 1,
+        "pred_max_turn": 1.0,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0
+      }
+    },
+    "fija_g57_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 1.0,
+        "pred_controller": "boids"
+      }
+    },
+    "fija_g57_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 1,
+        "pred_max_turn": 1.0,
+        "pred_controller": "boids"
+      }
+    }
+  }
+}
