@@ -59,11 +59,11 @@ scripts/gh_fetch.sh [run-id]     # baja a runs/gh<id>/<diseño>/ y muestra los r
 
 - Cada trabajo tiene 4 núcleos y corre una condición × un bloque de semillas. Hay hasta 20 trabajos a la vez, y cada uno tiene un límite de **6 h**.
 - **Corridas largas en GitHub (desde el 2026-12-06):** hay puntos de control (`checkpoint.bin`, cada generación) y etapas encadenadas. Cada etapa se pausa a los `max_minutes` (320) y, si falta algo, el workflow se relanza solo (`continue_run`, `stage`, hasta 30 etapas). `gh_fetch.sh` sin id baja la última etapa terminada, que trae todo lo acumulado.
-  - Reanudar da resultados idénticos bit a bit: lo probé con 25 pausas seguidas y con `kill -9` a mitad de corrida.
-  - `experiments/prueba_etapas.json` sirve para probar la cadena. Su referencia sin cortes, compilada con g++ en ia-lab, está en `~/sc_ref`.
+  - Reanudar da resultados idénticos bit a bit. En local lo probé con 25 pausas seguidas y con `kill -9` a mitad de corrida. En GitHub, una cadena de 5 etapas dio lo mismo que la corrida sin cortes (runs 47723474632…47726432266 frente a 47726700818).
+  - `experiments/prueba_etapas.json` sirve para repetir esa prueba: `-f max_minutes=0.3 -f seeds_per_job=2`, y otra vez con `max_minutes=0`.
 - **Diseños ampliables:** `first_seed` agrega réplicas con el mismo `name` (por ejemplo `olson2013_stop_b.json`, semillas 21–40). El resumen toma todas las carpetas `seedN`.
 - **Para usar los 20 trabajos:** con menos de 80 corridas conviene `-f seeds_per_job=2`.
-- **Plataformas:** los resultados de la Mac no coinciden bit a bit con los de Linux x86 (GitHub, ia-lab), ni siquiera con `-ffp-contract=off`: la biblioteca matemática (`exp`, `tanh`, `sin`…) es distinta. Sí coinciden entre máquinas iguales, y g++ en ia-lab sirve de referencia para GitHub. Las comparaciones bit a bit se hacen dentro de una misma plataforma; entre plataformas, la equivalencia es estadística.
+- **Plataformas:** los resultados de la Mac no coinciden bit a bit con los de Linux x86 (GitHub, ia-lab), ni siquiera con `-ffp-contract=off`: la biblioteca matemática (`exp`, `tanh`, `sin`…) es distinta. Tampoco coinciden ia-lab y GitHub (otras versiones de g++ y glibc). Sí coinciden en la misma máquina, o en el mismo tipo de runner. Las comparaciones bit a bit se hacen dentro de una misma plataforma; entre plataformas, la equivalencia es estadística.
 - Al usar `gh run watch` para esperar, se cortó antes de tiempo. Es mejor un bucle que consulte `gh run view <id> --json status` cada 5 minutos.
 
 ## 4. Modelo: lo esencial
