@@ -4,6 +4,7 @@
 uso: python3 scripts/run_olson.py experiments/olson_replica.json [--jobs 9]
      [--conditions a,b] [--seeds 1-4]   # solo una parte del diseño (p. ej. un trabajo de GitHub Actions)
      [--summary-only]                   # no corre nada: resume lo que haya en runs/<name>/
+     [--max-minutes M]                  # cada corrida se pausa tras M minutos (código 3) y se retoma al relanzar
 Diseño: {"name", "config", "replicates", "gens", "pop", "conditions": {"nombre": {"set": {...}, "evolve_pred_angle": 0}}}
        opcional "first_seed" (por defecto 1): semillas first_seed..first_seed+replicates-1, para ampliar un diseño
        con más réplicas bajo el mismo "name". El resumen toma todas las carpetas seedN que existan.
@@ -30,6 +31,8 @@ def main():
     ap.add_argument("--seeds", help="rango a-b (por defecto, 1..replicates)")
     ap.add_argument("--summary-only", action="store_true")
     ap.add_argument("--no-summary", action="store_true")
+    ap.add_argument("--max-minutes", type=float, default=0,
+                    help="pausa cada corrida tras M minutos; relanzar el mismo comando la continúa desde su punto de control")
     args = ap.parse_args()
     d = json.load(open(args.design))
     root = os.path.join(ROOT, "runs", d["name"])
@@ -50,6 +53,8 @@ def main():
             cmd = [os.path.join(ROOT, "build", "olson"), "--config", os.path.join(ROOT, d["config"]),
                    "--gens", str(d["gens"]), "--pop", str(d["pop"]), "--seed", str(s), "--out", out,
                    "--evolve-pred-angle", str(c.get("evolve_pred_angle", 0))]
+            if args.max_minutes > 0:
+                cmd += ["--max-minutes", str(args.max_minutes)]
             for k, v in c.get("set", {}).items():
                 cmd += ["--set", f"{k}={v}"]
             jobs.append((out, cmd))
@@ -60,11 +65,14 @@ def main():
         with open(os.path.join(j[0], "stderr.log"), "w") as e:
             return subprocess.run(j[1], stderr=e).returncode
 
-    failed = 0
+    failed = paused = 0
     with ThreadPoolExecutor(args.jobs) as ex:
         for i, rc in enumerate(ex.map(run, jobs)):
-            print(f"[{i + 1}/{len(jobs)}] rc={rc}", flush=True)
-            failed += rc != 0
+            print(f"[{i + 1}/{len(jobs)}] rc={rc}{' (pausada: falta terminar)' if rc == 3 else ''}", flush=True)
+            paused += rc == 3
+            failed += rc not in (0, 3)
+    if paused:
+        print(f"{paused} corridas pausadas por tiempo; relanzar para continuarlas", flush=True)
     if not args.no_summary:
         summarize(d, root)
     if failed:

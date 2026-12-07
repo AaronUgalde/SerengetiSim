@@ -1,0 +1,11 @@
+{
+  "name": "prueba_etapas",
+  "_nota": "Prueba del encadenamiento de etapas en GitHub: corridas cortas que se pausan y se retoman varias veces. Se compara con la misma corrida sin cortes.",
+  "config": "configs/olson.cfg",
+  "replicates": 2,
+  "gens": 80,
+  "pop": 20,
+  "conditions": {
+    "con_confusion": {"set": {"confusion": 1, "controller": "retina", "pred_controller": "retina", "prey_stop": 1}, "evolve_pred_angle": 1}
+  }
+}

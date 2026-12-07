@@ -8,8 +8,13 @@
 //   - captura con confusión = 1/A_NV, A_NV = presas visibles a < 30 del blanco        (Eq. 3)
 //   - densidad del enjambre = media de presas a < 30 de cada presa (métrica del paper)
 // uso: ./build/olson --config configs/olson.cfg --gens 400 --pop 60 --seed 1 --out runs/olson/x
-//      [--set confusion=0] [--evolve-pred-angle 1]
+//      [--set confusion=0] [--evolve-pred-angle 1] [--max-minutes 320]
+// Punto de control: al terminar cada generación se guarda <out>/checkpoint.bin (poblaciones + estado del
+// generador aleatorio). Si existe al arrancar, la corrida se retoma y el resultado es idéntico bit a bit al de
+// una corrida sin cortes. Con --max-minutes M se detiene tras la primera generación que pase de M minutos y
+// sale con código 3 (incompleta); volver a lanzar el mismo comando la continúa.
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
@@ -97,6 +102,78 @@ void save_genome(const std::string& path, const Genome& g) {
     o << '\n';
 }
 
+// --- punto de control (binario: los floats y el estado del generador deben volver exactos) ---
+constexpr uint32_t CK_MAGIC = 0x4B434353;  // "SCCK"
+constexpr uint32_t CK_VERSION = 1;
+template <class T> void put(std::ofstream& o, const T& v) { o.write(reinterpret_cast<const char*>(&v), sizeof v); }
+template <class T> bool get(std::ifstream& in, T& v) { return (bool)in.read(reinterpret_cast<char*>(&v), sizeof v); }
+
+void put_genome(std::ofstream& o, const Genome& g) {
+    for (float b : g.b) put(o, b);
+    uint32_t n = (uint32_t)g.w.size();
+    put(o, n);
+    o.write(reinterpret_cast<const char*>(g.w.data()), n * sizeof(float));
+    o.write(reinterpret_cast<const char*>(g.on.data()), n);
+}
+bool get_genome(std::ifstream& in, Genome& g) {
+    for (float& b : g.b) if (!get(in, b)) return false;
+    uint32_t n;
+    if (!get(in, n) || n > 100000) return false;
+    g.w.resize(n);
+    g.on.resize(n);
+    in.read(reinterpret_cast<char*>(g.w.data()), n * sizeof(float));
+    in.read(reinterpret_cast<char*>(g.on.data()), n);
+    return (bool)in;
+}
+
+// Guarda el estado al empezar la generación `gen`. Escribe a un temporal y lo renombra: un corte a medio
+// escribir deja intacto el punto de control anterior.
+void save_checkpoint(const std::string& path, int gen, const Rng& rng, const std::vector<Genome>& prey,
+                     const std::vector<Genome>& pred) {
+    std::string tmp = path + ".tmp";
+    {
+        std::ofstream o(tmp, std::ios::binary);
+        put(o, CK_MAGIC); put(o, CK_VERSION); put(o, (int32_t)gen); put(o, (int32_t)prey.size());
+        for (uint64_t x : rng.s) put(o, x);
+        put(o, (uint8_t)rng.has_spare); put(o, rng.spare);
+        for (auto& g : prey) put_genome(o, g);
+        for (auto& g : pred) put_genome(o, g);
+    }
+    std::filesystem::rename(tmp, path);
+}
+bool load_checkpoint(const std::string& path, int pop, int& gen, Rng& rng, std::vector<Genome>& prey,
+                     std::vector<Genome>& pred) {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) return false;
+    uint32_t magic, version; int32_t g, n; uint8_t spare_flag;
+    if (!get(in, magic) || magic != CK_MAGIC || !get(in, version) || version != CK_VERSION || !get(in, g) ||
+        !get(in, n) || n != pop) {
+        std::fprintf(stderr, "punto de control inválido o de otra población: %s\n", path.c_str());
+        std::exit(2);
+    }
+    for (uint64_t& x : rng.s) get(in, x);
+    get(in, spare_flag); get(in, rng.spare);
+    rng.has_spare = spare_flag != 0;
+    for (auto& x : prey) if (!get_genome(in, x)) std::exit(2);
+    for (auto& x : pred) if (!get_genome(in, x)) std::exit(2);
+    gen = g;
+    return true;
+}
+
+// Al retomar: conserva el encabezado y las filas de generaciones anteriores a `gen` (las posteriores al último
+// punto de control se volverán a calcular, idénticas).
+void truncate_csv(const std::string& path, int gen) {
+    std::ifstream in(path);
+    std::string line, keep;
+    bool header = true;
+    while (std::getline(in, line)) {
+        if (header || std::stoi(line.substr(0, line.find(','))) < gen) keep += line + "\n";
+        header = false;
+    }
+    in.close();
+    std::ofstream(path) << keep;
+}
+
 int roulette(const std::vector<double>& f, double total, Rng& rng) {
     if (total <= 0) return rng.below((int)f.size());  // todos con aptitud 0: al azar
     double r = rng.uni() * total;
@@ -111,6 +188,8 @@ int main(int argc, char** argv) {
     int gens = 400, pop = 60, ticks = 2000;
     long seed = 1;
     bool evolve_angle = false;
+    double max_minutes = 0;  // 0 = sin límite
+    const auto t_start = std::chrono::steady_clock::now();
     std::string fix_prey;  // "coh=2.5,flee=0": fija genes de todas las presas (diagnóstico con gens=0)
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
@@ -129,6 +208,7 @@ int main(int argc, char** argv) {
         else if (a == "--out") out = need();
         else if (a == "--fix-prey") fix_prey = need();
         else if (a == "--evolve-pred-angle") evolve_angle = std::stoi(need()) != 0;
+        else if (a == "--max-minutes") max_minutes = std::stod(need());
         else { std::fprintf(stderr, "argumento desconocido: %s\n", a.c_str()); return 2; }
     }
     std::filesystem::create_directories(out);
@@ -159,15 +239,24 @@ int main(int argc, char** argv) {
         fix_pred_body(pred[i], false);
     }
 
-    FILE* f = std::fopen((out + "/olson.csv").c_str(), "w");
+    const std::string ck = out + "/checkpoint.bin", csv = out + "/olson.csv";
+    int gen0 = 0;
+    FILE* f;
+    if (load_checkpoint(ck, pop, gen0, rng, prey, pred)) {
+        std::fprintf(stderr, "[%s] retomando en la generación %d\n", out.c_str(), gen0);
+        truncate_csv(csv, gen0);
+        f = std::fopen(csv.c_str(), "a");
+    } else {
+    f = std::fopen(csv.c_str(), "w");
     std::fprintf(f, "gen,prey_fit_mean,prey_fit_max,pred_fit_mean,survivors_mean,density_mean,density_best,nn_mean,"
                     "pred_vangle_deg");
     for (int g : BEHAV) std::fprintf(f, ",prey_%s", GENES[g].name);
     // cap_victim_nb / cap_pop_nb: vecinos (< 30) de cada víctima al capturarla y media de todas las presas en
     // ese momento (promedios sobre las capturas). Cociente < 1: se capturan presas más aisladas que la media.
     std::fprintf(f, ",prey_still,cap_victim_nb,cap_pop_nb\n");
+    }
 
-    for (int gen = 0; gen <= gens; gen++) {
+    for (int gen = gen0; gen <= gens; gen++) {
         std::vector<int> perm(pop);
         for (int i = 0; i < pop; i++) perm[i] = i;
         for (int i = pop - 1; i > 0; i--) std::swap(perm[i], perm[rng.below(i + 1)]);
@@ -227,8 +316,17 @@ int main(int argc, char** argv) {
         }
         prey.swap(np);
         pred.swap(nd);
+        save_checkpoint(ck, gen + 1, rng, prey, pred);
+        double mins = std::chrono::duration<double>(std::chrono::steady_clock::now() - t_start).count() / 60;
+        if (max_minutes > 0 && mins >= max_minutes) {
+            std::fprintf(stderr, "[%s] pausa en la generación %d tras %.1f min (se retoma con el mismo comando)\n",
+                         out.c_str(), gen + 1, mins);
+            std::fclose(f);
+            return 3;
+        }
     }
     std::fclose(f);
+    std::filesystem::remove(ck);
     std::ofstream(out + "/done") << "ok\n";
     return 0;
 }

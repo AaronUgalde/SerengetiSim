@@ -1,6 +1,10 @@
 # Corre uno o varios diseños de la réplica de Olson repartidos en muchos trabajos de GitHub Actions.
 # Lanzar: gh workflow run olson.yml -f designs=experiments/a.json,experiments/b.json
 # Bajar:  scripts/gh_fetch.sh            (la última corrida) o scripts/gh_fetch.sh <run-id>
+#
+# Corridas largas: cada corrida se pausa tras `max_minutes` (punto de control en checkpoint.bin). Si al final
+# queda alguna sin terminar, el workflow se relanza solo (etapa siguiente), baja las partes de esta etapa y
+# continúa. Una corrida retomada da exactamente el mismo resultado que una sin cortes.
 name: olson
 on:
   workflow_dispatch:
@@ -15,8 +19,21 @@ on:
       gens:
         description: "Sobrescribe 'gens' de los diseños (vacío = el de cada diseño)"
         default: ""
+      max_minutes:
+        description: "Minutos por etapa antes de pausar cada corrida (el límite de un trabajo es 360)"
+        default: "320"
+      continue_run:
+        description: "Interno: id de la corrida del workflow que se continúa"
+        default: ""
+      stage:
+        description: "Interno: número de etapa"
+        default: "1"
 
-run-name: olson ${{ inputs.designs }}
+run-name: olson ${{ inputs.designs }} · etapa ${{ inputs.stage }}
+
+permissions:
+  contents: read
+  actions: write   # bajar artefactos de la etapa anterior y lanzar la siguiente
 
 jobs:
   plan:
@@ -31,12 +48,20 @@ jobs:
   run:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 355
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v5
+      - name: Bajar la etapa anterior
+        if: inputs.continue_run != ''
+        uses: actions/download-artifact@v5
+        with:
+          name: part-${{ matrix.name }}-${{ matrix.cond }}-${{ matrix.seeds }}
+          path: runs/
+          run-id: ${{ inputs.continue_run }}
+          github-token: ${{ github.token }}
       - name: Compilar
         run: make build/olson
       - name: Correr ${{ matrix.name }} / ${{ matrix.cond }} / semillas ${{ matrix.seeds }}
@@ -45,7 +70,8 @@ jobs:
           if [ -n '${{ inputs.gens }}' ]; then
             python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); d["gens"]=int(sys.argv[2]); json.dump(d,open(sys.argv[1],"w"))' "$design" '${{ inputs.gens }}'
           fi
-          python3 scripts/run_olson.py "$design" --conditions '${{ matrix.cond }}' --seeds '${{ matrix.seeds }}' --jobs "$(nproc)" --no-summary
+          python3 scripts/run_olson.py "$design" --conditions '${{ matrix.cond }}' --seeds '${{ matrix.seeds }}' \
+            --jobs "$(nproc)" --no-summary --max-minutes '${{ inputs.max_minutes }}'
       - uses: actions/upload-artifact@v5
         if: always()
         with:
@@ -73,8 +99,26 @@ jobs:
             python3 scripts/run_olson.py "$design" --summary-only | tee "runs/$name/summary.txt"
             { echo "### $name"; echo '```'; cat "runs/$name/summary.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           done
+      - name: ¿Quedan corridas sin terminar?
+        id: pend
+        run: |
+          n=0
+          for d in runs/*/*/seed*/; do [ -f "$d/olson.csv" ] && [ ! -f "$d/done" ] && n=$((n+1)); done
+          echo "n=$n" >> "$GITHUB_OUTPUT"
+          echo "Etapa ${{ inputs.stage }}: $n corridas sin terminar." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v5
         with:
           name: resultados
           path: runs/
           retention-days: 90
+      - name: Lanzar la etapa siguiente
+        # solo si los trabajos terminaron bien (un fallo real no se repite en bucle) y con un tope de etapas
+        if: steps.pend.outputs.n != '0' && needs.run.result == 'success' && fromJson(inputs.stage) < 30
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run olson.yml --repo '${{ github.repository }}' --ref '${{ github.ref_name }}' \
+            -f designs='${{ inputs.designs }}' -f seeds_per_job='${{ inputs.seeds_per_job }}' -f gens='${{ inputs.gens }}' \
+            -f max_minutes='${{ inputs.max_minutes }}' -f continue_run='${{ github.run_id }}' \
+            -f stage='${{ fromJson(inputs.stage) + 1 }}'
+          echo "Lanzada la etapa $(( ${{ inputs.stage }} + 1 ))." >> "$GITHUB_STEP_SUMMARY"
