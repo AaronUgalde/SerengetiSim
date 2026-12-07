@@ -138,3 +138,7 @@ Predator *sensing* has been varied. Olson 2016 (ALIFE) coevolves the predator's 
 - The full text of Olson 2016 (ALIFE) was not read, so the details of which vision parameters coevolve (view angle, retina resolution) are not confirmed here.
 - Whether Ramos-Guasca 2026 (Vicsek model with a confusion-limited predator) varies predator turning or sensing is unknown, because its abstract was unavailable.
 - The NJP final version of Li et al. may contain predator-speed comparisons (0.5 vs 0.3 m/s) that were not extracted.
+
+---
+
+**Update 2026-12-07.** Li, Li & Zhao 2023 parameters were verified verbatim from the arXiv v1 appendix (Table 1). Agents observe exact relative positions and headings of 6 allies and 6 adversaries. Max angular velocity is 0.5 rad/s with Δt = 0.1 s, i.e. 2.9° per step for both species. Speeds are 0.5 vs 0.3 m/s; the 1:1 ratio is the default. The 0.5 vs 0.3 comparison noted above is therefore a speed-ratio variant, not a turning sweep. See `LITERATURA.md` (section on Li) and the sweep results in `RESULTADOS.md`.

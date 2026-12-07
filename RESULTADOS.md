@@ -1,7 +1,7 @@
 # Bitácora de resultados — SwarmConfusion
 
-Cada experimento está en `experiments/<nombre>.json` y sus datos en `runs/<nombre>/`
-(`summary_conditions.csv` y `summary_runs.csv`).
+Cada experimento está en `experiments/<nombre>.json` y sus datos en `runs/<nombre>/` (`olson_summary.csv`,
+`summary.txt` y una carpeta `seedN` por réplica). El experimento central del paper es `barrido_giro_info` (al final).
 Media ± DE entre réplicas salvo que se indique otra cosa. Los valores de `vangle` son el **semiángulo**; la visión total es el doble.
 
 ## Réplica de Olson et al. 2013/2016 (`build/olson`, `experiments/olson_replica.json`)
@@ -106,7 +106,8 @@ Medias ± EE del último 10 % de generaciones; entre paréntesis, `olson2013_ret
   óptimo local: una red al azar con la salida conectada se queda quieta muy a menudo y la evolución tiene que salir de ahí.
 - **Dónde caen las capturas (métrica nueva):** la víctima tiene menos vecinos que la presa media. Con confusión la diferencia es
   mayor (0.47 frente a 0.69): el depredador se queda con las presas aisladas o de la periferia, que es lo que predice la confusión.
-- **La diferencia con Olson sigue sin explicar.** Quedan como candidatos su depredador preevolucionado, las Markov networks
+- **La diferencia con Olson sigue sin explicar** (actualización: la explican su arena cerrada y su arranque central; ver
+  `olson_paredes` más abajo). Quedaban como candidatos su depredador preevolucionado, las Markov networks
   (que además codifican "quedarse" de otro modo: es una de 4 acciones excluyentes), el proceso de Moran y la escala (180 réplicas).
 - Visor: `rnstop_conf_enjambre` (semilla 37), `rnstop_conf_quieta` (semilla 17) y `rnstop_noconf` (semilla 21).
 
@@ -205,3 +206,9 @@ Supervivientes (de 50) sin / con confusión: retina 26–34 / 30–40 en todos l
   mapa. Un depredador con información exacta pero poca maniobrabilidad basta para que el enjambre evolucione sin confusión; uno
   ágil la vuelve necesaria; y uno con visión gruesa la necesita siempre, aunque si es muy ágil ni siquiera con ella hay enjambre.
   Falta comprobar qué ve y cómo gira el depredador de Li.
+
+### En curso (lanzado el 2026-12-07)
+- `barrido_li` (run 47899183761): depredador exacto tan rápido como la presa (`pred_speed=1`, como Li) a 3° y 24°, con y sin
+  confusión, 20 réplicas. Pregunta: ¿sigue habiendo enjambre sin confusión a 3° cuando el depredador no es más rápido?
+- `barrido_giro_info_mas` (run 47899192862): 30 réplicas en las 9 celdas clave del mapa.
+- `barrido_giro_info_frontera` (run 47899200334): exacta a 8° y 10°, fija a 36° y 45°, retina a 8° y 10°, 20 réplicas.

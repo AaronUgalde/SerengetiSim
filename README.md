@@ -4,6 +4,11 @@ Réplica y extensión de Olson et al. 2013/2016 sobre la **confusión del depred
 enjambres en presas. La pregunta central: ¿si la confusión es *necesaria* para que evolucione el enjambre,
 depende de la maniobrabilidad (giro) y de la información sensorial del depredador?
 
+**Respuesta corta (`barrido_giro_info`, 360 corridas):** sí. Contra un depredador con información exacta que gira
+despacio, el enjambre evoluciona sin confusión; si el depredador es ágil, la confusión se vuelve necesaria; y contra
+uno con retina binaria (el de Olson) es necesaria siempre. Con la arena de Olson (caja cerrada y arranque central)
+reproducimos su densidad. Detalle en [RESULTADOS.md](RESULTADOS.md); estado y plan en [ESTADO.md](ESTADO.md).
+
 Un solo motor en C++17, sin dependencias y determinista dada la semilla:
 - **nativo** (`build/olson`): el algoritmo genético de Olson, para corridas con réplicas;
 - **WebAssembly** (`viewer/sim.js` + `sim.wasm`): el mismo código en vivo en el navegador, con los cerebros
@@ -12,7 +17,7 @@ Un solo motor en C++17, sin dependencias y determinista dada la semilla:
 ## Uso rápido
 
 ```bash
-make                       # compila build/olson
+make                       # compila build/olson y build/eval
 make wasm                  # compila el visor (requiere emscripten: brew install emscripten)
 make serve                 # visor en http://localhost:8790
 ```
@@ -33,7 +38,8 @@ python3 scripts/run_olson.py experiments/olson2013_retina.json --jobs 9
 Deja `runs/<nombre>/<condición>/seedN/` (`olson.csv`, `best_prey.txt`, `best_pred.txt`) y, al final,
 `olson_summary.csv`.
 
-Columnas extra de `olson.csv`: `prey_still` (fracción del tiempo que la presa pasa quieta) y
+Columnas extra de `olson.csv` (además de `prey_speed`, `speed_alone`, `speed_group` y `prey_wall`, descritas abajo):
+`prey_still` (fracción del tiempo que la presa pasa quieta) y
 `cap_victim_nb` / `cap_pop_nb`: vecinos a menos de 30 de cada víctima al ser capturada y media de todas las
 presas en ese momento. Si el cociente es menor que 1, el depredador captura presas más aisladas que la media
 (periferia); si es mayor, ataca dentro del grupo. En GitHub Actions:
@@ -51,7 +57,8 @@ Con `--max-minutes M` se pausa sola tras M minutos (código de salida 3). En Git
 
 ## El modelo (Olson et al. 2013)
 
-- Toro de 512 × 512. Cada evaluación: 50 presas **clonadas** de un genoma y 1 depredador, 2000 pasos.
+- Toro de 512 × 512 (Olson usa una caja cerrada y un arranque central: `walls`, `spawn_frac`). Cada evaluación: 50
+  presas **clonadas** de un genoma y 1 depredador, 2000 pasos.
 - Presa: velocidad 1, giro máximo 8° por paso, visión de 180° y alcance 100.
 - Depredador: 3 veces más rápido, giro de 6° por paso, alcance 200.
 - **Captura** al contacto (a menos de 5 unidades) con 10 pasos de manipulación.
@@ -98,7 +105,7 @@ Los genes `libre1..3` no tienen efecto. Se conservan, igual que las entradas 12�
 ## Estructura
 
 ```
-src/          params, genome, controller (boids/neural/retina), world, olson_main (CLI), wasm_api
+src/          params, genome, controller (boids/neural/retina), world, olson_main (CLI), eval_main, wasm_api
 configs/      olson.cfg
 experiments/  diseños (JSON)
 scripts/      run_olson.py, gh_matrix.py, gh_fetch.sh

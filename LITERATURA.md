@@ -1,6 +1,6 @@
 # Revisión de literatura
 
-Revisión hecha el 2026-12-06. Las cifras de Olson y colaboradores salen del texto de los artículos (versiones de arXiv/ar5iv). Lo que solo aparece en figuras va marcado así.
+Revisión hecha el 2026-12-06 y actualizada el 2026-12-07. Las cifras de Olson y colaboradores salen del texto de los artículos (versiones de arXiv/ar5iv) y de su código (adamilab/eos); las de Li et al. 2023, del texto y las tablas 1 y 2 de arXiv v1. Lo que solo aparece en figuras va marcado así.
 
 ## 1. Artículos centrales
 
@@ -56,6 +56,27 @@ Revisión hecha el 2026-12-06. Las cifras de Olson y colaboradores salen del tex
   - **Velocidad del depredador:** el enjambre solo evoluciona si el depredador es más rápido que la presa (3 veces frente a 0.5 veces, en el suplemento).
   - El **giro** del depredador (6°) y su **información sensorial** están fijos: no se varían.
 
+### Lo que dice el código de Olson 2013 (adamilab/eos, leído el 2026-12-07)
+
+El texto del paper habla de una "arena de 512 × 512"; el código precisa:
+- `applyBoundary` recorta la posición a ±250: es una **caja cerrada**, y el agente queda pegado a la pared hasta que gira.
+- Las presas arrancan en el **60 % central** (`0.6 · (rand · 512 − 256)`, un cuadrado de unos 307), con un intento de separarlas al menos 30.
+- Selección: el padre j se acepta con probabilidad f_j / f_max (equivale a la ruleta); población 100; mutación por sitio 0.005, con duplicaciones (5 %) y borrados (2 %) del genoma.
+- El depredador arranca de `work/startPredator.genome` y coevoluciona con la presa.
+- La densidad se mide en la **línea de descendencia**: cada ancestro se evalúa una vez con su depredador.
+- El depredador ataca a la primera presa (por índice) que esté a menos de 5 y en su campo visual; no mata si quedan 2 presas o menos. A_NV cuenta al blanco.
+- Con nuestro motor, su arena y su arranque explican la brecha de densidad (ver RESULTADOS.md, `olson_paredes`).
+
+### Li, Li y Zhao (2023). *Predator-prey survival pressure is sufficient to evolve swarming behaviors.* New J. Phys. 25:092001. [arXiv 2308.12624](https://arxiv.org/abs/2308.12624)
+
+Leído en arXiv v1 (texto y tablas 1 y 2 verificados); la versión de NJP tiene una corrección de la figura 8 (marzo de 2024).
+- **Aprendizaje:** RL multiagente (MADDPG con crítico descentralizado), un actor compartido por especie; presas y depredadores aprenden a la vez. Recompensa ±1 por contacto (captura) más un costo de energía (−0.01|a_F| − 0.1|a_R|).
+- **Percepción:** posición y rumbo **relativos exactos** de hasta 6 aliados y 6 adversarios (los más cercanos), más la propia posición, velocidad y rumbo. Alcance = tamaño del mundo por defecto; sin ruido.
+- **Movimiento:** física continua con empuje (0 a 1 m/s²), giro (velocidad angular máxima **0.5 rad/s**), arrastre y contacto elástico; Δt = 0.1 s, es decir **2.9° por paso**, el mismo valor para presas y depredadores. Velocidad máxima 0.5 o 0.3 m/s; por defecto 1:1 entre especies.
+- **Mundo:** 2 m de lado, toro para las bandadas (caja con paredes para los remolinos, con depredadores programados). 3 depredadores y 10 presas en el entrenamiento, 50 presas en la evaluación. La captura es contacto y la presa no se elimina.
+- **Resultados:** bandadas alineadas sin regla de confusión; sin depredadores no hay bandada. Barren la razón de velocidades (5:3 y 3:5) y el alcance de percepción (con 1/3 del mundo, menos bandada). **No barren el giro** ni la información del depredador.
+- **Para nosotros:** su depredador está en la región "información exacta + giro lento" de nuestro mapa, donde el enjambre evoluciona sin confusión. Diferencias que hay que señalar: velocidad 1:1 (nuestro depredador es 3 veces más rápido; `barrido_li` lo controla), 3 depredadores, RL en vez de evolución y presa que puede frenar.
+
 ## 2. Literatura relacionada
 
 - **Morrell, Greenwood y Ruxton (2015).** *Consequences of variation in predator attack for the evolution of the selfish herd.* Evol. Ecol. 29:107–121.
@@ -77,23 +98,23 @@ Revisión hecha el 2026-12-06. Las cifras de Olson y colaboradores salen del tex
 
 ## 3. Nuestros resultados frente a la literatura
 
-| | Olson 2013 (180 réplicas) | Nosotros, `olson2013_retina` (20 réplicas) |
-|---|---|---|
-| Densidad sin confusión | 0.69 ± 0.02 | **0.82 ± 0.09** |
-| Densidad con confusión | 12.48 ± 0.8 | **4.73 ± 0.42**, todavía en ascenso (5.3 en la generación 1200) |
-| Supervivientes sin / con confusión | 25.5 / 34.7 | **26.4 / 32.5** |
-| Réplicas con enjambre (con confusión) | 70 % cohesivo | 40 % con densidad ≥ 5 |
+| | Olson 2013 (180 réplicas) | Nosotros, toro y arranque uniforme (`olson2013_retina`, 20) | Nosotros, arena de Olson (`olson_paredes`, 10) |
+|---|---|---|---|
+| Densidad sin confusión | 0.69 ± 0.02 | 0.82 ± 0.09 | 1.79 ± 0.46 |
+| Densidad con confusión | 12.48 ± 0.8 | 4.73 ± 0.42 | **17.1 ± 0.8** |
+| Supervivientes sin / con confusión | 25.5 / 34.7 | 26.4 / 32.5 | 16.1 / 35.1 |
+| Réplicas con enjambre (con confusión) | 70 % cohesivo | 40 % con densidad ≥ 5 | 100 % |
 
 - **Lo que replicamos bien:**
   - la dispersión sin confusión;
   - la supervivencia en ambas condiciones;
   - la dirección y la significancia del efecto de la confusión.
-- **La densidad con confusión queda a ~40 % de la del paper.** Diferencias de método que pueden explicarlo:
-  1. **Su presa puede quedarse quieta;** la nuestra va a velocidad constante. Quedarse quieta facilita un enjambre compacto.
-  2. Su depredador parte con un **cerebro preevolucionado** que ya sigue presas; el nuestro parte al azar, así que la presión inicial es distinta.
-  3. Ellos usan Markov networks que crecen por duplicación y borrado; nosotros, una red recurrente de 8 ocultas con techo fijo.
-  4. Ellos usan un proceso de Moran; nosotros, un algoritmo genético generacional con población 60.
-  5. Ellos tienen 180 réplicas; nosotros, 20.
+- **La brecha de densidad está explicada por la arena y el arranque**, no por el cerebro ni por la acción de quedarse quieta:
+  - con su caja y su arranque central, nuestra densidad con confusión llega a 17.1 (12.5 en el paper);
+  - el arranque central solo, en el toro, la sube de 4.7 a 10.8;
+  - dejar que la presa se pare la **baja** (3.1; ver `olson2013_stop`), y que acelere o frene la deja en 4.1.
+  - **Artefacto de su caja:** las paredes agrupan a la presa aun sin confusión (densidad 4.0 con solo paredes). Con paredes y arranque central sin confusión la densidad es 1.8, frente a 0.69 en el paper.
+  - Quedan diferencias menores: cerebro preevolucionado del depredador, Markov networks, población 100, densidad medida en la línea de descendencia y 180 réplicas.
 - **Olson 2016:**
   - **Coincide:** nuestro depredador estrecha su visión a 84° con confusión (114° sin ella), dentro del "menos de 100°" de ellos. La densidad cae cuando se estrecha la visión: es la primera mitad de su ciclo.
   - **No podemos evaluar los ciclos:** corrimos 1200 generaciones y ellos 25 000. Nuestra correlación entre réplicas (r = −0.37) es más débil, pero ellos la miden **dentro** de cada línea de descendencia a lo largo del tiempo, no entre réplicas.
@@ -101,7 +122,7 @@ Revisión hecha el 2026-12-06. Las cifras de Olson y colaboradores salen del tex
 
 ## 4. ¿Es novedoso lo nuestro?
 
-**Nuestra afirmación central:** si la confusión es *necesaria* para el enjambre depende de la **maniobrabilidad (giro) y la información sensorial** del depredador. Con un depredador que persigue con información perfecta pero gira abierto (boids), el enjambre evoluciona sin confusión; con uno de retina binaria, no. Al forzar a nuestro depredador boids a girar 57° por paso, la ventaja del grupo desapareció.
+**Nuestra afirmación central, ya respaldada por `barrido_giro_info` (360 corridas):** si la confusión es *necesaria* para el enjambre depende de la **información sensorial y del giro** del depredador. Con información exacta y giro lento (red exacta a 3–6°, perseguidor fijo a 3–24°) el enjambre evoluciona sin confusión; con giro rápido, la confusión se vuelve necesaria. Con retina binaria la confusión es necesaria siempre, y si el depredador es ágil (≥ 12°) ni con ella hay enjambre. Olson (retina, 6°) y Li (exacta, 2.9°) quedan en regiones distintas del mismo mapa.
 
 - **Ya publicado:**
   - el **modo de ataque** importa (Olson, Knoester y Adami 2016; Morrell et al. 2015; van Haren et al. 2026);
@@ -111,16 +132,9 @@ Revisión hecha el 2026-12-06. Las cifras de Olson y colaboradores salen del tex
 - **Conclusión provisional:** el ángulo parece abierto y se conecta directo con la línea de Olson, como un "cómo ataca" extendido a "con qué cuerpo y con qué ojos ataca".
 - **Límites de esta revisión:** no fue exhaustiva. Faltan Demšar, Hemelrijk y otros sobre ataques a cardúmenes, la literatura de tácticas de persecución y depredadores robóticos, y las búsquedas en Google Scholar y Web of Science. Hay que hacerlas antes de afirmar novedad en un manuscrito.
 
-## 5. Implicaciones para el diseño
+## 5. Implicaciones para el diseño (estado al 2026-12-07)
 
-1. **Agregar la acción "quedarse quieta"** a la presa del controlador retina y repetir `olson2013_retina`. Si la densidad con confusión sube hacia 12, la diferencia queda explicada.
-2. **Diseño central del paper:** un barrido factorial con
-   - el giro del depredador (por ejemplo 3°, 6°, 12°, 24° y 57° por paso);
-   - su información (persecución exacta o retina de 12 sectores);
-   - la confusión (sí o no);
-   - con la velocidad 3 veces la de la presa, como en Olson.
-
-   La variable de respuesta es la densidad en la generación 1200 y la fracción de réplicas con enjambre.
-3. **Corridas largas para los ciclos de 2016:** 5000–25 000 generaciones en GitHub Actions. Analizarlas por línea de descendencia o por la trayectoria de cada réplica, no solo con medias.
-4. Considerar el **ojo híbrido** que proponen ellos como extensión: dos retinas, una estrecha y fina y otra amplia y gruesa.
-5. Más réplicas en los experimentos finales: al menos 30, idealmente 100 o más, como ellos.
+1. **Hecho:** la acción de quedarse quieta (no explica la brecha), la arena de Olson (sí la explica) y el barrido giro × información × confusión (el resultado central).
+2. **En curso:** 30 réplicas en las celdas clave, fronteras del mapa (8°, 10°, 36°, 45°) y el control tipo Li con velocidad 1:1.
+3. **Para el manuscrito:** explicar el mecanismo (por qué el grupo protege del perseguidor exacto que gira lento), verificar las referencias de la sección 2 y completar la búsqueda (Demšar, Hemelrijk, tácticas de persecución, Google Scholar y Web of Science).
+4. **Más adelante:** el ojo híbrido de Olson 2016 y la oclusión visual (paper 2; ver ESTADO.md §10).
