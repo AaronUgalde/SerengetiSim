@@ -20,8 +20,14 @@ inline float wrap_pos(float v, float L) {
 }
 }  // namespace
 
+float World::place(float v) const {
+    if (!walls) return wrap_pos(v, L);
+    return std::clamp(v, 0.f, std::nextafter(L, 0.f));  // pegada a la pared, como applyBoundary de Olson
+}
+
 World::World(const Params& p) : P(p), rng((uint64_t)p.seed) {
     L = (float)P.world;
+    walls = P.walls != 0;
     ctrl[PREY] = make_controller(P.controller, P);
     ctrl[PRED] = make_controller(P.pred_controller.empty() ? P.controller : P.pred_controller, P);
 
@@ -37,6 +43,12 @@ World::World(const Params& p) : P(p), rng((uint64_t)p.seed) {
         for (int i = 0; i < (k == PREY ? P.init_prey : P.init_pred); i++) {
             float x = (float)(rng.uni() * L);
             float y = (float)(rng.uni() * L);
+            if (k == PREY && P.spawn_frac < 1) {
+                // cuadrado central de lado spawn_frac·L (mismos números aleatorios, otra escala)
+                float s = (float)P.spawn_frac;
+                x = L * 0.5f + (x - L * 0.5f) * s;
+                y = L * 0.5f + (y - L * 0.5f) * s;
+            }
             spawn(k, tmpl[k], x, y);
         }
     // un número aleatorio por agente que no se usa: conserva la secuencia de las corridas publicadas
@@ -60,8 +72,8 @@ void World::spawn(int kind, const Genome& g, float x, float y) {
     Agent a;
     a.id = next_id++;
     a.kind = kind;
-    a.x = wrap_pos(x, L);
-    a.y = wrap_pos(y, L);
+    a.x = place(x);
+    a.y = place(y);
     a.h = (float)rng.uni(-PI, PI);
     a.hx = std::cos(a.h);
     a.hy = std::sin(a.h);
@@ -205,8 +217,8 @@ void World::step() {
         a.hx = std::cos(a.h);
         a.hy = std::sin(a.h);
         a.speed = std::clamp(act.throttle, 0.f, 1.f) * a.g.b[G_SPEED];
-        a.x = wrap_pos(a.x + a.hx * a.speed, L);
-        a.y = wrap_pos(a.y + a.hy * a.speed, L);
+        a.x = place(a.x + a.hx * a.speed);
+        a.y = place(a.y + a.hy * a.speed);
     }
     build_grid();
 

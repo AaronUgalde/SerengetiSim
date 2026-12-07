@@ -13,7 +13,7 @@ using Reg = std::vector<std::pair<const char*, Ptr>>;
 #define R(x) {#x, &p.x}
 Reg registry(Params& p) {
     return {
-        R(world), R(seed), R(init_prey), R(init_pred), R(prey_radius), R(pred_radius), R(max_turn),
+        R(world), R(walls), R(spawn_frac), R(seed), R(init_prey), R(init_pred), R(prey_radius), R(pred_radius), R(max_turn),
         R(pred_max_turn), R(controller), R(pred_controller), R(pred_retina), R(pred_lock), R(prey_stop), R(prey_accel), R(confusion),
         R(confusion_k), R(confusion_radius), R(attack_cooldown), R(capture_prob), R(mut_rate), R(mut_scale),
         R(nn_seed_brain), R(nn_mut_rate), R(nn_mut_sigma), R(nn_toggle_rate),

@@ -79,6 +79,10 @@ Con `prey_stop=1` la presa `retina` tiene una segunda salida, moverse o quedarse
 
 Con `prey_accel=A` (A > 0) esa segunda salida es una aceleración: la fracción de velocidad cambia como mucho A por paso (`v ← clamp(v + tanh(salida)·A, 0, 1)`), arranca a tope y sin conexiones se mantiene, así que la presa empieza como la de velocidad constante. Gira a cualquier velocidad. Usa los mismos 33 pesos extra y no se combina con `prey_stop`. Las columnas `prey_speed`, `speed_alone` y `speed_group` de olson.csv dan la fracción media de velocidad, en total, cuando la presa no ve congéneres en su retina y cuando ve alguno.
 
+Con `walls=1` el mundo es una caja cerrada en vez de un toro: la posición se recorta al borde y el agente queda pegado a la pared hasta que gira, como `applyBoundary` en el código de Olson (caja de 500, `world=500`). Con `spawn_frac=f` las presas arrancan en un cuadrado central de lado f·world (Olson: 0.6 de 512, unos 307). La columna `prey_wall` da la fracción del tiempo que la presa pasa a menos de 10 de una pared.
+
+Cada 100 generaciones y al final, `best_prey.txt` y `best_pred.txt` guardan al mejor de cada lado según un torneo: las 5 presas y los 5 depredadores con más aptitud juegan todos contra todos, 2 partidas por pareja. La aptitud de una sola partida tiene demasiado ruido para elegir. El torneo usa semillas propias, así que la evolución no cambia. `best_info.txt` da la densidad y los supervivientes medios de la presa elegida en esas partidas.
+
 Las conexiones de las redes se encienden y apagan por mutación. `nn_seed_brain=0` hace que la presa
 neural parta de un cerebro al azar.
 

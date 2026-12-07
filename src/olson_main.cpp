@@ -33,6 +33,7 @@ struct Eval {
     double prey_fit = 0, pred_fit = 0, density = 0, nn = 0;
     double still = 0;                  // fracción de pasos-presa quieta
     double speed = 0;                  // fracción media de la velocidad máxima
+    double wall = 0;                   // fracción de pasos-presa a menos de 10 de una pared (solo con walls)
     double sp_alone = 0, n_alone = 0;  // Σ fracción de velocidad y pasos-presa sin congéneres en la retina
     double sp_group = 0, n_group = 0;  // ídem viendo al menos un congénere
     double victim_nb = 0, pop_nb = 0;  // Σ sobre capturas (ver Counters)
@@ -61,17 +62,18 @@ Eval evaluate(const Params& base, const Genome& prey, const Genome& pred, long s
     int samples = 0;
     for (int t = 0; t < ticks; t++) {
         w.step();
-        int A = 0, still = 0;
+        int A = 0, still = 0, nw = 0;
         double sp = 0;
         for (auto& a : w.agents) {
             if (a.kind != PREY) continue;
             A++;
             still += a.speed == 0;
+            if (P.walls) nw += std::min(std::min(a.x, L - a.x), std::min(a.y, L - a.y)) < 10.f;
             double v = a.speed / a.g.b[G_SPEED];
             sp += v;
             if (a.retina_kin) { e.sp_group += v; e.n_group++; } else { e.sp_alone += v; e.n_alone++; }
         }
-        if (A) { e.still += (double)still / A; e.speed += sp / A; }
+        if (A) { e.still += (double)still / A; e.speed += sp / A; e.wall += (double)nw / A; }
         e.prey_fit += A;
         e.pred_fit += S - A;
         if (t % 20 == 0 && A > 1) {
@@ -84,7 +86,7 @@ Eval evaluate(const Params& base, const Genome& prey, const Genome& pred, long s
                 for (size_t j = 0; j < pr.size(); j++) {
                     if (i == j) continue;
                     float dx = std::fabs(pr[i]->x - pr[j]->x), dy = std::fabs(pr[i]->y - pr[j]->y);
-                    dx = std::min(dx, L - dx); dy = std::min(dy, L - dy);
+                    if (!P.walls) { dx = std::min(dx, L - dx); dy = std::min(dy, L - dy); }
                     float d = std::sqrt(dx * dx + dy * dy);
                     c += d < R;
                     best = std::min(best, d);
@@ -99,6 +101,7 @@ Eval evaluate(const Params& base, const Genome& prey, const Genome& pred, long s
     if (samples) { e.density /= samples; e.nn /= samples; }
     e.still /= ticks;
     e.speed /= ticks;
+    e.wall /= ticks;
     e.victim_nb = w.cnt.victim_nb; e.pop_nb = w.cnt.pop_nb; e.kills = (int)w.cnt.kills;
     for (auto& a : w.agents) e.survivors += a.kind == PREY;
     return e;
@@ -267,7 +270,8 @@ int main(int argc, char** argv) {
     // ese momento (promedios sobre las capturas). Cociente < 1: se capturan presas más aisladas que la media.
     // prey_speed: fracción media de la velocidad máxima; speed_alone / speed_group: la misma fracción cuando la
     // presa no ve congéneres en su retina y cuando ve alguno (-1 si no hubo pasos de ese tipo)
-    std::fprintf(f, ",prey_still,cap_victim_nb,cap_pop_nb,prey_speed,speed_alone,speed_group\n");
+    // prey_wall: fracción del tiempo que la presa pasa a menos de 10 de una pared (0 en el toro)
+    std::fprintf(f, ",prey_still,cap_victim_nb,cap_pop_nb,prey_speed,speed_alone,speed_group,prey_wall\n");
     }
 
     for (int gen = gen0; gen <= gens; gen++) {
@@ -295,23 +299,45 @@ int main(int argc, char** argv) {
             for (auto& x : prey) m += x.b[g];
             std::fprintf(f, ",%.4f", m / pop);
         }
-        double still = 0, vnb = 0, pnb = 0, spd = 0, sa = 0, na = 0, sg = 0, ng = 0;
+        double still = 0, vnb = 0, pnb = 0, spd = 0, sa = 0, na = 0, sg = 0, ng = 0, wl = 0;
         long kills = 0;
         for (auto& x : ev) {
             still += x.still; vnb += x.victim_nb; pnb += x.pop_nb; kills += x.kills;
-            spd += x.speed; sa += x.sp_alone; na += x.n_alone; sg += x.sp_group; ng += x.n_group;
+            spd += x.speed; wl += x.wall; sa += x.sp_alone; na += x.n_alone; sg += x.sp_group; ng += x.n_group;
         }
-        std::fprintf(f, ",%.4f,%.3f,%.3f,%.4f,%.4f,%.4f\n", still / pop, kills ? vnb / kills : 0.0,
-                     kills ? pnb / kills : 0.0, spd / pop, na ? sa / na : -1.0, ng ? sg / ng : -1.0);
+        std::fprintf(f, ",%.4f,%.3f,%.3f,%.4f,%.4f,%.4f,%.4f\n", still / pop, kills ? vnb / kills : 0.0,
+                     kills ? pnb / kills : 0.0, spd / pop, na ? sa / na : -1.0, ng ? sg / ng : -1.0, wl / pop);
         std::fflush(f);
         if (gen % 25 == 0)
             std::fprintf(stderr, "[%s] gen %d  supervivientes %.1f/%d  densidad %.2f  visión dep %.0f°\n", out.c_str(),
                          gen, surv / pop, P.init_prey, dens / pop, ang / pop);
         if (gen % 100 == 0 || gen == gens) {
-            int bd = 0;
-            for (int i = 0; i < pop; i++) if (fd[i] > fd[bd]) bd = i;
-            save_genome(out + "/best_prey.txt", prey[best]);
-            save_genome(out + "/best_pred.txt", pred[bd]);
+            // La aptitud de una sola partida tiene mucho ruido: se reevalúa a las TOP presas y TOP depredadores
+            // con más aptitud en un torneo de todos contra todos (REP partidas por pareja) y se guarda a la mejor
+            // de cada lado. Usa semillas propias y no toca rng, así que la evolución no cambia.
+            const int TOP = std::min(5, pop), REP = 2;
+            std::vector<int> iq(pop), id(pop);
+            for (int i = 0; i < pop; i++) iq[i] = id[i] = i;
+            std::partial_sort(iq.begin(), iq.begin() + TOP, iq.end(), [&](int a, int b) { return fq[a] > fq[b]; });
+            std::partial_sort(id.begin(), id.begin() + TOP, id.end(), [&](int a, int b) { return fd[a] > fd[b]; });
+            std::vector<double> sq_(TOP, 0), sd_(TOP, 0), dq(TOP, 0), vq(TOP, 0);
+            for (int a = 0; a < TOP; a++)
+                for (int b = 0; b < TOP; b++)
+                    for (int r = 0; r < REP; r++) {
+                        long s = seed * 100000000L + gen * 1000L + 900 + (a * TOP + b) * REP + r;
+                        Eval e = evaluate(P, prey[iq[a]], pred[id[b]], s, ticks);
+                        sq_[a] += e.prey_fit; sd_[b] += e.pred_fit; dq[a] += e.density; vq[a] += e.survivors;
+                    }
+            int bq = (int)(std::max_element(sq_.begin(), sq_.end()) - sq_.begin());
+            int bd = (int)(std::max_element(sd_.begin(), sd_.end()) - sd_.begin());
+            save_genome(out + "/best_prey.txt", prey[iq[bq]]);
+            save_genome(out + "/best_pred.txt", pred[id[bd]]);
+            if (FILE* fb = std::fopen((out + "/best_info.txt").c_str(), "w")) {
+                const double n = TOP * REP;
+                std::fprintf(fb, "gen %d\npartidas %d\nprey_density %.3f\nprey_survivors %.2f\n", gen, (int)n,
+                             dq[bq] / n, vq[bq] / n);
+                std::fclose(fb);
+            }
         }
         if (gen == gens) break;
 

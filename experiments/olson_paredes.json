@@ -1,0 +1,16 @@
+{
+  "name": "olson_paredes",
+  "_nota": "Piloto: ¿explican las paredes y el arranque central de Olson su densidad (12.5) frente a la nuestra (~4.7)? Su código (adamilab/eos, tGame.cpp) recorta la posición a ±250 (caja de 500, applyBoundary) y siembra las presas en el 60 % central (0.6·512 ≈ 307). Velocidad constante, retinas completas, como olson2013_retina. prey_wall mide el tiempo pegada a la pared.",
+  "config": "configs/olson.cfg",
+  "replicates": 10,
+  "gens": 1200,
+  "pop": 60,
+  "conditions": {
+    "centro_sin": {"set": {"confusion": 0, "controller": "retina", "pred_controller": "retina", "spawn_frac": 0.6}},
+    "centro_con": {"set": {"confusion": 1, "controller": "retina", "pred_controller": "retina", "spawn_frac": 0.6}},
+    "paredes_sin": {"set": {"confusion": 0, "controller": "retina", "pred_controller": "retina", "walls": 1, "world": 500}},
+    "paredes_con": {"set": {"confusion": 1, "controller": "retina", "pred_controller": "retina", "walls": 1, "world": 500}},
+    "ambas_sin": {"set": {"confusion": 0, "controller": "retina", "pred_controller": "retina", "walls": 1, "world": 500, "spawn_frac": 0.614}},
+    "ambas_con": {"set": {"confusion": 1, "controller": "retina", "pred_controller": "retina", "walls": 1, "world": 500, "spawn_frac": 0.614}}
+  }
+}

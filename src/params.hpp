@@ -5,7 +5,9 @@
 
 struct Params {
     // --- mundo ---
-    double world = 512;           // lado del toro
+    double world = 512;           // lado del toro (o de la caja, con walls)
+    int walls = 0;                // 1 = caja cerrada en vez de toro: la posición se recorta al borde (Olson 2013)
+    double spawn_frac = 1;        // las presas arrancan en un cuadrado central de lado spawn_frac·world (Olson: 0.6 de 512)
     long seed = 1;
     int init_prey = 50, init_pred = 1;
     double prey_radius = 2, pred_radius = 2;  // alcance de captura = prey_radius + pred_radius + 1

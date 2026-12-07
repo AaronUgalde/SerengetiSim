@@ -109,3 +109,32 @@ Medias ± EE del último 10 % de generaciones; entre paréntesis, `olson2013_ret
 - **La diferencia con Olson sigue sin explicar.** Quedan como candidatos su depredador preevolucionado, las Markov networks
   (que además codifican "quedarse" de otro modo: es una de 4 acciones excluyentes), el proceso de Moran y la escala (180 réplicas).
 - Visor: `rnstop_conf_enjambre` (semilla 37), `rnstop_conf_quieta` (semilla 17) y `rnstop_noconf` (semilla 21).
+
+### Presa que acelera o frena: olson2013_accel (GitHub, 20 réplicas × 1200 generaciones, run 47737114416)
+Igual que `olson2013_retina`, pero la 2.ª salida de la presa es una aceleración (`prey_accel=0.05`: la velocidad cambia como
+mucho un 5 % de la máxima por paso, 20 pasos de tope a parada). Medias ± EE del último 10 % de generaciones; entre paréntesis,
+velocidad constante (`olson2013_retina`) y parada instantánea (`olson2013_stop`).
+
+| | sin confusión | con confusión |
+|---|---|---|
+| densidad | 0.88 ± 0.07 (0.82 / 0.80) | **4.10 ± 0.43** (4.73 / 3.10) |
+| supervivientes | 24.6 ± 0.4 (26.4 / 22.2) | 31.5 ± 0.6 (32.5 / 29.0) |
+| réplicas con densidad ≥ 5 | 0/20 | 6/20 (8/20 / 6/40) |
+| velocidad media (fracción de la máxima) | 0.62 | 0.65 |
+| fracción del tiempo parada | 0.21 | 0.19 (parada instantánea: 0.65 / 0.45) |
+
+- **Frenar poco a poco atrapa menos que pararse de golpe.** La densidad con confusión queda entre la de velocidad constante y la
+  de parada instantánea. El frenado aparece pronto (velocidad 0.75 → 0.56 hacia la generación 25), pero mucho más suave: el tiempo
+  parado llega a ~30 %, frente a 74 % con `prey_stop`.
+- **Con confusión, las réplicas más rápidas se agrupan más** (r = 0.74 entre densidad y velocidad); sin confusión no (r = 0.28).
+- **"Frenar cuando no se ve a nadie" no se cumple:** la velocidad sola y en grupo es casi igual (0.65 y 0.65).
+- **El contraste de la confusión se mantiene** en las tres formas de moverse (constante, parada, aceleración): 0 réplicas con
+  enjambre sin confusión, 6–8 de cada 20 con ella.
+- **Aviso de método:** `best_prey.txt` era la presa con más aptitud en **una** partida, y eso tiene mucho ruido: la de la semilla 9
+  (densidad de la población 8.3) da 0.97 al evaluarla en 20 partidas. Evaluando así el mejor genoma de cada réplica, 10/20 forman
+  enjambre con confusión (densidad 5–12) y 0/20 sin ella. Desde ahora el motor reevalúa a los 5 mejores de cada lado en un torneo
+  antes de guardar (ver README).
+- Una réplica local en la Mac (semilla 1, con confusión) cayó en el frenado (velocidad 0.09 en la generación 50) y salió de él:
+  densidad 7–9 entre las generaciones 400 y 1000.
+- Visor: `rnaccel_conf_enjambre` (semilla 17, densidad 11.8 en 20 partidas), `rnaccel_conf_lenta` (semilla 7),
+  `rnaccel_noconf_rapida` (semilla 13), `rnaccel_noconf_lenta` (semilla 7) y `rnaccel_conf_local`.

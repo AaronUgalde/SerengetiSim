@@ -39,11 +39,14 @@ private:
     int prey_neighbors(const Agent& p) const;
     float delta(float a, float b) const {
         float d = b - a;
+        if (walls) return d;
         if (d > L * 0.5f) d -= L;
         else if (d < -L * 0.5f) d += L;
         return d;
     }
 
+    bool walls = false;
+    float place(float v) const;  // envuelve (toro) o recorta (caja) una coordenada
     int next_id = 1;
     Genome tmpl[2];
     // cuadrícula espacial (counting sort)
