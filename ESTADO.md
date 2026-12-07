@@ -137,7 +137,8 @@ scripts/gh_fetch.sh [run-id]     # baja a runs/gh<id>/<diseño>/ y muestra los r
 | GitHub Actions | ~20 trabajos × 4 núcleos, 6 h por trabajo | barridos de muchas corridas cortas |
 | `ssh huron@ia-lab.local` | Ryzen 5 3600X, 6 núcleos / 12 hilos, 15 GB, Ubuntu 26.04, `sudo` sin contraseña | **corridas largas** (más de 6 h): ciclos de Olson 2016 |
 
-- **ia-lab:** la clave SSH ya funciona. **No tiene compilador:** falta `sudo apt install build-essential`, y **el usuario aún no aprobó instalarlo**. Después habría que clonar el repo, compilar, hacer una prueba de velocidad y lanzar con `tmux` o `nohup`.
+- **ia-lab:** listo, con g++ 15, clang 21, git y tmux, y el repo en `~/SwarmConfusion` (compilar con `make CXX=clang++`). Con un hilo hace unos 2.75 s por generación de retina con población 60. Si `ia-lab.local` no resuelve, la máquina está apagada o arrancando; su IP local era 192.168.0.44.
+  - **En curso desde el 2026-12-06:** `olson2016_largo` (25 000 generaciones, 10 réplicas con confusión y 2 sin ella, presa que se para) en la sesión `tmux` `olson2016`. Duración estimada: unos 1.5 días. Avance: `ssh huron@ia-lab.local 'tail -n1 ~/SwarmConfusion/runs/olson2016_largo/*/seed*/olson.csv'`. Al terminar se escribe `runs/olson2016_largo/resumen.txt`. Si se corta, no se puede reanudar: hay que relanzar.
 - **Visor:** http://localhost:8790 (`make serve` o la launch config "swarmconfusion-viewer" en `/Users/huron/proyects/.claude/launch.json`).
   - **Genomas:** boids (conf/noconf/naive), redes con depredador de retina (generaciones 200 y 1200) y retinas completas 2013/2016 (`rn2013_*`, `rn2016_*`).
   - **Paneles:** muestra las redes del depredador y de la presa más cercana con activaciones en vivo; con un clic sigue a un agente.
@@ -155,10 +156,9 @@ scripts/gh_fetch.sh [run-id]     # baja a runs/gh<id>/<diseño>/ y muestra los r
 
 ## 9. Pendientes y opciones (en orden sugerido)
 
-1. **Presa que puede pararse**, como en Olson (`prey_stop=1`).
-   - El controlador retina recibe una segunda salida, moverse o quedarse quieta, solo para la presa.
-   - Los pesos extra van al final del genoma y solo existen con la opción activa; así las corridas anteriores no cambian.
-   - Repetir `olson2013_retina` con esta presa. Si la densidad con confusión sube hacia 12.5, la réplica queda cerrada. El visor necesitará el nuevo tamaño de red.
+1. **Presa que puede pararse (`prey_stop=1`): implementada.** Salida moverse/quieta; si está quieta, la presa no avanza ni gira. Son 330 pesos y el visor ya los reconoce.
+   - `olson2013_stop` corre en GitHub (run 47719740282); se baja con `scripts/gh_fetch.sh 47719740282`. Si la densidad con confusión sube hacia 12.5, la réplica queda cerrada. Después hay que cambiar el genoma piloto del visor (`rnstop_piloto`) por los de la generación 1200.
+   - Métrica nueva en `olson.csv`: `prey_still`, `cap_victim_nb` y `cap_pop_nb` (dónde caen las capturas). En el piloto las víctimas tenían la mitad de vecinos que la media: se capturan presas aisladas.
 2. **Experimento central del paper:** giro × información × confusión. El usuario está de acuerdo en principio; falta decidir el tamaño.
    - **Giro del depredador:** 3°, 6°, 12°, 24° y 57° por paso, o solo 3°, 6° y 24° para empezar.
    - **Información:**
@@ -169,7 +169,7 @@ scripts/gh_fetch.sh [run-id]     # baja a runs/gh<id>/<diseño>/ y muestra los r
    - **Controles:** misma regla de captura (contacto). **Métrica nueva:** cuántas presas tenía cerca cada víctima al morir, comparado con la presa promedio (periferia frente a centro).
    - **Costo:** con 3 × 3 × 2 condiciones y 10 réplicas, unas 4–5 h en GitHub; con 3 × 5 × 2, unas 7–8 h.
    - Hacer un piloto local antes de lanzarlo.
-3. **Corridas largas de Olson 2016 en ia-lab** (5000–25 000 generaciones) para ver ciclos. Analizarlas por réplica o trayectoria, no solo con medias.
+3. **Corridas largas de Olson 2016 en ia-lab: en curso** (ver §7). Analizarlas por réplica o trayectoria, no solo con medias.
 4. **Prueba de capacidad del cerebro** (4, 8 y 16 ocultas). Si 16 cambia los resultados, considerar NEAT como controlador aparte. NEAT no está implementado: hoy la red tiene un techo de 8 ocultas y solo se encienden o apagan conexiones.
 5. **Más réplicas** en los experimentos finales (≥ 30) y análisis de los cerebros (lesiones, mapas de respuesta retina → giro).
 6. **Literatura pendiente:** verificar las referencias marcadas como no verificadas y revisar el "citado por" de Olson 2013 en Google Scholar y Web of Science.
@@ -177,4 +177,4 @@ scripts/gh_fetch.sh [run-id]     # baja a runs/gh<id>/<diseño>/ y muestra los r
    - el ojo híbrido del depredador (Olson 2016 lo propone para cerrar el ciclo);
    - evolución de cuerpos con compromisos, por ejemplo velocidad frente a giro, o el ángulo de visión de la presa con 12 sectores fijos.
 
-**Pregunta abierta con el usuario:** si instalar `build-essential` en ia-lab y usarla para las corridas largas, y qué tamaño darle al barrido del punto 2.
+**Pregunta abierta con el usuario:** el tamaño del barrido del punto 2 (propuesta: 3 giros × 3 informaciones × confusión sí/no × 10 réplicas, con la presa que se para si el punto 1 sale bien).
