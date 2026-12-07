@@ -208,6 +208,9 @@
             <option value="rnstop_conf_quieta">con confusión · quieta 93 % del tiempo (0.5)</option>
             <option value="rnstop_noconf">sin confusión · dispersas (0.7)</option>
           </optgroup>
+          <optgroup label="Presa que acelera o frena · gen 1200">
+            <option value="rnaccel_conf_local">con confusión · réplica local, enjambre (8.6)</option>
+          </optgroup>
           <optgroup label="Presa neural + depredador con retina">
             <option value="retina1200_conf">neural · con confusión · gen 1200</option>
             <option value="retina1200_noconf">neural · sin confusión · gen 1200</option>
@@ -567,10 +570,11 @@ function drawNet(x, W, H, net) {
     const y = Lr.yo(o), fixed = net.retina && net.L.ctrl === 'neural' && o > 0;
     node(Lr.outX, y, 6, o === 1 && live && !net.L.stop ? act.o(o)*2 - 1 : act.o(o), used.o[o] || fixed, fixed);
     x.textAlign = 'left'; x.textBaseline = 'middle'; x.font = font(11.5, 500); x.fillStyle = C.ink;
-    x.fillText(net.L.stop && o === 1 ? 'moverse' : OUT_NAMES[o], Lr.outX + 12, y - (live || fixed ? 6 : 0));
+    x.fillText(net.L.stop && o === 1 ? (accelMode ? 'acelerar' : 'moverse') : OUT_NAMES[o], Lr.outX + 12, y - (live || fixed ? 6 : 0));
     x.font = font(10); x.fillStyle = C.muted;
     let sub = '';
     if (fixed) sub = o === 1 ? 'fijo = 1' : 'siempre';
+    else if (live && net.L.stop && o === 1 && accelMode) sub = `${fmt(act.o(1))} ${act.o(1) >= 0 ? '· acelera' : '· frena'}`;
     else if (live && net.L.stop && o === 1) sub = `${fmt(act.o(1))} ${act.o(1) >= 0 ? '· avanza' : '· quieta'}`;
     else if (live) sub = o === 0 ? `${fmt(act.o(0))} (tanh)` : o === 1 ? `${act.o(1).toFixed(2)} (σ)` : `${fmt(act.o(2), 1)} ${act.o(2) > 0 ? '· sí' : '· no'}`;
     if (sub) x.fillText(sub, Lr.outX + 12, y + 7);
@@ -635,6 +639,7 @@ async function loadBrains(name) {
   return BRAINS[name];
 }
 let brainKey = null;
+let accelMode = false;  // presa con prey_accel: la 2.ª salida acelera o frena (misma forma de genoma que prey_stop)
 async function restart() {
   if (!api) return;
   const sel = $('olsonGenome').value;
@@ -652,6 +657,8 @@ async function restart() {
   api.set('pred_controller', full ? 'retina' : retina ? 'neural' : '');
   api.set('pred_retina', retina ? '1' : '0');
   api.set('prey_stop', sel.startsWith('rnstop') ? '1' : '0');
+  accelMode = sel.startsWith('rnaccel');
+  api.set('prey_accel', accelMode ? '0.05' : '0');  // como experiments/olson2013_accel.json
   if (!api.init(+$('seed').value + evalCount)) { initFailed(); return; }
   brainKey = brained ? sel : null;
   if (brained) { api.loadGenome(0, BRAINS[sel].prey); api.loadGenome(1, BRAINS[sel].pred); return; }
