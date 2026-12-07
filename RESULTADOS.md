@@ -166,3 +166,42 @@ completas, como `olson2013_retina` (toro, arranque uniforme). Medias ± EE del �
   toro); con confusión, en cambio, el enjambre protege igual o mejor (35.1).
 - En el torneo de fin de corrida, el mejor genoma de `ambas_con` da densidad 19.6–28.0 en las 10 réplicas; el de `centro_con`,
   2.5–32.7 (bimodal: 3 réplicas no despegan).
+
+### Experimento central: giro × información × confusión (`barrido_giro_info`, GitHub, 12 réplicas × 1200 generaciones)
+Runs 47769945159 (3°, 6°, 12°, 24°) y 47779235821 (57°). Presa retina de velocidad constante en el toro con arranque central
+(`spawn_frac=0.6`). El depredador va siempre a tope y captura al contacto (`pred_const=1`); solo cambian su giro máximo por paso
+y su información:
+- **retina:** red neural con 12 sectores binarios (sabe dónde hay presas, no a qué distancia ni cuál es la más cercana);
+- **exacta:** la misma red viendo dirección y distancia a la presa más cercana, con cerebro al azar (`pred_seed_brain=0`);
+- **fija:** perseguidor boids hecho a mano que va hacia la presa más cercana.
+
+Densidad media ± EE del último 10 % de generaciones; entre corchetes, réplicas con densidad ≥ 5 de 12.
+
+| giro | retina sin conf. | retina con conf. | exacta sin conf. | exacta con conf. | fija sin conf. | fija con conf. |
+|---|---|---|---|---|---|---|
+| 3° | 1.4 [0] | **15.5** [12] | **13.3** [11] | 15.2 [12] | **17.4** [12] | 16.9 [12] |
+| 6° | 0.9 [0] | **12.5** [9] | **10.2** [11] | 18.8 [12] | **16.5** [12] | 19.4 [12] |
+| 12° | 0.7 [0] | 2.5 [1] | 1.5 [1] | **18.2** [12] | **14.6** [12] | 19.0 [12] |
+| 24° | 0.7 [0] | 1.1 [0] | 0.6 [0] | **16.4** [12] | **12.1** [12] | 19.8 [12] |
+| 57° | 0.8 [0] | 1.2 [0] | 0.5 [0] | **12.6** [12] | 0.5 [0] | **14.8** [12] |
+
+Supervivientes (de 50) sin / con confusión: retina 26–34 / 30–40 en todos los giros; exacta 26 / 40 a 3°, 13 / 37 a 6°,
+2 / 29 a 12°, 1.6 / 19 a 24°, 2.4 / 5.4 a 57°; fija 28 / 40 a 3° y baja con el giro hasta 0 / 14 a 57°.
+
+- **Que la confusión sea necesaria depende de la información y del giro del depredador.** Con información exacta y giro lento
+  (exacta a 3–6°, fija a 3–24°), el enjambre evoluciona **sin confusión** en 11–12 de 12 réplicas. Con giro rápido (exacta desde
+  12°, fija a 57°) ya no: sin confusión el depredador casi extermina a la presa (1.5–2.4 supervivientes) y no hay enjambre, y con
+  confusión el enjambre aparece en 12/12. La frontera se corre a giros más rápidos cuanto mejor es la persecución (exacta
+  aprendida: entre 6° y 12°; fija: entre 24° y 57°).
+- **Con retina, la confusión es necesaria siempre** (0 réplicas con enjambre sin ella, en los 5 giros), **pero deja de bastar si
+  el depredador es ágil:** con confusión hay enjambre a 3° (12/12) y 6° (9/12, densidad 12.5, la de Olson), pero no desde 12°.
+  A 12° el enjambre se forma (densidad 6.4 en la generación 100) y se erosiona (2.8 al final), como en Olson 2016.
+- **Con información exacta, la confusión siempre basta** (12/12 con enjambre en los 10 casos con confusión).
+- **Las capturas se concentran en presas aisladas** en casi todas las condiciones (vecinos de la víctima / media de la población
+  < 1). Con confusión el sesgo es mayor con giro lento (0.43–0.52 a 3°) y se debilita con el giro (0.82–0.85 a 57°).
+- **El mejor genoma de cada réplica** (torneo de fin de corrida) da el mismo mapa: retina con confusión 25.8 y 19.1 a 3° y 6°, y
+  ≤ 2.8 desde 12°; exacta sin confusión 19.6 y 14.7 a 3° y 6°, y ≤ 2.1 desde 12°; fija sin confusión ≥ 15.6 hasta 24° y 0.3 a 57°.
+- **Lectura para el paper:** Olson (retina, 6°) y Li (sin confusión) no se contradicen; están en regiones distintas del mismo
+  mapa. Un depredador con información exacta pero poca maniobrabilidad basta para que el enjambre evolucione sin confusión; uno
+  ágil la vuelve necesaria; y uno con visión gruesa la necesita siempre, aunque si es muy ágil ni siquiera con ella hay enjambre.
+  Falta comprobar qué ve y cómo gira el depredador de Li.
