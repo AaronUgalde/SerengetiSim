@@ -208,6 +208,15 @@
             <option value="rnstop_conf_quieta">con confusión · quieta 93 % del tiempo (0.5)</option>
             <option value="rnstop_noconf">sin confusión · dispersas (0.7)</option>
           </optgroup>
+          <optgroup label="Arena de Olson: paredes y arranque central · gen 1200 (densidad en 20 partidas)">
+            <option value="rnpar_ambas_con">paredes + centro · con confusión · enjambre (27.2)</option>
+            <option value="rnpar_ambas_sin">paredes + centro · sin confusión · dispersas (0.7)</option>
+            <option value="rnpar_centro_con">toro, arranque central · con confusión · enjambre (24.3)</option>
+            <option value="rnpar_centro_con_falla">toro, arranque central · con confusión · no despega (2.6)</option>
+            <option value="rnpar_centro_sin">toro, arranque central · sin confusión · dispersas (0.6)</option>
+            <option value="rnpar_paredes_con">solo paredes · con confusión (9.9)</option>
+            <option value="rnpar_paredes_sin">solo paredes · sin confusión · se agrupan igual (9.8)</option>
+          </optgroup>
           <optgroup label="Presa que acelera o frena · gen 1200 (densidad en 20 partidas)">
             <option value="rnaccel_conf_enjambre">con confusión · enjambre a 83 % de velocidad (11.8)</option>
             <option value="rnaccel_conf_lenta">con confusión · parada 77 % del tiempo (0.5)</option>
@@ -643,7 +652,10 @@ async function loadBrains(name) {
   return BRAINS[name];
 }
 let brainKey = null;
-let accelMode = false;  // presa con prey_accel: la 2.ª salida acelera o frena (misma forma de genoma que prey_stop)
+let accelMode = false;
+// arena de cada genoma de experiments/olson_paredes.json: caja cerrada de 500 (walls) y arranque central (spawn_frac)
+const ARENA = { ambas: { walls: 1, world: 500, spawn_frac: 0.614 }, centro: { spawn_frac: 0.6 }, paredes: { walls: 1, world: 500 } };
+const arenaFor = sel => sel.startsWith('rnpar_') ? ARENA[sel.split('_')[1]] : {};  // presa con prey_accel: la 2.ª salida acelera o frena (misma forma de genoma que prey_stop)
 async function restart() {
   if (!api) return;
   const sel = $('olsonGenome').value;
@@ -654,7 +666,7 @@ async function restart() {
   $('wasmMsg').textContent = '';
   api.reset();
   hist = [];
-  for (const [k, v] of Object.entries(OLSON_PARAMS)) api.set(k, String(v));
+  for (const [k, v] of Object.entries({ ...OLSON_PARAMS, ...arenaFor(sel) })) api.set(k, String(v));
   api.set('confusion', $('confusion').checked ? '1' : '0');
   const retina = sel.startsWith('retina'), full = sel.startsWith('rn');
   api.set('controller', full ? 'retina' : retina ? 'neural' : 'boids');
@@ -738,7 +750,7 @@ function liveFrame() {
   const st = heapSlice(api.stats(), 8);  // t, presas, depredadores, L, semiángulo dep., ataques, capturas, confusiones
   const focus = resolveFocus(a, n, st[3]);
   F = { L: st[3], a, n, retina: !!brainKey, cones: $('cones').checked, focus,
-        caption: `Olson · genoma ${$('olsonGenome').value} · confusión ${$('confusion').checked ? 'activa' : 'inactiva'} · evaluación ${evalCount + 1} · paso ${thin(st[0])} / 2000` };
+        caption: `Olson · genoma ${$('olsonGenome').value} · confusión ${$('confusion').checked ? 'activa' : 'inactiva'}${arenaFor($('olsonGenome').value).walls ? ' · caja cerrada' : ''} · evaluación ${evalCount + 1} · paso ${thin(st[0])} / 2000` };
   if (stepped) { hist.push([st[0], st[1], st[2]]); if (hist.length > 3000) hist.shift(); }
   renderWorld();
   // redes
@@ -845,7 +857,11 @@ function exportFigureNow() {
 // ---------------------------------------------------------------- controles y bucle
 let stepOnce = false;
 $('restart').onclick = () => { ghosts = []; evalCount = 0; restart(); };
-['confusion', 'olsonGenome', 'seed'].forEach(id => $(id).onchange = () => { evalCount = 0; ghosts = []; selId = autoPred = autoPrey = null; restart(); });
+['confusion', 'olsonGenome', 'seed'].forEach(id => $(id).onchange = () => {
+  // al cambiar de genoma, la confusión sigue a la condición en que evolucionó (se puede volver a cambiar a mano)
+  if (id === 'olsonGenome') { const v = $('olsonGenome').value; $('confusion').checked = !(v.includes('noconf') || v.endsWith('_sin')); }
+  evalCount = 0; ghosts = []; selId = autoPred = autoPrey = null; restart();
+});
 function togglePause() { paused = !paused; $('pause').textContent = paused ? 'Seguir' : 'Pausa'; }
 $('pause').onclick = togglePause;
 $('stepBtn').onclick = () => { if (!paused) togglePause(); stepOnce = true; };
