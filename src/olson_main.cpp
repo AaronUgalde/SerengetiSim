@@ -32,6 +32,9 @@ const int BEHAV[] = {G_COH, G_ALIGN, G_SEP, G_SEPDIST, G_FLEEDIST, G_FLEE, G_CRU
 struct Eval {
     double prey_fit = 0, pred_fit = 0, density = 0, nn = 0;
     double still = 0;                  // fracción de pasos-presa quieta
+    double speed = 0;                  // fracción media de la velocidad máxima
+    double sp_alone = 0, n_alone = 0;  // Σ fracción de velocidad y pasos-presa sin congéneres en la retina
+    double sp_group = 0, n_group = 0;  // ídem viendo al menos un congénere
     double victim_nb = 0, pop_nb = 0;  // Σ sobre capturas (ver Counters)
     int survivors = 0, kills = 0;
 };
@@ -59,8 +62,16 @@ Eval evaluate(const Params& base, const Genome& prey, const Genome& pred, long s
     for (int t = 0; t < ticks; t++) {
         w.step();
         int A = 0, still = 0;
-        for (auto& a : w.agents) if (a.kind == PREY) { A++; still += a.speed == 0; }
-        if (A) e.still += (double)still / A;
+        double sp = 0;
+        for (auto& a : w.agents) {
+            if (a.kind != PREY) continue;
+            A++;
+            still += a.speed == 0;
+            double v = a.speed / a.g.b[G_SPEED];
+            sp += v;
+            if (a.retina_kin) { e.sp_group += v; e.n_group++; } else { e.sp_alone += v; e.n_alone++; }
+        }
+        if (A) { e.still += (double)still / A; e.speed += sp / A; }
         e.prey_fit += A;
         e.pred_fit += S - A;
         if (t % 20 == 0 && A > 1) {
@@ -87,6 +98,7 @@ Eval evaluate(const Params& base, const Genome& prey, const Genome& pred, long s
     }
     if (samples) { e.density /= samples; e.nn /= samples; }
     e.still /= ticks;
+    e.speed /= ticks;
     e.victim_nb = w.cnt.victim_nb; e.pop_nb = w.cnt.pop_nb; e.kills = (int)w.cnt.kills;
     for (auto& a : w.agents) e.survivors += a.kind == PREY;
     return e;
@@ -253,7 +265,9 @@ int main(int argc, char** argv) {
     for (int g : BEHAV) std::fprintf(f, ",prey_%s", GENES[g].name);
     // cap_victim_nb / cap_pop_nb: vecinos (< 30) de cada víctima al capturarla y media de todas las presas en
     // ese momento (promedios sobre las capturas). Cociente < 1: se capturan presas más aisladas que la media.
-    std::fprintf(f, ",prey_still,cap_victim_nb,cap_pop_nb\n");
+    // prey_speed: fracción media de la velocidad máxima; speed_alone / speed_group: la misma fracción cuando la
+    // presa no ve congéneres en su retina y cuando ve alguno (-1 si no hubo pasos de ese tipo)
+    std::fprintf(f, ",prey_still,cap_victim_nb,cap_pop_nb,prey_speed,speed_alone,speed_group\n");
     }
 
     for (int gen = gen0; gen <= gens; gen++) {
@@ -281,10 +295,14 @@ int main(int argc, char** argv) {
             for (auto& x : prey) m += x.b[g];
             std::fprintf(f, ",%.4f", m / pop);
         }
-        double still = 0, vnb = 0, pnb = 0;
+        double still = 0, vnb = 0, pnb = 0, spd = 0, sa = 0, na = 0, sg = 0, ng = 0;
         long kills = 0;
-        for (auto& x : ev) { still += x.still; vnb += x.victim_nb; pnb += x.pop_nb; kills += x.kills; }
-        std::fprintf(f, ",%.4f,%.3f,%.3f\n", still / pop, kills ? vnb / kills : 0.0, kills ? pnb / kills : 0.0);
+        for (auto& x : ev) {
+            still += x.still; vnb += x.victim_nb; pnb += x.pop_nb; kills += x.kills;
+            spd += x.speed; sa += x.sp_alone; na += x.n_alone; sg += x.sp_group; ng += x.n_group;
+        }
+        std::fprintf(f, ",%.4f,%.3f,%.3f,%.4f,%.4f,%.4f\n", still / pop, kills ? vnb / kills : 0.0,
+                     kills ? pnb / kills : 0.0, spd / pop, na ? sa / na : -1.0, ng ? sg / ng : -1.0);
         std::fflush(f);
         if (gen % 25 == 0)
             std::fprintf(stderr, "[%s] gen %d  supervivientes %.1f/%d  densidad %.2f  visión dep %.0f°\n", out.c_str(),

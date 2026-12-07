@@ -77,6 +77,8 @@ Con `--max-minutes M` se pausa sola tras M minutos (código de salida 3). En Git
 
 Con `prey_stop=1` la presa `retina` tiene una segunda salida, moverse o quedarse quieta (ni avanza ni gira), como la acción "quedarse" de la presa de Olson 2013. Sus 33 pesos van al final del genoma (330 en vez de 297), así que las corridas sin la opción no cambian.
 
+Con `prey_accel=A` (A > 0) esa segunda salida es una aceleración: la fracción de velocidad cambia como mucho A por paso (`v ← clamp(v + tanh(salida)·A, 0, 1)`), arranca a tope y sin conexiones se mantiene, así que la presa empieza como la de velocidad constante. Gira a cualquier velocidad. Usa los mismos 33 pesos extra y no se combina con `prey_stop`. Las columnas `prey_speed`, `speed_alone` y `speed_group` de olson.csv dan la fracción media de velocidad, en total, cuando la presa no ve congéneres en su retina y cuando ve alguno.
+
 Las conexiones de las redes se encienden y apagan por mutación. `nn_seed_brain=0` hace que la presa
 neural parta de un cerebro al azar.
 

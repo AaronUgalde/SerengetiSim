@@ -1,0 +1,12 @@
+{
+  "name": "olson2013_accel",
+  "_nota": "Como olson2013_retina, pero la presa controla su velocidad con una aceleración (prey_accel=0.05: como mucho 5 % de la velocidad máxima por paso, 20 pasos de tope a parada). Sin conexiones mantiene la velocidad, así que arranca como la de velocidad constante. Compara con olson2013_retina (velocidad constante) y olson2013_stop (parada instantánea).",
+  "config": "configs/olson.cfg",
+  "replicates": 20,
+  "gens": 1200,
+  "pop": 60,
+  "conditions": {
+    "sin_confusion": {"set": {"confusion": 0, "controller": "retina", "pred_controller": "retina", "prey_accel": 0.05}},
+    "con_confusion": {"set": {"confusion": 1, "controller": "retina", "pred_controller": "retina", "prey_accel": 0.05}}
+  }
+}

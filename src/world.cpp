@@ -192,6 +192,7 @@ void World::step() {
         perceive(i, p);
         targets[i] = p.enemy_idx;
         a.retina = p.retina;
+        a.retina_kin = p.retina_kin;
         actions[i] = ctrl[a.kind]->decide(p, a, P, rng, nullptr);
     }
 
