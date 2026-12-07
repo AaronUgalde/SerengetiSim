@@ -138,3 +138,31 @@ velocidad constante (`olson2013_retina`) y parada instantánea (`olson2013_stop`
   densidad 7–9 entre las generaciones 400 y 1000.
 - Visor: `rnaccel_conf_enjambre` (semilla 17, densidad 11.8 en 20 partidas), `rnaccel_conf_lenta` (semilla 7),
   `rnaccel_noconf_rapida` (semilla 13), `rnaccel_noconf_lenta` (semilla 7) y `rnaccel_conf_local`.
+
+### Paredes y arranque central de Olson: olson_paredes (GitHub, 10 réplicas × 1200 generaciones, run 47749466880)
+Al leer el código de Olson (adamilab/eos, `tGame.cpp`) aparecieron dos diferencias con nuestro mundo: su arena es una caja cerrada
+(`applyBoundary` recorta la posición a ±250) y las presas arrancan en el 60 % central (unos 307 de lado). Aquí se separan:
+arranque central en el toro (`spawn_frac=0.6`), solo paredes (`walls=1`, caja de 500) y ambas. Velocidad constante y retinas
+completas, como `olson2013_retina` (toro, arranque uniforme). Medias ± EE del último 10 % de generaciones.
+
+| | densidad sin conf. | densidad con conf. | enjambre (≥ 5) sin / con | supervivientes sin / con | tiempo en la pared sin / con |
+|---|---|---|---|---|---|
+| toro, arranque uniforme (`olson2013_retina`) | 0.82 | 4.73 | 0/20 · 8/20 | 26.4 / 32.5 | — |
+| toro, arranque central | 0.76 ± 0.08 | **10.8 ± 2.4** | 0/10 · 7/10 | 25.4 / 33.1 | — |
+| paredes, arranque uniforme | 4.02 ± 0.67 | 7.36 ± 0.41 | 2/10 · 9/10 | 22.3 / 34.4 | 0.08 / 0.08 |
+| paredes + arranque central (Olson) | 1.79 ± 0.46 | **17.1 ± 0.8** | 1/10 · 10/10 | 16.1 / 35.1 | 0.17 / 0.04 |
+
+- **La brecha con Olson queda explicada.** Con sus dos condiciones la densidad llega a 17.1 (Olson: 12.5) y las 10 réplicas forman
+  enjambre (distancia al vecino 7.7). El factor principal es el **arranque central**: él solo, en el toro, sube la densidad de 4.7
+  a 10.8. Las presas que nacen juntas solo tienen que no dispersarse; las que nacen repartidas tienen que buscarse.
+- **La confusión sigue siendo necesaria en el toro:** con arranque central y sin confusión, 0/10 réplicas forman enjambre (0.76).
+  El arranque central no crea el enjambre, hace que la confusión lo produzca con más facilidad. La densidad sin confusión sube un
+  poco al principio (3.1 en la generación 25) y luego se pierde.
+- **Las paredes agrupan sin confusión.** Con cerebros al azar la presa pasa el 85 % del tiempo pegada a la pared y la densidad
+  ya es 4.7 en la generación 0. La evolución las despega (8 % del tiempo al final), pero solo con paredes y sin confusión la
+  densidad sigue en 4.0 y 2/10 réplicas pasan de 5 (el mejor genoma de algunas llega a 7–10). Es un artefacto que en el toro no
+  existe: parte del agrupamiento en la caja de Olson no necesita confusión.
+- **Sin confusión las paredes matan:** con paredes y arranque central sin confusión, los supervivientes bajan a 16.1 (25.4 en el
+  toro); con confusión, en cambio, el enjambre protege igual o mejor (35.1).
+- En el torneo de fin de corrida, el mejor genoma de `ambas_con` da densidad 19.6–28.0 en las 10 réplicas; el de `centro_con`,
+  2.5–32.7 (bimodal: 3 réplicas no despegan).
