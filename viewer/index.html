@@ -208,6 +208,16 @@
             <option value="rnstop_conf_quieta">con confusión · quieta 93 % del tiempo (0.5)</option>
             <option value="rnstop_noconf">sin confusión · dispersas (0.7)</option>
           </optgroup>
+          <optgroup label="Giro × información del depredador · gen 1200 (densidad en 20 partidas)">
+            <option value="rnbar_retina_6_con">retina, giro 6° · con confusión · enjambre (23.5)</option>
+            <option value="rnbar_retina_6_sin">retina, giro 6° · sin confusión · dispersas (0.3)</option>
+            <option value="rnbar_retina_24_con">retina, giro 24° · con confusión · ni así hay enjambre (0.3)</option>
+            <option value="rnbar_exacta_3_sin">exacta, giro 3° · sin confusión · enjambre igual (22.7)</option>
+            <option value="rnbar_exacta_24_sin">exacta, giro 24° · sin confusión · casi las extermina (0.2)</option>
+            <option value="rnbar_exacta_24_con">exacta, giro 24° · con confusión · enjambre (18.2)</option>
+            <option value="rnbar_fija_12_sin">perseguidor fijo, giro 12° · sin confusión · enjambre (18.0)</option>
+            <option value="rnbar_fija_57_sin">perseguidor fijo, giro 57° · sin confusión · las extermina (0.2)</option>
+          </optgroup>
           <optgroup label="Arena de Olson: paredes y arranque central · gen 1200 (densidad en 20 partidas)">
             <option value="rnpar_ambas_con">paredes + centro · con confusión · enjambre (27.2)</option>
             <option value="rnpar_ambas_sin">paredes + centro · sin confusión · dispersas (0.7)</option>
@@ -655,6 +665,16 @@ let brainKey = null;
 let accelMode = false;
 // arena de cada genoma de experiments/olson_paredes.json: caja cerrada de 500 (walls) y arranque central (spawn_frac)
 const ARENA = { ambas: { walls: 1, world: 500, spawn_frac: 0.614 }, centro: { spawn_frac: 0.6 }, paredes: { walls: 1, world: 500 } };
+// depredador de experiments/barrido_giro_info.json: información (red con retina, red con dirección y distancia exactas o
+// perseguidor boids), giro máximo por paso, siempre a tope y capturando al contacto; presas con arranque central
+const SWEEP_INFO = { retina: { pred_controller: 'neural', pred_retina: 1 }, exacta: { pred_controller: 'neural', pred_retina: 0 },
+                     fija: { pred_controller: 'boids', pred_retina: 0 } };
+const sweepFor = sel => {
+  const m = sel.match(/^rnbar_(retina|exacta|fija)_(\d+)_/);
+  if (!m) return {};
+  const t = +m[2];
+  return { ...SWEEP_INFO[m[1]], spawn_frac: 0.6, pred_const: 1, pred_max_turn: t === 57 ? 1 : t * Math.PI / 180 };
+};
 const arenaFor = sel => sel.startsWith('rnpar_') ? ARENA[sel.split('_')[1]] : {};  // presa con prey_accel: la 2.ª salida acelera o frena (misma forma de genoma que prey_stop)
 async function restart() {
   if (!api) return;
@@ -675,6 +695,7 @@ async function restart() {
   api.set('prey_stop', sel.startsWith('rnstop') ? '1' : '0');
   accelMode = sel.startsWith('rnaccel');
   api.set('prey_accel', accelMode ? '0.05' : '0');  // como experiments/olson2013_accel.json
+  for (const [k, v] of Object.entries(sweepFor(sel))) api.set(k, String(v));
   if (!api.init(+$('seed').value + evalCount)) { initFailed(); return; }
   brainKey = brained ? sel : null;
   if (brained) { api.loadGenome(0, BRAINS[sel].prey); api.loadGenome(1, BRAINS[sel].pred); return; }

@@ -3,11 +3,16 @@ CXXFLAGS ?= -std=c++17 -O3 -Wall -Wextra -Wno-unused-parameter
 CORE     := src/params.cpp src/genome.cpp src/controller.cpp src/world.cpp
 HDRS     := $(wildcard src/*.hpp)
 
-all: build/olson
+all: build/olson build/eval
 
 build/olson: $(CORE) src/olson_main.cpp $(HDRS)
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) $(CORE) src/olson_main.cpp -o $@
+
+# Evaluación de genomas guardados en varias partidas
+build/eval: $(CORE) src/eval_main.cpp $(HDRS)
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) $(CORE) src/eval_main.cpp -o $@
 
 # Visor en vivo: el mismo motor compilado a WebAssembly (requiere emcc)
 wasm: viewer/sim.js
