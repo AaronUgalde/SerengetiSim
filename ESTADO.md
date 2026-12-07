@@ -130,7 +130,10 @@ scripts/gh_fetch.sh [run-id]     # baja a runs/gh<id>/<diseño>/ y muestra los r
   - el **modo de ataque** y la **velocidad** del depredador determinan si evoluciona el enjambre (Olson, Knoester y Adami 2016, *Artificial Life*);
   - los depredadores visuales se confunden sobre todo ante presas ágiles (Jeschke y Tollrian 2007);
   - los halcones no se confunden con enjambres de murciélagos porque usan navegación proporcional (Brighton et al. 2021 y 2022).
-- **Crítica directa:** Li, Li y Zhao 2023 (*New J. Phys.*): la regla de confusión de Olson ya contiene de antemano la ventaja de agruparse.
+- **Crítica directa:** Li, Li y Zhao 2023 (*New J. Phys.* 25:092001, arXiv 2308.12624). Usan **RL multiagente** (presas y depredadores aprenden a la vez), con una recompensa que depende solo de sobrevivir (±1). Les surgen bandadas y remolinos **sin** regla de confusión. Su crítica: muchas recompensas o reglas hechas a mano empujan hacia el enjambre.
+  - **Ángulo para el paper:** reconciliar a Olson (con retina, la confusión es necesaria) con Li (en RL no lo es) mediante la información y la maniobrabilidad del depredador. Nosotros vemos los dos casos en el mismo motor.
+  - **Pendiente:** leer qué observa el depredador de Li y cómo se mueve. Si recibe posiciones exactas, encaja con nuestra hipótesis.
+  - Un experimento de RL como control de robustez sería la comparación directa con Li.
 - **Hueco (nuestra novedad):** nadie varía el **giro** del depredador ni su **información** (posición exacta frente a retina gruesa) como determinante de si la confusión es necesaria. En todos los trabajos el giro está fijo.
 - **Riesgo ante un revisor:** que lo lea como "modo de ataque". El perseguidor exacto quizá ataca desde la periferia. Para controlarlo hay que fijar la regla de captura y registrar dónde ocurren las capturas.
 - **Antes de citar:** solo 7 referencias se leyeron completas. El informe marca el nivel de verificación de cada una y tiene una lista de las que todavía no deben citarse.
@@ -162,9 +165,9 @@ scripts/gh_fetch.sh [run-id]     # baja a runs/gh<id>/<diseño>/ y muestra los r
 
 ## 9. Pendientes y opciones (en orden sugerido)
 
-1. **Presa que puede pararse (`prey_stop=1`): implementada.** Salida moverse/quieta; si está quieta, la presa no avanza ni gira. Son 330 pesos y el visor ya los reconoce.
-   - `olson2013_stop` corre en GitHub (run 47719740282); se baja con `scripts/gh_fetch.sh 47719740282`. Si la densidad con confusión sube hacia 12.5, la réplica queda cerrada. Después hay que cambiar el genoma piloto del visor (`rnstop_piloto`) por los de la generación 1200.
-   - Métrica nueva en `olson.csv`: `prey_still`, `cap_victim_nb` y `cap_pop_nb` (dónde caen las capturas). En el piloto las víctimas tenían la mitad de vecinos que la media: se capturan presas aisladas.
+1. **Presa que puede pararse (`prey_stop=1`): hecho, y la hipótesis no se cumplió.** Con 40 réplicas, la densidad con confusión **baja** a 3.1 (era 4.7 sin la acción) y la presa se para el 45–65 % del tiempo. Las réplicas con enjambre casi no se paran (r = −0.74). Ver RESULTADOS.md. La brecha con Olson (12.5) sigue abierta.
+   - La métrica de dónde caen las capturas funciona: con confusión, la víctima tiene la mitad de vecinos que la presa media (0.47).
+   - **Ojo:** `olson2016_largo` en ia-lab corre con `prey_stop=1`. No es comparable directamente con `olson2016_angulo`, que va sin esa acción.
 2. **Experimento central del paper:** giro × información × confusión. El usuario está de acuerdo en principio; falta decidir el tamaño.
    - **Giro del depredador:** 3°, 6°, 12°, 24° y 57° por paso, o solo 3°, 6° y 24° para empezar.
    - **Información:**
@@ -183,4 +186,4 @@ scripts/gh_fetch.sh [run-id]     # baja a runs/gh<id>/<diseño>/ y muestra los r
    - el ojo híbrido del depredador (Olson 2016 lo propone para cerrar el ciclo);
    - evolución de cuerpos con compromisos, por ejemplo velocidad frente a giro, o el ángulo de visión de la presa con 12 sectores fijos.
 
-**Pregunta abierta con el usuario:** el tamaño del barrido del punto 2 (propuesta: 3 giros × 3 informaciones × confusión sí/no × 10 réplicas, con la presa que se para si el punto 1 sale bien).
+**Pregunta abierta con el usuario:** el tamaño del barrido del punto 2 (propuesta: 3 giros × 3 informaciones × confusión sí/no × 10 réplicas, **sin** la presa que se para, porque no ayudó).

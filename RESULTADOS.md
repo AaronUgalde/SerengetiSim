@@ -84,3 +84,28 @@ Controlador `retina`: la presa tiene 25 entradas (sesgo + 12 sectores con congé
   - ver si hay ciclos, revisando las trayectorias por réplica en lugar de las medias;
   - comparar con lo que reporta Olson 2016 sobre el enjambre una vez coevoluciona el ángulo;
   - correr más generaciones.
+
+### Presa que puede pararse: olson2013_stop (GitHub, 40 réplicas × 1200 generaciones)
+Igual que `olson2013_retina`, pero la presa retina tiene una 2.ª salida, moverse o quedarse quieta (`prey_stop=1`), como la presa
+de Olson 2013. Son dos tandas de 20 semillas (runs 47719740282 y 47720425276), juntas en `runs/olson2013_stop/`.
+Medias ± EE del último 10 % de generaciones; entre paréntesis, `olson2013_retina` sin esta acción (20 réplicas).
+
+| | sin confusión | con confusión |
+|---|---|---|
+| densidad | 0.80 ± 0.05 (0.82) | **3.10 ± 0.28** (4.73) |
+| supervivientes | 22.2 ± 0.3 (26.4) | 29.0 ± 0.4 (32.5) |
+| distancia al vecino | 36.9 (37.7) | 24.7 (19.9) |
+| réplicas con densidad ≥ 5 | 0/40 | 6/40 (8/20) |
+| fracción del tiempo quieta | 0.65 ± 0.03 | 0.45 ± 0.03 |
+| vecinos de la víctima / media de la población | 0.55 / 0.80 (0.69) | 1.12 / 2.36 (**0.47**) |
+
+- **La hipótesis no se cumple:** poder pararse **no** acerca la densidad a la de Olson (12.5); la baja de 4.7 a 3.1. También bajan
+  los supervivientes en ambas condiciones. El contraste de la confusión se mantiene (p_perm < 0.0001, 0/40 frente a 6/40).
+- **Quedarse quieta compite con el enjambre:** con confusión, la correlación entre réplicas de densidad y quietud es r = −0.74.
+  Las 6 réplicas con enjambre se paran el 10–30 % del tiempo; la más quieta (93 %) no se agrupa (densidad 0.5). Parece un
+  óptimo local: una red al azar con la salida conectada se queda quieta muy a menudo y la evolución tiene que salir de ahí.
+- **Dónde caen las capturas (métrica nueva):** la víctima tiene menos vecinos que la presa media. Con confusión la diferencia es
+  mayor (0.47 frente a 0.69): el depredador se queda con las presas aisladas o de la periferia, que es lo que predice la confusión.
+- **La diferencia con Olson sigue sin explicar.** Quedan como candidatos su depredador preevolucionado, las Markov networks
+  (que además codifican "quedarse" de otro modo: es una de 4 acciones excluyentes), el proceso de Moran y la escala (180 réplicas).
+- Visor: `rnstop_conf_enjambre` (semilla 37), `rnstop_conf_quieta` (semilla 17) y `rnstop_noconf` (semilla 21).
