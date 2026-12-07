@@ -250,7 +250,7 @@ int main(int argc, char** argv) {
         }
         pred[i] = template_genome(PRED);
         auto pctrl = make_controller(P.pred_controller.empty() ? P.controller : P.pred_controller, P);
-        pctrl->init_brain(pred[i], PRED, rng, P.pred_retina == 0);
+        pctrl->init_brain(pred[i], PRED, rng, P.pred_retina == 0 && P.pred_seed_brain != 0);
         fix_pred_body(pred[i], false);
     }
 

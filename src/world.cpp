@@ -206,6 +206,7 @@ void World::step() {
         a.retina = p.retina;
         a.retina_kin = p.retina_kin;
         actions[i] = ctrl[a.kind]->decide(p, a, P, rng, nullptr);
+        if (P.pred_const && a.kind == PRED) { actions[i].throttle = 1.f; actions[i].attack = true; }
     }
 
     // 2) movimiento

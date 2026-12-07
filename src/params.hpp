@@ -17,6 +17,9 @@ struct Params {
     // --- controladores: "boids", "neural" o "retina" ---
     std::string controller = "boids";
     std::string pred_controller = "";   // vacío = el mismo que controller
+    int pred_seed_brain = 1;      // 0 = el depredador neural con información exacta arranca con cerebro al azar, como el de retina
+    int pred_const = 0;           // 1 = el depredador va siempre a toda velocidad e intenta capturar al contacto, sea cual
+                                  // sea su controlador: así solo cambia la información (barrido giro × información)
     int pred_retina = 0;          // 1 = depredador neural con retina binaria de 12 sectores, siempre a toda velocidad
     int pred_lock = 0;            // 1 = el depredador persigue a la misma presa mientras la vea
     int prey_stop = 0;            // 1 = la presa "retina" tiene una 2.ª salida: moverse o quedarse quieta (Olson 2013)

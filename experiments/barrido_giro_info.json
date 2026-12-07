@@ -1,0 +1,274 @@
+{
+  "name": "barrido_giro_info",
+  "_nota": "Experimento central: ¿cuándo es necesaria la confusión para que evolucione el enjambre? Giro máximo del depredador (3°, 6°, 12°, 24° por paso; a velocidad 3 su radio de giro es 57, 29, 14 y 7; el de la presa es 7) × información del depredador (retina: red neural con 12 sectores binarios; exacta: la misma red viendo dirección y distancia a la presa más cercana, con cerebro al azar; fija: perseguidor boids hecho a mano) × confusión. Presa retina de velocidad constante, toro con arranque central (olson_paredes). pred_const=1: el depredador va siempre a tope e intenta capturar al contacto, así que solo cambian la información y el giro.",
+  "config": "configs/olson.cfg",
+  "replicates": 12,
+  "gens": 1200,
+  "pop": 60,
+  "conditions": {
+    "retina_g03_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 0.05236,
+        "pred_controller": "neural",
+        "pred_retina": 1
+      }
+    },
+    "retina_g03_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 1,
+        "pred_max_turn": 0.05236,
+        "pred_controller": "neural",
+        "pred_retina": 1
+      }
+    },
+    "retina_g06_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 0.10472,
+        "pred_controller": "neural",
+        "pred_retina": 1
+      }
+    },
+    "retina_g06_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 1,
+        "pred_max_turn": 0.10472,
+        "pred_controller": "neural",
+        "pred_retina": 1
+      }
+    },
+    "retina_g12_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 0.20944,
+        "pred_controller": "neural",
+        "pred_retina": 1
+      }
+    },
+    "retina_g12_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 1,
+        "pred_max_turn": 0.20944,
+        "pred_controller": "neural",
+        "pred_retina": 1
+      }
+    },
+    "retina_g24_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 0.418879,
+        "pred_controller": "neural",
+        "pred_retina": 1
+      }
+    },
+    "retina_g24_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 1,
+        "pred_max_turn": 0.418879,
+        "pred_controller": "neural",
+        "pred_retina": 1
+      }
+    },
+    "exacta_g03_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 0.05236,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0
+      }
+    },
+    "exacta_g03_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 1,
+        "pred_max_turn": 0.05236,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0
+      }
+    },
+    "exacta_g06_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 0.10472,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0
+      }
+    },
+    "exacta_g06_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 1,
+        "pred_max_turn": 0.10472,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0
+      }
+    },
+    "exacta_g12_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 0.20944,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0
+      }
+    },
+    "exacta_g12_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 1,
+        "pred_max_turn": 0.20944,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0
+      }
+    },
+    "exacta_g24_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 0.418879,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0
+      }
+    },
+    "exacta_g24_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 1,
+        "pred_max_turn": 0.418879,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0
+      }
+    },
+    "fija_g03_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 0.05236,
+        "pred_controller": "boids"
+      }
+    },
+    "fija_g03_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 1,
+        "pred_max_turn": 0.05236,
+        "pred_controller": "boids"
+      }
+    },
+    "fija_g06_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 0.10472,
+        "pred_controller": "boids"
+      }
+    },
+    "fija_g06_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 1,
+        "pred_max_turn": 0.10472,
+        "pred_controller": "boids"
+      }
+    },
+    "fija_g12_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 0.20944,
+        "pred_controller": "boids"
+      }
+    },
+    "fija_g12_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 1,
+        "pred_max_turn": 0.20944,
+        "pred_controller": "boids"
+      }
+    },
+    "fija_g24_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 0.418879,
+        "pred_controller": "boids"
+      }
+    },
+    "fija_g24_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 1,
+        "pred_max_turn": 0.418879,
+        "pred_controller": "boids"
+      }
+    }
+  }
+}

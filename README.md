@@ -83,6 +83,8 @@ Con `walls=1` el mundo es una caja cerrada en vez de un toro: la posición se re
 
 Cada 100 generaciones y al final, `best_prey.txt` y `best_pred.txt` guardan al mejor de cada lado según un torneo: las 5 presas y los 5 depredadores con más aptitud juegan todos contra todos, 2 partidas por pareja. La aptitud de una sola partida tiene demasiado ruido para elegir. El torneo usa semillas propias, así que la evolución no cambia. `best_info.txt` da la densidad y los supervivientes medios de la presa elegida en esas partidas.
 
+Para el barrido de giro × información (`experiments/barrido_giro_info.json`): con `pred_const=1` el depredador va siempre a toda velocidad e intenta capturar al contacto, sea cual sea su controlador, y con `pred_seed_brain=0` el depredador `neural` con información exacta arranca con un cerebro al azar en vez de con el reflejo de persecución sembrado, como el de retina. Así, entre niveles de información solo cambia lo que ve el depredador.
+
 Las conexiones de las redes se encienden y apagan por mutación. `nn_seed_brain=0` hace que la presa
 neural parta de un cerebro al azar.
 
