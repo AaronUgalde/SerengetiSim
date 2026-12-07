@@ -13,8 +13,10 @@ inc = []
 for path in designs:
     d = json.load(open(path))
     for c in d["conditions"]:
-        for a in range(1, d["replicates"] + 1, per):
-            b = min(d["replicates"], a + per - 1)
+        first = d.get("first_seed", 1)
+        last = first + d["replicates"] - 1
+        for a in range(first, last + 1, per):
+            b = min(last, a + per - 1)
             inc.append({"design": path, "name": d["name"], "cond": c, "seeds": f"{a}-{b}"})
 if len(inc) > 256:
     sys.exit(f"{len(inc)} trabajos: GitHub permite 256 por matriz; sube seeds_per_job")

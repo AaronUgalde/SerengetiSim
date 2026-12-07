@@ -1,0 +1,27 @@
+{
+  "name": "olson2013_stop",
+  "_nota": "Ampliación de olson2013_stop: semillas 21–40 con el mismo nombre, para que se junten en runs/olson2013_stop/.",
+  "config": "configs/olson.cfg",
+  "replicates": 20,
+  "gens": 1200,
+  "pop": 60,
+  "conditions": {
+    "sin_confusion": {
+      "set": {
+        "confusion": 0,
+        "controller": "retina",
+        "pred_controller": "retina",
+        "prey_stop": 1
+      }
+    },
+    "con_confusion": {
+      "set": {
+        "confusion": 1,
+        "controller": "retina",
+        "pred_controller": "retina",
+        "prey_stop": 1
+      }
+    }
+  },
+  "first_seed": 21
+}

@@ -5,6 +5,8 @@ uso: python3 scripts/run_olson.py experiments/olson_replica.json [--jobs 9]
      [--conditions a,b] [--seeds 1-4]   # solo una parte del diseño (p. ej. un trabajo de GitHub Actions)
      [--summary-only]                   # no corre nada: resume lo que haya en runs/<name>/
 Diseño: {"name", "config", "replicates", "gens", "pop", "conditions": {"nombre": {"set": {...}, "evolve_pred_angle": 0}}}
+       opcional "first_seed" (por defecto 1): semillas first_seed..first_seed+replicates-1, para ampliar un diseño
+       con más réplicas bajo el mismo "name". El resumen toma todas las carpetas seedN que existan.
 Salida: runs/<name>/<condición>/seedN/olson.csv y runs/<name>/olson_summary.csv
 """
 import argparse
@@ -36,7 +38,8 @@ def main():
         return
     subprocess.run(["make", "-C", ROOT, "build/olson"], check=True, capture_output=True)
     conds = args.conditions.split(",") if args.conditions else list(d["conditions"])
-    lo, hi = (map(int, args.seeds.split("-")) if args.seeds else (1, d["replicates"]))
+    first = d.get("first_seed", 1)
+    lo, hi = (map(int, args.seeds.split("-")) if args.seeds else (first, first + d["replicates"] - 1))
     jobs = []
     for cname in conds:
         c = d["conditions"][cname]
@@ -73,7 +76,9 @@ def summarize(d, root):
     rows, final = [], {}
     for cname in d["conditions"]:
         vals = []
-        for s in range(1, d["replicates"] + 1):
+        cdir = os.path.join(root, cname)
+        seeds = sorted(int(x[4:]) for x in os.listdir(cdir) if x.startswith("seed")) if os.path.isdir(cdir) else []
+        for s in seeds:
             p = os.path.join(root, cname, f"seed{s}", "olson.csv")
             if not os.path.exists(p):
                 continue
