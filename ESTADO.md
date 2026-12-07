@@ -58,6 +58,12 @@ scripts/gh_fetch.sh [run-id]     # baja a runs/gh<id>/<diseño>/ y muestra los r
 ```
 
 - Cada trabajo tiene 4 núcleos y corre una condición × un bloque de semillas. Hay hasta 20 trabajos a la vez, y cada uno tiene un límite de **6 h**.
+- **Corridas largas en GitHub (desde el 2026-12-06):** hay puntos de control (`checkpoint.bin`, cada generación) y etapas encadenadas. Cada etapa se pausa a los `max_minutes` (320) y, si falta algo, el workflow se relanza solo (`continue_run`, `stage`, hasta 30 etapas). `gh_fetch.sh` sin id baja la última etapa terminada, que trae todo lo acumulado.
+  - Reanudar da resultados idénticos bit a bit: lo probé con 25 pausas seguidas y con `kill -9` a mitad de corrida.
+  - `experiments/prueba_etapas.json` sirve para probar la cadena. Su referencia sin cortes, compilada con g++ en ia-lab, está en `~/sc_ref`.
+- **Diseños ampliables:** `first_seed` agrega réplicas con el mismo `name` (por ejemplo `olson2013_stop_b.json`, semillas 21–40). El resumen toma todas las carpetas `seedN`.
+- **Para usar los 20 trabajos:** con menos de 80 corridas conviene `-f seeds_per_job=2`.
+- **Compiladores:** en la Mac (arm64), clang fusiona multiplicaciones y sumas (FMA), así que sus resultados no coinciden bit a bit con los de x86 (GitHub, ia-lab). Para comparar bit a bit, compara dentro de la misma arquitectura.
 - Al usar `gh run watch` para esperar, se cortó antes de tiempo. Es mejor un bucle que consulte `gh run view <id> --json status` cada 5 minutos.
 
 ## 4. Modelo: lo esencial

@@ -43,6 +43,12 @@ gh workflow run olson.yml -f designs=experiments/olson2013_retina.json,experimen
 scripts/gh_fetch.sh        # baja la última corrida a runs/gh<id>/
 ```
 
+**Corridas largas.** `build/olson` guarda `checkpoint.bin` al terminar cada generación. Si se corta, aunque sea
+con `kill -9`, el mismo comando retoma la corrida y el resultado es idéntico bit a bit al de una sin cortes.
+Con `--max-minutes M` se pausa sola tras M minutos (código de salida 3). En GitHub cada etapa corre hasta
+`max_minutes` (320 por defecto). Si queda algo sin terminar, el workflow lanza solo la etapa siguiente, hasta
+30 etapas. Así una corrida de 25 000 generaciones cabe aunque cada trabajo tenga un límite de 6 h.
+
 ## El modelo (Olson et al. 2013)
 
 - Toro de 512 × 512. Cada evaluación: 50 presas **clonadas** de un genoma y 1 depredador, 2000 pasos.
