@@ -22,8 +22,8 @@ inline float wrap_pos(float v, float L) {
 
 World::World(const Params& p) : P(p), rng((uint64_t)p.seed) {
     L = (float)P.world;
-    ctrl[PREY] = make_controller(P.controller);
-    ctrl[PRED] = make_controller(P.pred_controller.empty() ? P.controller : P.pred_controller);
+    ctrl[PREY] = make_controller(P.controller, P);
+    ctrl[PRED] = make_controller(P.pred_controller.empty() ? P.controller : P.pred_controller, P);
 
     // cuadrícula de agentes: celda >= alcance de visión típico
     an = std::max(3, (int)(L / 50.f));
@@ -168,6 +168,17 @@ int World::count_visible_prey_near(const Agent& pred, const Agent& target) {
     return std::max(n, 1);
 }
 
+int World::prey_neighbors(const Agent& p) const {
+    const float r2 = 30.f * 30.f;
+    int n = 0;
+    for (auto& o : agents) {
+        if (&o == &p || !o.alive || o.kind != PREY) continue;
+        float dx = delta(p.x, o.x), dy = delta(p.y, o.y);
+        n += dx * dx + dy * dy < r2;
+    }
+    return n;
+}
+
 void World::step() {
     const int N = (int)agents.size();
     build_grid();
@@ -219,6 +230,12 @@ void World::step() {
         if (rng.uni() > P.capture_prob) { cnt.fail_miss++; continue; }
         if (rng.uni() > p_conf) { cnt.fail_confused++; continue; }
         if (rng.uni() > P_HOLD) { cnt.fail_hold++; continue; }
+        // dónde caen las capturas: vecinos de la víctima a < 30 frente a la media de todas las presas vivas
+        cnt.victim_nb += prey_neighbors(prey);
+        double s = 0;
+        int np = 0;
+        for (auto& o : agents) if (o.alive && o.kind == PREY) { s += prey_neighbors(o); np++; }
+        cnt.pop_nb += np ? s / np : 0;
         prey.alive = false;
         cnt.kills++;
     }

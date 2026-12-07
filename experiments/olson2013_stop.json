@@ -1,0 +1,12 @@
+{
+  "name": "olson2013_stop",
+  "_nota": "Como olson2013_retina, pero la presa puede quedarse quieta (prey_stop=1), como la de Olson et al. 2013. Incluye la métrica de dónde caen las capturas (cap_victim_nb frente a cap_pop_nb).",
+  "config": "configs/olson.cfg",
+  "replicates": 20,
+  "gens": 1200,
+  "pop": 60,
+  "conditions": {
+    "sin_confusion": {"set": {"confusion": 0, "controller": "retina", "pred_controller": "retina", "prey_stop": 1}},
+    "con_confusion": {"set": {"confusion": 1, "controller": "retina", "pred_controller": "retina", "prey_stop": 1}}
+  }
+}

@@ -26,7 +26,9 @@ const int BEHAV[] = {G_COH, G_ALIGN, G_SEP, G_SEPDIST, G_FLEEDIST, G_FLEE, G_CRU
 
 struct Eval {
     double prey_fit = 0, pred_fit = 0, density = 0, nn = 0;
-    int survivors = 0;
+    double still = 0;                  // fracción de pasos-presa quieta
+    double victim_nb = 0, pop_nb = 0;  // Σ sobre capturas (ver Counters)
+    int survivors = 0, kills = 0;
 };
 
 void fix_prey_body(Genome& g) {
@@ -51,8 +53,9 @@ Eval evaluate(const Params& base, const Genome& prey, const Genome& pred, long s
     int samples = 0;
     for (int t = 0; t < ticks; t++) {
         w.step();
-        int A = 0;
-        for (auto& a : w.agents) A += a.kind == PREY;
+        int A = 0, still = 0;
+        for (auto& a : w.agents) if (a.kind == PREY) { A++; still += a.speed == 0; }
+        if (A) e.still += (double)still / A;
         e.prey_fit += A;
         e.pred_fit += S - A;
         if (t % 20 == 0 && A > 1) {
@@ -78,6 +81,8 @@ Eval evaluate(const Params& base, const Genome& prey, const Genome& pred, long s
         }
     }
     if (samples) { e.density /= samples; e.nn /= samples; }
+    e.still /= ticks;
+    e.victim_nb = w.cnt.victim_nb; e.pop_nb = w.cnt.pop_nb; e.kills = (int)w.cnt.kills;
     for (auto& a : w.agents) e.survivors += a.kind == PREY;
     return e;
 }
@@ -132,7 +137,7 @@ int main(int argc, char** argv) {
 
     Rng rng((uint64_t)seed * 7919 + 17);
     // población inicial: genes de conducta al azar dentro de sus límites (como los cerebros al azar del paper)
-    auto ctrl = make_controller(P.controller);
+    auto ctrl = make_controller(P.controller, P);
     std::vector<Genome> prey(pop), pred(pop);
     for (int i = 0; i < pop; i++) {
         prey[i] = template_genome(PREY);
@@ -149,7 +154,7 @@ int main(int argc, char** argv) {
             p0 = p1 + 1;
         }
         pred[i] = template_genome(PRED);
-        auto pctrl = make_controller(P.pred_controller.empty() ? P.controller : P.pred_controller);
+        auto pctrl = make_controller(P.pred_controller.empty() ? P.controller : P.pred_controller, P);
         pctrl->init_brain(pred[i], PRED, rng, P.pred_retina == 0);
         fix_pred_body(pred[i], false);
     }
@@ -158,7 +163,9 @@ int main(int argc, char** argv) {
     std::fprintf(f, "gen,prey_fit_mean,prey_fit_max,pred_fit_mean,survivors_mean,density_mean,density_best,nn_mean,"
                     "pred_vangle_deg");
     for (int g : BEHAV) std::fprintf(f, ",prey_%s", GENES[g].name);
-    std::fprintf(f, "\n");
+    // cap_victim_nb / cap_pop_nb: vecinos (< 30) de cada víctima al capturarla y media de todas las presas en
+    // ese momento (promedios sobre las capturas). Cociente < 1: se capturan presas más aisladas que la media.
+    std::fprintf(f, ",prey_still,cap_victim_nb,cap_pop_nb\n");
 
     for (int gen = 0; gen <= gens; gen++) {
         std::vector<int> perm(pop);
@@ -185,7 +192,10 @@ int main(int argc, char** argv) {
             for (auto& x : prey) m += x.b[g];
             std::fprintf(f, ",%.4f", m / pop);
         }
-        std::fprintf(f, "\n");
+        double still = 0, vnb = 0, pnb = 0;
+        long kills = 0;
+        for (auto& x : ev) { still += x.still; vnb += x.victim_nb; pnb += x.pop_nb; kills += x.kills; }
+        std::fprintf(f, ",%.4f,%.3f,%.3f\n", still / pop, kills ? vnb / kills : 0.0, kills ? pnb / kills : 0.0);
         std::fflush(f);
         if (gen % 25 == 0)
             std::fprintf(stderr, "[%s] gen %d  supervivientes %.1f/%d  densidad %.2f  visión dep %.0f°\n", out.c_str(),

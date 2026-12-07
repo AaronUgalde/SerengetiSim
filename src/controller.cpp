@@ -164,13 +164,16 @@ public:
 // ataca siempre que toca a una presa. Red recurrente con conexiones que se encienden/apagan.
 class RetinaController : public Controller {
 public:
+    explicit RetinaController(bool prey_stop) : stop(prey_stop) {}
     const char* name() const override { return "retina"; }
-    int trace_size() const override { return rn::NI + rn::NH + rn::NO; }
+    // con prey_stop la traza tiene 2 salidas (girar, moverse); el depredador deja la segunda en 0
+    int trace_size() const override { return rn::NI + rn::NH + rn::NO + (stop ? 1 : 0); }
 
-    void init_brain(Genome& g, int, Rng& rng, bool) const override {
-        g.w.assign(rn::NW, 0.f);
-        g.on.assign(rn::NW, 0);
-        for (int k = 0; k < rn::NW; k++) {
+    void init_brain(Genome& g, int kind, Rng& rng, bool) const override {
+        int nw = stop && kind == PREY ? rn::NW_STOP : rn::NW;
+        g.w.assign(nw, 0.f);
+        g.on.assign(nw, 0);
+        for (int k = 0; k < nw; k++) {
             g.w[k] = (float)(rng.normal() * 0.5);
             g.on[k] = rng.uni() < 0.05 ? 1 : 0;  // cerebro al azar, sin reflejos sembrados
         }
@@ -198,24 +201,35 @@ public:
         }
         for (int k = 0; k < NH; k++) { int ix = W_HO + k; if (on[ix]) out += hid[k] * w[ix]; }
         for (int i = 0; i < NI; i++) { int ix = W_IO + i; if (on[ix]) out += in[i] * w[ix]; }
+        // salida "moverse" (solo presa con prey_stop): sin conexiones vale 0 y la presa se mueve
+        float go = 0;
+        const bool has_stop = stop && a.kind == PREY && w.size() == (size_t)NW_STOP;
+        if (has_stop) {
+            for (int k = 0; k < NH; k++) { int ix = W_STOP_H + k; if (on[ix]) go += hid[k] * w[ix]; }
+            for (int i = 0; i < NI; i++) { int ix = W_STOP_I + i; if (on[ix]) go += in[i] * w[ix]; }
+        }
         std::copy(hid, hid + NH, a.hstate.begin());
         Action act;
         act.turn = std::tanh(out);
         act.throttle = 1.f;
         act.attack = a.kind == PRED;
+        if (go < 0) { act.turn = 0; act.throttle = 0; }  // quieta: ni avanza ni gira (acción "quedarse" de Olson)
         if (trace) {
             std::copy(in, in + NI, trace);
             std::copy(hid, hid + NH, trace + NI);
             trace[NI + NH] = act.turn;
+            if (stop) trace[NI + NH + 1] = has_stop ? std::tanh(go) : 0.f;
         }
         return act;
     }
+
+    bool stop;
 };
 }  // namespace
 
-std::unique_ptr<Controller> make_controller(const std::string& name) {
+std::unique_ptr<Controller> make_controller(const std::string& name, const Params& P) {
     if (name == "boids") return std::make_unique<BoidsController>();
     if (name == "neural") return std::make_unique<NeuralController>();
-    if (name == "retina") return std::make_unique<RetinaController>();
+    if (name == "retina") return std::make_unique<RetinaController>(P.prey_stop != 0);
     throw std::runtime_error("controlador desconocido: " + name);
 }

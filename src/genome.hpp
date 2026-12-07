@@ -56,6 +56,9 @@ constexpr int W_HH = W_IH + NI * NH;
 constexpr int W_HO = W_HH + NH * NH;
 constexpr int W_IO = W_HO + NH * NO;
 constexpr int NW = W_IO + NI * NO;
+// Con prey_stop=1 la presa tiene una segunda salida (moverse ≥ 0 / quedarse quieta < 0). Sus pesos van al
+// final del genoma para no alterar los de siempre: NH desde las ocultas y NI desde las entradas.
+constexpr int W_STOP_H = NW, W_STOP_I = W_STOP_H + NH, NW_STOP = W_STOP_I + NI;
 }  // namespace rn
 
 struct Genome {

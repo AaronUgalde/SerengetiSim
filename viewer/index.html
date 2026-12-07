@@ -203,6 +203,9 @@
             <option value="rn2016_conf_estrecho">con confusión · visión 46°, dispersas (0.5)</option>
             <option value="rn2016_noconf">sin confusión · visión 133° (0.5)</option>
           </optgroup>
+          <optgroup label="Presa que puede pararse (prey_stop)">
+            <option value="rnstop_piloto">piloto · con confusión · gen 150</option>
+          </optgroup>
           <optgroup label="Presa neural + depredador con retina">
             <option value="retina1200_conf">neural · con confusión · gen 1200</option>
             <option value="retina1200_noconf">neural · sin confusión · gen 1200</option>
@@ -281,7 +284,11 @@ function mkLayout(NI, NH, NO, ctrl) {
   const W_IH = 0, W_HH = W_IH + NI*NH, W_HO = W_HH + NH*NH, W_IO = W_HO + NH*NO, NW = W_IO + NI*NO;
   return { NI, NH, NO, W_IH, W_HH, W_HO, W_IO, NW, ctrl };
 }
-const LAYOUTS = [mkLayout(16, 8, 3, 'neural'), mkLayout(25, 8, 1, 'retina')];
+// Presa "retina" con prey_stop: 2.ª salida (moverse/quieta) con sus pesos al final del genoma (NH desde ocultas, NI desde entradas)
+function mkStop(base) {
+  return { ...base, NO: 2, NOb: base.NO, stop: true, W_STOP_H: base.NW, W_STOP_I: base.NW + base.NH, NW: base.NW + base.NH + base.NI };
+}
+const LAYOUTS = [mkLayout(16, 8, 3, 'neural'), mkLayout(25, 8, 1, 'retina'), mkStop(mkLayout(25, 8, 1, 'retina'))];
 const layoutFor = nw => LAYOUTS.find(L => L.NW === nw) || null;
 const { NI, NH, NO, W_IH, W_HH, W_HO, W_IO, NW } = LAYOUTS[0];
 const GENE_NAMES = ['alcance visual', 'semiángulo visual', 'velocidad', 'libre 1', 'libre 2', 'cohesión',
@@ -486,15 +493,17 @@ function netLayout(W, H, live, NI, NH, NO) {
 }
 function drawNet(x, W, H, net) {
   paper(x, W, H);
-  const { NI, NH, NO, W_IH, W_HH, W_HO, W_IO } = net.L;
+  const { NI, NH, NO, W_IH, W_HH, W_HO, W_IO } = net.L, NOb = net.L.NOb || NO;
+  const hoIx = (k, o) => net.L.stop && o === 1 ? net.L.W_STOP_H + k : W_HO + k*NOb + o;
+  const ioIx = (i, o) => net.L.stop && o === 1 ? net.L.W_STOP_I + i : W_IO + i*NOb + o;
   const live = !!net.trace, tr = net.trace, Lr = netLayout(W, H, live, NI, NH, NO), w = net.w, on = net.on;
   const act = { i: i => tr ? tr[i] : 0, h: k => tr ? tr[NI + k] : 0, o: o => tr ? tr[NI + NH + o] : 0 };
   const used = { i: new Array(NI).fill(false), h: new Array(NH).fill(false), o: new Array(NO).fill(false) };
   const edges = [];
   for (let i = 0; i < NI; i++) for (let k = 0; k < NH; k++) { const ix = W_IH + i*NH + k; if (on[ix]) { edges.push(['ih', i, k, w[ix]]); used.i[i] = used.h[k] = true; } }
   for (let j = 0; j < NH; j++) for (let k = 0; k < NH; k++) { const ix = W_HH + j*NH + k; if (on[ix]) { edges.push(['hh', j, k, w[ix]]); used.h[j] = used.h[k] = true; } }
-  for (let k = 0; k < NH; k++) for (let o = 0; o < NO; o++) { const ix = W_HO + k*NO + o; if (on[ix]) { edges.push(['ho', k, o, w[ix]]); used.h[k] = used.o[o] = true; } }
-  for (let i = 0; i < NI; i++) for (let o = 0; o < NO; o++) { const ix = W_IO + i*NO + o; if (on[ix]) { edges.push(['io', i, o, w[ix]]); used.i[i] = used.o[o] = true; } }
+  for (let k = 0; k < NH; k++) for (let o = 0; o < NO; o++) { const ix = hoIx(k, o); if (on[ix]) { edges.push(['ho', k, o, w[ix]]); used.h[k] = used.o[o] = true; } }
+  for (let i = 0; i < NI; i++) for (let o = 0; o < NO; o++) { const ix = ioIx(i, o); if (on[ix]) { edges.push(['io', i, o, w[ix]]); used.i[i] = used.o[o] = true; } }
   if (net.L.ctrl === 'retina' && net.kind === 1) {
     // depredador del controlador retina: la capa de congéneres (entradas 1–12) siempre vale 0 (hay un solo depredador)
     for (let e = edges.length - 1; e >= 0; e--) if ((edges[e][0] === 'ih' || edges[e][0] === 'io') && edges[e][1] >= 1 && edges[e][1] <= 12) edges.splice(e, 1);
@@ -554,12 +563,13 @@ function drawNet(x, W, H, net) {
   x.fillStyle = C.muted; x.fillText(hl, Lr.hidX, Lr.yh(0) - 10);
   for (let o = 0; o < NO; o++) {
     const y = Lr.yo(o), fixed = net.retina && net.L.ctrl === 'neural' && o > 0;
-    node(Lr.outX, y, 6, o === 1 && live ? act.o(o)*2 - 1 : act.o(o), used.o[o] || fixed, fixed);
+    node(Lr.outX, y, 6, o === 1 && live && !net.L.stop ? act.o(o)*2 - 1 : act.o(o), used.o[o] || fixed, fixed);
     x.textAlign = 'left'; x.textBaseline = 'middle'; x.font = font(11.5, 500); x.fillStyle = C.ink;
-    x.fillText(OUT_NAMES[o], Lr.outX + 12, y - (live || fixed ? 6 : 0));
+    x.fillText(net.L.stop && o === 1 ? 'moverse' : OUT_NAMES[o], Lr.outX + 12, y - (live || fixed ? 6 : 0));
     x.font = font(10); x.fillStyle = C.muted;
     let sub = '';
     if (fixed) sub = o === 1 ? 'fijo = 1' : 'siempre';
+    else if (live && net.L.stop && o === 1) sub = `${fmt(act.o(1))} ${act.o(1) >= 0 ? '· avanza' : '· quieta'}`;
     else if (live) sub = o === 0 ? `${fmt(act.o(0))} (tanh)` : o === 1 ? `${act.o(1).toFixed(2)} (σ)` : `${fmt(act.o(2), 1)} ${act.o(2) > 0 ? '· sí' : '· no'}`;
     if (sub) x.fillText(sub, Lr.outX + 12, y + 7);
   }
@@ -639,6 +649,7 @@ async function restart() {
   api.set('controller', full ? 'retina' : retina ? 'neural' : 'boids');
   api.set('pred_controller', full ? 'retina' : retina ? 'neural' : '');
   api.set('pred_retina', retina ? '1' : '0');
+  api.set('prey_stop', sel.startsWith('rnstop') ? '1' : '0');
   if (!api.init(+$('seed').value + evalCount)) { initFailed(); return; }
   brainKey = brained ? sel : null;
   if (brained) { api.loadGenome(0, BRAINS[sel].prey); api.loadGenome(1, BRAINS[sel].pred); return; }

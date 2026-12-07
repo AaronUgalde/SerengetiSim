@@ -93,7 +93,8 @@ def summarize(d, root):
         w.writerows(rows)
     names = list(final)
     keys = ["survivors_mean", "density_mean", "nn_mean", "pred_vangle_deg", "prey_coh", "prey_align", "prey_sep",
-            "prey_sepdist", "prey_fleedist", "prey_flee", "prey_cruise"]
+            "prey_sepdist", "prey_fleedist", "prey_flee", "prey_cruise", "prey_still", "cap_victim_nb", "cap_pop_nb"]
+    keys = [k for k in keys if all(k in final[n][0] for n in names)]  # las corridas viejas no tienen las últimas
     print("\nmedia ± EE (último 10% de generaciones)")
     print(f"{'métrica':<18}" + "".join(f"{n:>26}" for n in names))
     for k in keys:

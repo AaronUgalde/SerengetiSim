@@ -31,7 +31,12 @@ python3 scripts/run_olson.py experiments/olson2013_retina.json --jobs 9
 ```
 
 Deja `runs/<nombre>/<condición>/seedN/` (`olson.csv`, `best_prey.txt`, `best_pred.txt`) y, al final,
-`olson_summary.csv`. En GitHub Actions:
+`olson_summary.csv`.
+
+Columnas extra de `olson.csv`: `prey_still` (fracción del tiempo que la presa pasa quieta) y
+`cap_victim_nb` / `cap_pop_nb`: vecinos a menos de 30 de cada víctima al ser capturada y media de todas las
+presas en ese momento. Si el cociente es menor que 1, el depredador captura presas más aisladas que la media
+(periferia); si es mayor, ataca dentro del grupo. En GitHub Actions:
 
 ```bash
 gh workflow run olson.yml -f designs=experiments/olson2013_retina.json,experiments/olson2016_angulo.json
@@ -63,6 +68,8 @@ scripts/gh_fetch.sh        # baja la última corrida a runs/gh<id>/
 | `neural` | 16 procesadas: vecinos, vecino más cercano, enemigo (dirección y distancia), n.º de enemigos | girar, acelerar, atacar; red recurrente de 8 ocultas, 264 pesos más una máscara de conexiones |
 | `neural` + `pred_retina=1` | depredador con retina binaria de 12 sectores, a toda velocidad | girar |
 | `retina` | sesgo + 12 sectores con congéneres + 12 con enemigos (Olson 2013) | girar; velocidad constante, 297 pesos |
+
+Con `prey_stop=1` la presa `retina` tiene una segunda salida, moverse o quedarse quieta (ni avanza ni gira), como la acción "quedarse" de la presa de Olson 2013. Sus 33 pesos van al final del genoma (330 en vez de 297), así que las corridas sin la opción no cambian.
 
 Las conexiones de las redes se encienden y apagan por mutación. `nn_seed_brain=0` hace que la presa
 neural parta de un cerebro al azar.

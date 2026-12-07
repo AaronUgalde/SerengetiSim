@@ -40,4 +40,4 @@ public:
     virtual int trace_size() const { return 0; }
 };
 
-std::unique_ptr<Controller> make_controller(const std::string& name);
+std::unique_ptr<Controller> make_controller(const std::string& name, const Params& P);

@@ -17,6 +17,7 @@ struct Params {
     std::string pred_controller = "";   // vacío = el mismo que controller
     int pred_retina = 0;          // 1 = depredador neural con retina binaria de 12 sectores, siempre a toda velocidad
     int pred_lock = 0;            // 1 = el depredador persigue a la misma presa mientras la vea
+    int prey_stop = 0;            // 1 = la presa "retina" tiene una 2.ª salida: moverse o quedarse quieta (Olson 2013)
 
     // --- depredación ---
     int confusion = 1;            // interruptor de la confusión del depredador (Olson 2013)

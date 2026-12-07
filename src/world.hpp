@@ -10,6 +10,7 @@
 // Contadores acumulados de ataques
 struct Counters {
     long attacks = 0, kills = 0, fail_miss = 0, fail_confused = 0, fail_hold = 0;
+    double victim_nb = 0, pop_nb = 0;  // Σ sobre capturas: vecinos (< 30) de la víctima y media de todas las presas
 };
 
 // Una evaluación del modelo de Olson: presas y depredadores en un toro, sin nacimientos.
@@ -35,6 +36,7 @@ private:
     void build_grid();
     void perceive(int i, Perception& p);
     int count_visible_prey_near(const Agent& pred, const Agent& target);
+    int prey_neighbors(const Agent& p) const;
     float delta(float a, float b) const {
         float d = b - a;
         if (d > L * 0.5f) d -= L;
