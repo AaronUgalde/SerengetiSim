@@ -1,0 +1,12 @@
+{
+  "name": "olson2016_largo",
+  "_nota": "Olson et al. 2016 a largo plazo, para ver los ciclos coevolutivos: ángulo del depredador coevolucionando, presa retina que puede quedarse quieta, 25 000 generaciones (como el paper). Pensado para ia-lab (12 hilos): 10 réplicas con confusión y 2 sin ella como control.",
+  "config": "configs/olson.cfg",
+  "replicates": 10,
+  "gens": 25000,
+  "pop": 60,
+  "conditions": {
+    "con_confusion": {"set": {"confusion": 1, "controller": "retina", "pred_controller": "retina", "prey_stop": 1}, "evolve_pred_angle": 1},
+    "sin_confusion": {"set": {"confusion": 0, "controller": "retina", "pred_controller": "retina", "prey_stop": 1}, "evolve_pred_angle": 1}
+  }
+}
