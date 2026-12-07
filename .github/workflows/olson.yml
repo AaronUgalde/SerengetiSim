@@ -117,8 +117,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          next=$(( ${{ inputs.stage }} + 1 ))
           gh workflow run olson.yml --repo '${{ github.repository }}' --ref '${{ github.ref_name }}' \
             -f designs='${{ inputs.designs }}' -f seeds_per_job='${{ inputs.seeds_per_job }}' -f gens='${{ inputs.gens }}' \
             -f max_minutes='${{ inputs.max_minutes }}' -f continue_run='${{ github.run_id }}' \
-            -f stage='${{ fromJson(inputs.stage) + 1 }}'
-          echo "Lanzada la etapa $(( ${{ inputs.stage }} + 1 ))." >> "$GITHUB_STEP_SUMMARY"
+            -f stage="$next"
+          echo "Lanzada la etapa $next." >> "$GITHUB_STEP_SUMMARY"
