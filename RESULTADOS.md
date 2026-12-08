@@ -272,3 +272,5 @@ Mismo montaje que `oclusion_piloto` (presa `rays`, depredador fijo boids sin con
 - **Alcance corto (25):** 0/4 usan nada; a velocidad 1,5 ver al depredador a 25 no deja tiempo de reaccionar.
 
 **Lectura:** el régimen velocidad 1,5 + 6° es el primero donde detectar al depredador paga, y las presas que lo aprovechan dependen además de los congéneres. Pero con n=10 la oclusión no cambia ni la frecuencia de esa estrategia ni la reacción al depredador no visto. Para contestar el paper 2 falta (1) una lesión que separe información social de memoria y (2) más réplicas en este régimen.
+
+**Piloto 5 (`runs/oclusion_piloto5`, 16 ocultas, velocidad 1,5 y 6°, 4 semillas × 1200 gen.):** peor que con 8 ocultas. Enjambre 0/4 y 0/4; densidad 0,59 (oclusión) y 1,56 (transparente), p_perm = 0,14; 0/8 réplicas usan al depredador y casi todas quedan dispersas con 13–16 supervivientes. Con el doble de pesos la evolución va más lenta; en 1200 generaciones la capacidad de la red no es el límite.

@@ -228,7 +228,7 @@ gh run download <id> -D runs/gh_x/<id> -n resultados      # el artefacto "result
   - **Velocidad 1,5 y giro de 6° (`oclusion_piloto4`, n=10 por condición, 1200 gen.):** en 3/10 réplicas de cada condición la presa usa al depredador (sin sus entradas, supervivientes 25–30 → 9–17). Estrategia: grupo flojo que gira *hacia* el depredador y se le escapa por dentro de la curva (8° frente a 6°). Esa maniobra también desaparece sin congéneres.
   - **Sin diferencia por oclusión:** 3/10 frente a 3/10; la parte de la reacción al depredador no visto que depende del depredador es ≈ −1,3° (oclusión) frente a ≈ −1,5° (transparente). Con `ray_lesion 2` no se distingue si esa parte viene de los vecinos o de la memoria de la red.
   - Alcance corto (25) a velocidad 1,5: la presa no usa nada (control positivo fallido en ese régimen).
-  - `oclusion_piloto5` (16 ocultas, 4 semillas por condición) corriendo/terminado: ver RESULTADOS.md.
+  - `oclusion_piloto5` (16 ocultas, 4 semillas por condición): 0/8 usan al depredador, casi todas dispersas; más ocultas no ayuda en 1200 gen.
 - **`oclusion_poc.json` (12 × 1200) NO lanzado:** su régimen (velocidad 3, 6°) es el del piloto 1, donde la presa no usa al depredador. Si se lanza, debería ser en velocidad 1,5 y 6°, y antes conviene una lesión más fina que separe información social de memoria (p. ej. cortar congéneres solo cuando el depredador está cerca y no visible); eso es un parámetro nuevo del motor y lo aprueba el usuario.
 - **Métrica:** reportar la reacción como intacta − `ray_lesion 2`, porque el movimiento en grupo da una línea base distinta de cero.
 - **Pendiente menor:** agregar dos configuraciones `rays` (oclusión y transparente corto) al arreglo `CFGS` de `scripts/regresion.sh`; pasaría a 13/13.
