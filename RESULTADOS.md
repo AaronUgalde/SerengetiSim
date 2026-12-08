@@ -223,9 +223,59 @@ Las fronteras quedan cerca de 10° (exacta), entre 36° y 45° (fija) y entre 8�
 
 **olson2016_largo (ia-lab, 25 000 generaciones, `prey_stop=1`, ángulo coevolutivo):** 0/10 enjambres con confusión y 0/2 sin ella; densidad 1.40 ± 0.20 frente a 0.57 ± 0.09 (p = 0.11). El ángulo de visión del depredador termina en 58° con confusión y 122° sin ella. Pararse de golpe sigue siendo una trampa evolutiva aun con 20 veces más generaciones.
 
-### En curso (lanzado el 2026-12-08)
-- `reconciliar_li` (run 47992722334): depredador exacto a 3°, 20 réplicas. A: velocidad 1.5 y 2. B: giro simétrico (presa a 3°) a velocidad 1 y 3. C: 3 depredadores a velocidad 1, con giro normal y simétrico.
-- `frontera_larga` (run 47993320238): las celdas de frontera (exacta 10° sin, retina 10° con, fija 36° sin) a 3000 generaciones, 7 réplicas.
+## `reconciliar_li`: qué reconcilia el control 1:1 con Li (2026-12-08)
+
+**Pregunta.** En `barrido_li` (velocidad 1:1 como Li) no hubo enjambre ni con confusión porque el depredador casi no cazaba (sobrevivían 37–42 de 50). Hipótesis: el enjambre sin confusión aparece cuando hay presión de depredación (pocas supervivientes), no por la velocidad en sí.
+
+**Diseño.** GitHub [47992722334](https://github.com/AaronUgalde/SwarmConfusion/actions/runs/47992722334), `experiments/reconciliar_li.json`, `runs/reconciliar_li`. Depredador exacto (`pred_controller=neural`, `pred_retina=0`) a 3°, presa retina, toro con arranque central, 20 réplicas × 1200 generaciones por condición, 240 semillas, todas completas.
+- **A:** velocidad del depredador 1,5 y 2.
+- **B:** giro simétrico (la presa también gira 3°, `max_turn=0.05236`) a velocidad 1 y 3.
+- **C:** 3 depredadores clonales (`init_pred=3`) a velocidad 1, con giro de presa normal (8°) y simétrico.
+
+| condición | enjambre sin conf. | superv. sin | enjambre con conf. | superv. con |
+|---|---|---|---|---|
+| v1, presa 8° (`barrido_li`) | 0/20 | 39.4 | 2/20 | 41.6 |
+| **A** v1,5, presa 8° | 0/20 | 24.6 | **20/20** | 36.8 |
+| **A** v2, presa 8° | 2/20 | 20.4 | **20/20** | 39.3 |
+| v3, presa 8° (`barrido_giro_info`) | **29/30** | 26.8 | 12/12 | 39.6 |
+| **B** v1, simétrico 3° | 0/20 | 40.4 | 0/20 | 42.3 |
+| **B** v3, simétrico 3° | 2/20 | 17.8 | **18/20** | 34.8 |
+| **C** 3 dep., v1, presa 8° | 0/20 | 30.9 | 1/20 | 33.7 |
+| **C** 3 dep., v1, simétrico 3° | 0/20 | 30.0 | 0/20 | 33.7 |
+
+Densidades medias (sin / con): A v1,5 0.85 / 15.0; A v2 2.29 / 16.9; B v1 1.59 / 2.03; B v3 3.32 / 7.36; C normal 1.28 / 2.48; C simétrico 1.18 / 1.93.
+
+Pruebas exactas de Fisher (bilaterales):
+- sin confusión, v1,5 (0/20) o v2 (2/20) frente a v3 (29/30): p = 4.5e-13 y 1.9e-10;
+- sin confusión a v3, giro simétrico (2/20) frente a normal (29/30): p = 1.9e-10;
+- con confusión, v1,5 (20/20) frente a v1 (2/20): p = 3.4e-9;
+- con confusión a v3, simétrico (18/20) frente a normal (12/12): p = 0.52;
+- 3 depredadores frente a 1 a v1 con confusión: 1/20 frente a 2/20, p = 1.
+
+**Interpretación.**
+- **Seguro: la hipótesis de la presión de depredación, en su forma simple, queda refutada.** A velocidad 1,5 sobreviven 24.6 presas, menos que a velocidad 3 (26.8), y sin embargo hay 0/20 enjambres frente a 29/30. Con giro simétrico a v3 sobreviven 17.8 y hay 2/20. Pocas supervivientes no bastan para que el enjambre evolucione sin confusión.
+- **Seguro: sin confusión, el enjambre necesita un depredador mucho más rápido que la presa y una presa que gire más que él.** Por velocidad, el salto está entre 2 y 3 (0/20, 2/20, 29/30). Quitar la ventaja de giro de la presa (8° → 3°) lo elimina a v3 (29/30 → 2/20). Las dos condiciones de Li (1:1 y giro simétrico) quedan, en nuestro modelo, del lado sin enjambre.
+- **Seguro: con confusión basta un depredador algo más rápido.** A v1,5 y v2 da 20/20, y a v3 sigue casi intacta con giro simétrico (18/20). A v1, con 1 o 3 depredadores, no hay enjambre en ninguna condición.
+- **Seguro: 3 depredadores clonales a v1 suben la presión (30–34 supervivientes frente a 39–42) pero no producen enjambre** (0–1/20).
+- **Tentativo: el enjambre de Li sin confusión no se explica por velocidad, giro simétrico ni número de depredadores.** Debe venir de lo que nuestro modelo no reproduce: aprendizaje por refuerzo en lugar de evolución, su recompensa, su percepción o su arena. Ninguno de los tres ejes probados reconcilia los resultados; en el paper conviene decirlo como diferencia abierta y no como reconciliación.
+- **Tentativo: lo que cuenta es la ventaja de giro de la presa, no la presión en bruto.** Con información exacta, agruparse sin confusión paga solo cuando el depredador es rápido y gira menos que la presa (se pasa de largo), lo que encaja con la hipótesis de mecanismo del plan, punto 2. Hay que verlo con el registro de ataques.
+
+## `frontera_larga`: convergencia del mapa a 3000 generaciones (2026-12-08)
+
+**Diseño.** GitHub [47993320238](https://github.com/AaronUgalde/SwarmConfusion/actions/runs/47993320238), `experiments/frontera_larga.json`, `runs/frontera_larga`. Las tres celdas de frontera del barrido, 7 réplicas (semillas 101–107) × 3000 generaciones, todas completas. Cupo en una sola etapa: los trabajos tardaron 1–4 h.
+
+| celda | a 1200 (barrido, otras semillas) | estas semillas a 1200 | a 3000 | densidad a 3000 | superv. a 3000 |
+|---|---|---|---|---|---|
+| exacta 10° sin conf. | 7/20 | 5/7 | 5/7 [0.36, 0.92] | 5.51 ± 1.17 | 4.7 |
+| retina 10° con conf. | 6/20 | 1/7 | 0/7 [0.00, 0.35] | 1.77 ± 0.43 | 28.2 |
+| fija 36° sin conf. | 18/20 | 6/7 | 7/7 [0.65, 1.00] | 9.25 ± 0.47 | 3.5 |
+
+Corchetes: IC de Wilson al 95 %. Medidas sobre el último 10 % de generaciones (1080–1199 y 2700–2999).
+
+**Interpretación.**
+- **Seguro: el mapa está convergido a 1200 generaciones.** De 21 semillas, 19 quedan en la misma clase entre 1200 y 3000. Las dos que cambian van en sentidos opuestos: fija 104 forma enjambre tarde y retina 106 lo pierde. Ninguna diferencia frente al barrido a 1200 es significativa (Fisher: p = 0.19, 0.15 y 1).
+- **Seguro: en retina 10° con confusión el enjambre es transitorio.** Varias semillas pasan por densidades de 10–15 en algún tramo de 100 generaciones y vuelven a 1–3. Es el mismo "se forma y se erosiona" que a 24°: la frontera de la retina con confusión es inestable, no lenta.
+- **Tentativo:** en exacta 10° sin confusión, 5/7 contra 7/20 sugiere que algo de enjambre llega tarde, pero estas semillas ya daban 5/7 a 1200: es variación entre semillas, no evolución lenta.
 
 ## Paper 2: piloto de oclusión (`oclusion_piloto`, local, 2026-12-08)
 
