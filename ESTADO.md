@@ -146,7 +146,7 @@ gh run download <id> -D runs/gh_x/<id> -n resultados      # el artefacto "result
 - **La necesidad de la confusión depende de la información y del giro:** con información exacta y giro lento, el enjambre evoluciona **sin** confusión; con giro rápido, sin confusión el depredador casi extermina a la presa y la confusión se vuelve necesaria. La frontera se corre con la calidad de la persecución (aprendida: entre 6° y 12°; fija: entre 24° y 57°).
 - **Con retina, la confusión es necesaria siempre, pero deja de bastar si el depredador es ágil** (desde 12° el enjambre se forma y se erosiona).
 - **Con información exacta, la confusión siempre basta.**
-- **Reconciliación con Li et al. 2023:** su depredador ve posiciones exactas y gira 2.9° por paso, justo la región donde nuestro mapa da enjambre sin confusión. Olson (retina, 6°) y Li están en regiones distintas del mismo mapa. **Salvedad (2026-12-08):** con `pred_speed=1` (1:1 como Li) no hay enjambre ni con confusión porque el depredador casi no caza; `reconciliar_li` (GitHub 47992722334) prueba si lo que falta es presión de depredación: velocidad 1,5 y 2, giro simétrico y 3 depredadores.
+- **Reconciliación con Li et al. 2023:** su depredador ve posiciones exactas y gira 2.9° por paso, justo la región donde nuestro mapa da enjambre sin confusión. Olson (retina, 6°) y Li están en regiones distintas del mismo mapa. **Salvedad (2026-12-08):** con `pred_speed=1` (1:1 como Li) no hay enjambre ni con confusión porque el depredador casi no caza; `reconciliar_li` (GitHub 47992722334) prueba si lo que falta es presión de depredación: velocidad 1,5 y 2, giro simétrico y 3 depredadores. `frontera_larga` (GitHub 47993320238) lleva las celdas de frontera a 3000 generaciones.
 
 ## 6. Literatura y novedad (resumen; detalle en LITERATURA.md)
 
@@ -166,7 +166,7 @@ gh run download <id> -D runs/gh_x/<id> -n resultados      # el artefacto "result
 
 - **ia-lab:** g++ 15, clang 21, git y tmux; repo en `~/SwarmConfusion` (compilar con `make CXX=clang++`). Unos 2.75 s por generación con un hilo. Si `ia-lab.local` no resuelve, está apagada (IP local 192.168.0.44).
   - **Terminado (2026-12-08):** `olson2016_largo` (25 000 generaciones, con `prey_stop=1`) ya está en `runs/olson2016_largo`: 0/10 enjambres con confusión, densidad 1,40 ± 0,20 frente a 0,57 ± 0,09 sin confusión (p = 0,11). `prey_stop` sigue siendo una trampa aun con 20 veces más generaciones.
-  - **En curso desde el 2026-12-08 (hora de ia-lab 23:15 del 7):** `frontera_larga` (exacta 10° sin, retina 10° con, fija 36° sin; 7 réplicas, semillas 101–107, 3000 generaciones) en la sesión `tmux` `frontera`, unas 7 h. Prueba si las celdas de frontera siguen cambiando después de 1200 generaciones. Bajar con `rsync -a huron@ia-lab.local:SwarmConfusion/runs/frontera_larga runs/`.
+  - **Apagada desde el 2026-12-08.** Por decisión del usuario, las corridas nuevas van a GitHub; ia-lab queda solo como respaldo. `frontera_larga` empezó ahí, se detuvo a los pocos minutos y se relanzó en GitHub.
 - **Visor:** http://localhost:8790 (`make serve` o la launch config "swarmconfusion-viewer"). Grupos de genomas: Olson 2013/2016, presa que se para, presa que acelera, arena de Olson (paredes y arranque central) y **giro × información del depredador**. Cada opción fija sola sus parámetros y la casilla de confusión sigue al genoma elegido. Los genomas se eligen con `build/eval` (mediana de las réplicas, 20 partidas).
 
 ## 8. Trampas conocidas

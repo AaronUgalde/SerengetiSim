@@ -135,6 +135,6 @@ Leído en arXiv v1 (texto y tablas 1 y 2 verificados); la versión de NJP tiene 
 ## 5. Implicaciones para el diseño (estado al 2026-12-07)
 
 1. **Hecho:** la acción de quedarse quieta (no explica la brecha), la arena de Olson (sí la explica) y el barrido giro × información × confusión (el resultado central).
-2. **Hecho (2026-12-08):** 30 réplicas en las celdas clave y fronteras del mapa (ver RESULTADOS.md, ronda 2). El control 1:1 tipo Li no dio enjambre; **en curso** `reconciliar_li` en GitHub y `frontera_larga` (3000 generaciones) en ia-lab.
+2. **Hecho (2026-12-08):** 30 réplicas en las celdas clave y fronteras del mapa (ver RESULTADOS.md, ronda 2). El control 1:1 tipo Li no dio enjambre; **en curso** `reconciliar_li` en GitHub y `frontera_larga` (3000 generaciones) en GitHub.
 3. **Para el manuscrito:** explicar el mecanismo (por qué el grupo protege del perseguidor exacto que gira lento), verificar las referencias de la sección 2 y completar la búsqueda (Demšar, Hemelrijk, tácticas de persecución, Google Scholar y Web of Science).
 4. **Más adelante:** el ojo híbrido de Olson 2016 y la oclusión visual (paper 2; ver ESTADO.md §10).
