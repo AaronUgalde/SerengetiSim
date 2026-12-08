@@ -400,3 +400,25 @@ En las 14 que no usan al depredador el índice está entre −0,3 y +0,4° y nea
 ### En curso: ronda `oc_*` del paper 2 (GitHub 48143716587, lanzada el 2026-12-08 19:35 UTC)
 
 Los cinco cambios de diseño del informe de literatura (`research_notes/informacion_social_oclusion.md` §9), en el régimen del piloto 4 (depredador a velocidad 1,5 y 6°), cada uno con oclusión y transparente, 12 réplicas × 1200 generaciones: `oc_campo` (180°, 335°, 360° con 24 y 48 sectores), `oc_opacidad` (radio visual 4 y 8, 100 presas), `oc_ataque` (depredador desde la esquina a velocidad 1,5 y 2), `oc_sobresalto` (canal de cambio, arranque rápido y ambos), `oc_ruido`. 78 trabajos; fin estimado hacia las 06:00 UTC del 2026-12-09. Comprobación previa: con 360° transparente la fracción de pasos con depredador cerca y oculto es 0, con oclusión no (y crece con `ray_body`).
+
+### Piloto `oclusion_inercia`: masa 4 en presa y depredador (local, 2026-12-08)
+
+Diseño `experiments/oclusion_inercia.json`: rays a 360° y 24 sectores, depredador a velocidad 1,5 y 6°, `prey_mass=4`, `pred_mass=4`, 4 réplicas × 1200 gen. Commit del motor b1a3cbb.
+
+| condición | sem | superv. intacta | near1 | near2 | les2 | índice social | frac. cerca-oculto |
+|---|---|---|---|---|---|---|---|
+| m4_oc | s1 | 35,5 | 33,3 | 41,6 | 15,6 | +0,56° | 0,10 |
+| m4_oc | s2 | 24,5 | 26,1 | 27,1 | 15,3 | −1,01° | 0,12 |
+| m4_oc | s3 | 23,4 | 26,0 | 19,9 | 17,3 | +0,23° | 0,09 |
+| m4_oc | s4 | 29,7 | 31,8 | 34,4 | 18,1 | −0,57° | 0,04 |
+| m4_tr | s1 | 32,8 | 32,8 | 36,0 | 17,6 | 0 | 0 |
+| m4_tr | s2 | 20,8 | 21,5 | 19,6 | 14,9 | 0 | 0 |
+| m4_tr | s3 | 24,2 | 24,0 | 27,7 | 17,4 | +0,30° | 0 |
+| m4_tr | s4 | 17,0 | 17,0 | 19,0 | 17,3 | 0 | 0 |
+
+Densidad: 0,94 ± 0,17 (oclusión) frente a 0,86 ± 0,13 (transparente), p_perm = 0,72; ninguna forma enjambre.
+
+- **La inercia generaliza el uso del depredador:** 7/8 réplicas pierden supervivencia con `ray_lesion 2`; sin inercia (piloto 4, 180°) eran ~3/10.
+- **No aparece información social:** cortar congéneres solo con el depredador cerca y oculto (near1) no baja la supervivencia con oclusión; el índice social queda dentro de ±1°. Los giros de huida siguen siendo negativos (hacia el depredador, la maniobra de meterse en su curva).
+- near2 (cortar congéneres cuando sí lo ve) a veces *sube* la supervivencia (s1: 41,6 frente a 35,5).
+- Falta comparar con `oc_campo` f360 (misma condición sin inercia) de la ronda 48143716587.
