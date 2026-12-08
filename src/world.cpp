@@ -265,7 +265,12 @@ void World::step() {
         Agent& a = agents[i];
         const Action& act = actions[i];
         float mt = (float)(a.kind == PRED && P.pred_max_turn > 0 ? P.pred_max_turn : P.max_turn);
-        a.h = wrap_angle(a.h + std::clamp(act.turn, -1.f, 1.f) * mt);
+        const float mass = (float)(a.kind == PREY ? P.prey_mass : P.pred_mass), v0 = a.speed;
+        if (mass > 0) {
+            a.omega += (std::clamp(act.turn, -1.f, 1.f) * mt - a.omega) / std::max(1.f, mass);
+            a.h = wrap_angle(a.h + a.omega);
+        } else
+            a.h = wrap_angle(a.h + std::clamp(act.turn, -1.f, 1.f) * mt);
         a.hx = std::cos(a.h);
         a.hy = std::sin(a.h);
         a.speed = std::clamp(act.throttle, 0.f, 1.f) * a.g.b[G_SPEED];
@@ -274,6 +279,7 @@ void World::step() {
             if (act.burst && a.burst_t == 0 && a.burst_cd == 0) { a.burst_t = P.prey_burst_len; a.burst_cd = P.prey_burst_cd; }
             if (a.burst_t > 0) { a.speed *= (float)P.prey_burst; a.burst_t--; }
         }
+        if (mass > 0) a.speed = v0 + (a.speed - v0) / std::max(1.f, mass);
         a.x = place(a.x + a.hx * a.speed);
         a.y = place(a.y + a.hy * a.speed);
     }

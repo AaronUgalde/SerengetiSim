@@ -46,6 +46,8 @@ struct Params {
     double prey_burst = 0;        // > 1: arranque rápido; 3.ª salida de la presa "rays": multiplica su velocidad por este factor
     int prey_burst_len = 5;       //     durante estos pasos
     int prey_burst_cd = 50;       //     y no puede repetirlo hasta pasados estos pasos (costo: periodo refractario)
+    double prey_mass = 0;         // > 0: inercia de la presa; cada paso la velocidad de giro y la rapidez reales avanzan 1/m
+    double pred_mass = 0;         //     hacia lo que pide el controlador (1 = sin inercia; m ≈ pasos de constante de tiempo)
     int pred_spawn_out = 0;       // 1 = el depredador nace en la esquina del toro (lejos del cuadrado central de las presas)
 
     // --- depredación ---

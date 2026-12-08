@@ -1,0 +1,45 @@
+{
+  "name": "oclusion_inercia",
+  "_nota": "Piloto local del paper 2: inercia (prey_mass = pred_mass = 4: el giro y la rapidez reales avanzan 1/4 por paso hacia lo pedido). Misma base que oc_campo f360 (360°, 24 sectores, depredador a velocidad 1,5 y 6°), con oclusión y transparente. Hipótesis: sin poder esquivar en el último paso, enterarse antes por los vecinos vale más; el índice social con oclusión debería crecer respecto a oc_campo f360_oc.",
+  "config": "configs/olson.cfg",
+  "replicates": 4,
+  "gens": 1200,
+  "pop": 60,
+  "first_seed": 1,
+  "conditions": {
+    "m4_oc": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_occlusion": 1,
+        "prey_mass": 4,
+        "pred_mass": 4
+      }
+    },
+    "m4_tr": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_occlusion": 0,
+        "prey_mass": 4,
+        "pred_mass": 4
+      }
+    }
+  }
+}
