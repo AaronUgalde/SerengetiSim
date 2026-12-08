@@ -1,0 +1,109 @@
+{
+  "name": "oc_sobresalto",
+  "_nota": "Paper 2, ronda de cambios del informe research_notes/informacion_social_oclusion.md §9. Régimen base del piloto 4: presa 'rays' (8 ocultas, prey_accel 0.05) contra depredador fijo boids a velocidad 1,5 y 6°, sin confusión, arranque central. Cada variante con oclusión (_oc) y transparente (_tr). Medida principal: índice social de la lesión fina (scripts/eval_lesion_fina.py) en las presas que usan al depredador, y la fracción de pasos cerca-y-oculto como verificación de la manipulación. Cambio 4, sobresalto saliente a 360° (24 sectores): canal de cambio por sector (ray_delta), arranque rápido ×2 durante 5 pasos con 50 de refractario (prey_burst), y ambos. Lesión adicional: ray_lesion 4 (solo el canal de cambio de congéneres).",
+  "config": "configs/olson.cfg",
+  "replicates": 12,
+  "gens": 1200,
+  "pop": 60,
+  "first_seed": 1,
+  "conditions": {
+    "delta_oc": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_delta": 1,
+        "ray_occlusion": 1
+      }
+    },
+    "delta_tr": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_delta": 1,
+        "ray_occlusion": 0
+      }
+    },
+    "arranque_oc": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "prey_burst": 2,
+        "ray_occlusion": 1
+      }
+    },
+    "arranque_tr": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "prey_burst": 2,
+        "ray_occlusion": 0
+      }
+    },
+    "delta_arranque_oc": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_delta": 1,
+        "prey_burst": 2,
+        "ray_occlusion": 1
+      }
+    },
+    "delta_arranque_tr": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_delta": 1,
+        "prey_burst": 2,
+        "ray_occlusion": 0
+      }
+    }
+  }
+}

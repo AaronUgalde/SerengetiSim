@@ -14,7 +14,7 @@ using Reg = std::vector<std::pair<const char*, Ptr>>;
 Reg registry(Params& p) {
     return {
         R(world), R(walls), R(spawn_frac), R(seed), R(init_prey), R(init_pred), R(prey_radius), R(pred_radius), R(max_turn),
-        R(pred_max_turn), R(controller), R(pred_controller), R(pred_retina), R(pred_const), R(pred_seed_brain), R(pred_speed), R(pred_lock), R(prey_stop), R(prey_accel), R(ray_n), R(ray_nh), R(ray_occlusion), R(ray_pred_range), R(ray_lesion), R(ray_lesion_near), R(ray_lesion_dist), R(confusion),
+        R(pred_max_turn), R(controller), R(pred_controller), R(pred_retina), R(pred_const), R(pred_seed_brain), R(pred_speed), R(pred_lock), R(prey_stop), R(prey_accel), R(ray_n), R(ray_nh), R(ray_occlusion), R(ray_pred_range), R(ray_lesion), R(ray_lesion_near), R(ray_lesion_dist), R(ray_fov), R(ray_body), R(ray_delta), R(ray_pred_miss), R(ray_pred_false), R(prey_burst), R(prey_burst_len), R(prey_burst_cd), R(pred_spawn_out), R(confusion),
         R(confusion_k), R(confusion_radius), R(attack_cooldown), R(capture_prob), R(mut_rate), R(mut_scale),
         R(nn_seed_brain), R(nn_mut_rate), R(nn_mut_sigma), R(nn_toggle_rate),
     };

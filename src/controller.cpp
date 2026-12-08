@@ -242,7 +242,8 @@ public:
 class RaysController : public Controller {
 public:
     explicit RaysController(const Params& P)
-        : N(std::clamp(P.ray_n, 1, Perception::RAYMAX)), NH(std::max(1, P.ray_nh)), NI(1 + 2 * N), NO(2),
+        : N(std::clamp(P.ray_n, 1, Perception::RAYMAX)), NH(std::max(1, P.ray_nh)), DL(P.ray_delta != 0),
+          NI(1 + (DL ? 4 : 2) * N), NO(P.prey_burst > 0 ? 3 : 2),
           W_IH(0), W_HH(W_IH + NI * NH), W_HO(W_HH + NH * NH), W_IO(W_HO + NH * NO), NW(W_IO + NI * NO),
           accel((float)P.prey_accel) {}
     const char* name() const override { return "rays"; }
@@ -256,27 +257,51 @@ public:
             g.on[k] = rng.uni() < 0.05 ? 1 : 0;
         }
     }
-    void reset(Agent& a) const override { a.hstate.assign(NH, 0.f); }
+    void reset(Agent& a) const override {
+        a.hstate.assign(NH, 0.f);
+        if (DL) a.rprev.assign(2 * N, 0.f);
+        a.burst_t = a.burst_cd = 0;
+    }
 
-    Action decide(const Perception& p, Agent& a, const Params& P, Rng&, float* trace) const override {
+    // entradas: [1 | cercanía congéneres (N) | cercanía depredador (N) | con ray_delta: cambio congéneres (N) | cambio depredador (N)]
+    Action decide(const Perception& p, Agent& a, const Params& P, Rng& rng, float* trace) const override {
         std::vector<float> in(NI), hid(NH);
         const float R = a.g.b[G_VRANGE], RP = P.ray_pred_range > 0 ? (float)P.ray_pred_range : R;
         in[0] = 1;
         for (int s = 0; s < N; s++) {
             in[1 + s] = p.ray_kin[s] < R ? 1.f - p.ray_kin[s] / R : 0.f;
             in[1 + N + s] = p.ray_pred[s] < RP ? 1.f - p.ray_pred[s] / RP : 0.f;
-            if (P.ray_lesion & 1) in[1 + s] = 0;
-            if (P.ray_lesion & 2) in[1 + N + s] = 0;
+        }
+        // ruido en la detección propia del depredador (antes del canal de cambio: es percepción, no lesión)
+        if (P.ray_pred_miss > 0 && rng.uni() < P.ray_pred_miss)
+            for (int s = 0; s < N; s++) in[1 + N + s] = 0;
+        if (P.ray_pred_false > 0 && rng.uni() < P.ray_pred_false) {
+            int s = (int)rng.below(N);
+            in[1 + N + s] = std::max(in[1 + N + s], (float)rng.uni());
+        }
+        if (DL) {
+            if (a.rprev.size() != (size_t)(2 * N)) a.rprev.assign(2 * N, 0.f);
+            for (int k = 0; k < 2 * N; k++) {
+                in[1 + 2 * N + k] = in[1 + k] - a.rprev[k];
+                a.rprev[k] = in[1 + k];
+            }
+        }
+        // lesiones (al evaluar): después de guardar el paso anterior, para que el canal de cambio no las note al quitarlas
+        for (int s = 0; s < N; s++) {
+            if (P.ray_lesion & 1) { in[1 + s] = 0; if (DL) in[1 + 2 * N + s] = 0; }
+            if (P.ray_lesion & 2) { in[1 + N + s] = 0; if (DL) in[1 + 3 * N + s] = 0; }
+            if (DL && (P.ray_lesion & 4)) in[1 + 2 * N + s] = 0;
+            if (DL && (P.ray_lesion & 8)) in[1 + 3 * N + s] = 0;
         }
         if (P.ray_lesion_near && p.pred_true_d < P.ray_lesion_dist) {
             const bool seen = p.retina != 0;  // algún sector con depredador (tras la oclusión y el alcance)
             if ((P.ray_lesion_near == 1 && !seen) || (P.ray_lesion_near == 2 && seen))
-                for (int s = 0; s < N; s++) in[1 + s] = 0;
+                for (int s = 0; s < N; s++) { in[1 + s] = 0; if (DL) in[1 + 2 * N + s] = 0; }
         }
         const auto& w = a.g.w;
         const auto& on = a.g.on;
         if (a.hstate.size() != (size_t)NH) a.hstate.assign(NH, 0.f);
-        float out[2] = {0, 0};
+        float out[3] = {0, 0, 0};
         for (int k = 0; k < NH; k++) {
             float sum = 0;
             for (int i = 0; i < NI; i++) { int ix = W_IH + i * NH + k; if (on[ix]) sum += in[i] * w[ix]; }
@@ -295,16 +320,20 @@ public:
             a.vfrac = std::clamp(a.vfrac + std::tanh(out[1]) * accel, 0.f, 1.f);
             act.throttle = a.vfrac;
         }
+        if (NO > 2) act.burst = out[2] > 0;
         if (trace) {
             std::copy(in.begin(), in.end(), trace);
             std::copy(hid.begin(), hid.end(), trace + NI);
             trace[NI + NH] = act.turn;
             trace[NI + NH + 1] = std::tanh(out[1]);
+            if (NO > 2) trace[NI + NH + 2] = std::tanh(out[2]);
         }
         return act;
     }
 
-    const int N, NH, NI, NO, W_IH, W_HH, W_HO, W_IO, NW;
+    const int N, NH;
+    const bool DL;
+    const int NI, NO, W_IH, W_HH, W_HO, W_IO, NW;
     const float accel;
 };
 }  // namespace

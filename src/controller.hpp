@@ -22,7 +22,7 @@ struct Perception {
     unsigned retina_kin = 0;  // ídem para congéneres
     // presa "rays": distancia al congénere y al depredador más cercanos de cada sector (> alcance = nada).
     // Solo se llenan con el controlador "rays".
-    static constexpr int RAYMAX = 32;
+    static constexpr int RAYMAX = 64;
     float ray_kin[RAYMAX], ray_pred[RAYMAX];
     float pred_true_d = 1e9f;  // presa "rays": distancia al depredador más cercano dentro del alcance, lo vea o no
 };
@@ -31,6 +31,7 @@ struct Action {
     float turn = 0;      // -1..1 (fracción de max_turn)
     float throttle = 0;  // 0..1
     bool attack = false;
+    bool burst = false;  // presa "rays" con prey_burst: pide un arranque rápido
 };
 
 class Controller {

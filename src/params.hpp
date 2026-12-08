@@ -32,10 +32,21 @@ struct Params {
     int ray_nh = 8;               // neuronas ocultas (recurrentes)
     int ray_occlusion = 1;        // 1 = en cada sector solo se ve el objeto más cercano (los cuerpos tapan); 0 = transparente
     double ray_pred_range = 0;    // > 0: la presa ve al depredador solo hasta esta distancia (a los congéneres, hasta su alcance)
-    int ray_lesion = 0;           // lesión al evaluar: 1 = entradas de congéneres a 0, 2 = entradas de depredador a 0
+    int ray_lesion = 0;           // lesión al evaluar (bits): 1 = entradas de congéneres a 0, 2 = de depredador a 0,
+                                  // 4 = solo el canal de cambio de congéneres, 8 = solo el canal de cambio del depredador
     int ray_lesion_near = 0;      // lesión fina: entradas de congéneres a 0 solo con el depredador a < ray_lesion_dist y
                                   // 1 = sin verlo (¿la información del depredador oculto viene de los vecinos?), 2 = viéndolo (control)
     double ray_lesion_dist = 60;  // distancia de "depredador cerca" para ray_lesion_near (la misma que usa build/eval)
+    // Extensiones del paper 2 (informe research_notes/informacion_social_oclusion.md §9); todas apagadas por defecto.
+    double ray_fov = 0;           // > 0: campo visual de la presa "rays" en grados (360 = panorámico); 0 = el del genoma (180°)
+    double ray_body = 0;          // > 0: radio visual de la presa para los rayos (opacidad del grupo); no cambia la captura
+    int ray_delta = 0;            // 1 = la presa "rays" recibe además el cambio de cercanía por sector respecto al paso anterior
+    double ray_pred_miss = 0;     // probabilidad por paso de no registrar al depredador (falso negativo, todas las entradas)
+    double ray_pred_false = 0;    // probabilidad por paso de un depredador fantasma en un sector al azar (falsa alarma)
+    double prey_burst = 0;        // > 1: arranque rápido; 3.ª salida de la presa "rays": multiplica su velocidad por este factor
+    int prey_burst_len = 5;       //     durante estos pasos
+    int prey_burst_cd = 50;       //     y no puede repetirlo hasta pasados estos pasos (costo: periodo refractario)
+    int pred_spawn_out = 0;       // 1 = el depredador nace en la esquina del toro (lejos del cuadrado central de las presas)
 
     // --- depredación ---
     int confusion = 1;            // interruptor de la confusión del depredador (Olson 2013)

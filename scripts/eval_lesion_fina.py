@@ -5,7 +5,7 @@
 # uso: python3 scripts/eval_lesion_fina.py experiments/<diseño>.json [cond:semilla ...]
 import json, subprocess, re, sys, glob, os
 D = json.load(open(sys.argv[1])); root = 'runs/' + D['name']
-rx = re.compile(r'(cerca y lo ve|cerca sin verlo|lejos): giro de huida ([+-][\d.]+)°')
+rx = re.compile(r'(cerca y lo ve|cerca sin verlo|lejos): giro de huida ([+-][\d.]+)° · Δvelocidad [+-][\d.]+ \(n=(\d+)\)')
 pick = sys.argv[2:]
 cases = []
 for c, spec in D['conditions'].items():
@@ -15,13 +15,14 @@ for c, spec in D['conditions'].items():
 def ev(d, base, les, near):
     out = subprocess.run(['./build/eval', d+'/best_prey.txt', d+'/best_pred.txt', '--reps', '10'] + base +
                          ['ray_lesion', str(les), 'ray_lesion_near', str(near)], capture_output=True, text=True).stdout
-    m = dict((g, float(a)) for g, a in rx.findall(out))
+    f = rx.findall(out); m = dict((g, float(a)) for g, a, n in f); nn = dict((g, int(n)) for g, a, n in f)
     sup = float(re.search(r'supervivientes ([\d.]+)', out).group(1))
-    return sup, m['cerca y lo ve'], m['cerca sin verlo']
-print('condición       sem | superv: int near1 near2 les2 les2+n1 | noVe: int near1 les2 les2+n1 | ve: int near2 les2 | índice social')
+    oc = nn['cerca sin verlo'] / max(1, nn['cerca sin verlo'] + nn['cerca y lo ve'])
+    return sup, m['cerca y lo ve'], m['cerca sin verlo'], oc
+print('condición       sem | superv: int near1 near2 les2 les2+n1 | noVe: int near1 les2 les2+n1 | ve: int near2 les2 | índice social | frac. cerca-oculto')
 for c, s, spec in cases:
     base = sum(([k, str(v)] for k, v in spec['set'].items()), []); d = f'{root}/{c}/seed{s}'
     r = {k: ev(d, base, *k) for k in ((0, 0), (0, 1), (0, 2), (2, 0), (2, 1))}
     idx = (r[0, 0][2] - r[0, 1][2]) - (r[2, 0][2] - r[2, 1][2])
     print(f'{c:15s} s{s:<2s}| {r[0,0][0]:5.1f} {r[0,1][0]:5.1f} {r[0,2][0]:5.1f} {r[2,0][0]:5.1f} {r[2,1][0]:5.1f} '
-          f'| {r[0,0][2]:+5.2f} {r[0,1][2]:+5.2f} {r[2,0][2]:+5.2f} {r[2,1][2]:+5.2f} | {r[0,0][1]:+5.2f} {r[0,2][1]:+5.2f} {r[2,0][1]:+5.2f} | {idx:+5.2f}°', flush=True)
+          f'| {r[0,0][2]:+5.2f} {r[0,1][2]:+5.2f} {r[2,0][2]:+5.2f} {r[2,1][2]:+5.2f} | {r[0,0][1]:+5.2f} {r[0,2][1]:+5.2f} {r[2,0][1]:+5.2f} | {idx:+5.2f}° | {r[0,0][3]:.2f}', flush=True)

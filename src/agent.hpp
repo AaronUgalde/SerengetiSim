@@ -16,4 +16,6 @@ struct Agent {
     bool alive = true;
     Genome g;
     std::vector<float> hstate;  // estado oculto de la red (recurrente)
+    std::vector<float> rprev;   // presa "rays" con ray_delta: cercanías del paso anterior
+    int burst_t = 0, burst_cd = 0;  // prey_burst: pasos de arranque restantes y periodo refractario
 };

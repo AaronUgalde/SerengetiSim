@@ -52,6 +52,10 @@ World::World(const Params& p) : P(p), rng((uint64_t)p.seed) {
                 float s = (float)P.spawn_frac;
                 x = L * 0.5f + (x - L * 0.5f) * s;
                 y = L * 0.5f + (y - L * 0.5f) * s;
+            } else if (k == PRED && P.pred_spawn_out) {
+                // cuadrado de lado 0,1·L centrado en la esquina (0, 0): lo más lejos posible del centro en el toro
+                x = (x - L * 0.5f) * 0.1f;
+                y = (y - L * 0.5f) * 0.1f;
             }
             spawn(k, tmpl[k], x, y);
         }
@@ -105,17 +109,19 @@ void World::build_grid() {
 void World::perceive(int i, Perception& p) {
     Agent& a = agents[i];
     const auto& b = a.g.b;
-    float R = b[G_VRANGE], R2 = R * R, cos_half = std::cos(b[G_VANGLE]);
+    // presa "rays": por sector, el objeto más cercano (oclusión) o el más cercano de cada tipo (transparente)
+    const bool ray = rays && a.kind == PREY;
+    const float half = ray && P.ray_fov > 0 ? std::min(PI, (float)(P.ray_fov * PI / 360)) : b[G_VANGLE];
+    const bool full = ray && P.ray_fov >= 360;  // panorámico: los sectores dan la vuelta
+    float R = b[G_VRANGE], R2 = R * R, cos_half = std::cos(half);
     float touch = (float)(P.prey_radius + P.pred_radius) + 1.f;  // contacto: se siente aunque no se vea
     float sepd = b[G_SEPDIST];
     int span = std::min((an - 1) / 2, (int)std::ceil(R / acell));
     const bool lock = P.pred_lock && a.kind == PRED;
     float lk_d = 0, lk_x = 0, lk_y = 0;
     int lk_j = -1;
-    // presa "rays": por sector, el objeto más cercano (oclusión) o el más cercano de cada tipo (transparente)
-    const bool ray = rays && a.kind == PREY;
     const int RN = std::clamp(P.ray_n, 1, Perception::RAYMAX);
-    const float ray_w = 2 * b[G_VANGLE] / RN, far = 1e9f;
+    const float ray_w = 2 * half / RN, far = 1e9f;
     const float pred_R = P.ray_pred_range > 0 ? (float)P.ray_pred_range : R;
     float near_d[Perception::RAYMAX];
     int near_k[Perception::RAYMAX];
@@ -139,14 +145,17 @@ void World::perceive(int i, Perception& p) {
                 int sector = -1;
                 if (vis && d > 1e-6f) {
                     float ang = std::atan2(ey * a.hx - ex * a.hy, ex * a.hx + ey * a.hy);  // relativo al rumbo
-                    sector = std::clamp((int)((ang + b[G_VANGLE]) / (2 * b[G_VANGLE]) * 12), 0, 11);
+                    sector = std::clamp((int)((ang + half) / (2 * half) * 12), 0, 11);
                     if (ray && (o.kind == a.kind || d <= pred_R)) {
                         // sectores que cubre el cuerpo del otro (círculo de radio r visto a distancia d)
-                        float r = (float)(o.kind == PREY ? P.prey_radius : P.pred_radius);
+                        float r = (float)(o.kind == PREY ? (P.ray_body > 0 ? P.ray_body : P.prey_radius) : P.pred_radius);
                         float hw = d > r ? std::asin(r / d) : PI / 2;
-                        int s0 = std::max(0, (int)std::floor((ang - hw + b[G_VANGLE]) / ray_w));
-                        int s1 = std::min(RN - 1, (int)std::floor((ang + hw + b[G_VANGLE]) / ray_w));
-                        for (int s = s0; s <= s1; s++) {
+                        int s0 = (int)std::floor((ang - hw + half) / ray_w);
+                        int s1 = (int)std::floor((ang + hw + half) / ray_w);
+                        if (full) s1 = std::min(s1, s0 + RN - 1);
+                        else { s0 = std::max(0, s0); s1 = std::min(RN - 1, s1); }
+                        for (int ss = s0; ss <= s1; ss++) {
+                            const int s = full ? ((ss % RN) + RN) % RN : ss;
                             if (d < near_d[s]) { near_d[s] = d; near_k[s] = o.kind; }
                             float& slot = o.kind == a.kind ? p.ray_kin[s] : p.ray_pred[s];
                             slot = std::min(slot, d);
@@ -190,8 +199,9 @@ void World::perceive(int i, Perception& p) {
         // bits para el visor y las métricas: sector con congénere / con depredador
         p.retina = p.retina_kin = 0;
         for (int s = 0; s < RN; s++) {
-            if (p.ray_kin[s] < far) p.retina_kin |= 1u << s;
-            if (p.ray_pred[s] < far) p.retina |= 1u << s;
+            const int bit = RN > 32 ? s * 32 / RN : s;  // con más de 32 sectores, varios comparten bit
+            if (p.ray_kin[s] < far) p.retina_kin |= 1u << bit;
+            if (p.ray_pred[s] < far) p.retina |= 1u << bit;
         }
     }
 }
@@ -259,6 +269,11 @@ void World::step() {
         a.hx = std::cos(a.h);
         a.hy = std::sin(a.h);
         a.speed = std::clamp(act.throttle, 0.f, 1.f) * a.g.b[G_SPEED];
+        if (P.prey_burst > 0 && a.kind == PREY) {
+            if (a.burst_cd > 0) a.burst_cd--;
+            if (act.burst && a.burst_t == 0 && a.burst_cd == 0) { a.burst_t = P.prey_burst_len; a.burst_cd = P.prey_burst_cd; }
+            if (a.burst_t > 0) { a.speed *= (float)P.prey_burst; a.burst_t--; }
+        }
         a.x = place(a.x + a.hx * a.speed);
         a.y = place(a.y + a.hy * a.speed);
     }
