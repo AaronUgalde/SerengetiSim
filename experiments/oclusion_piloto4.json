@@ -1,0 +1,64 @@
+{
+  "name": "oclusion_piloto4",
+  "_nota": "Piloto 4 del paper 2: el régimen donde en el piloto 3 apareció uso del depredador (velocidad 1,5, giro 6°; en una semilla ray_lesion 2 bajó las supervivientes de 24 a 10), a 1200 generaciones, con oclusión sí/no × alcance normal/corto (25).",
+  "config": "configs/olson.cfg",
+  "replicates": 2,
+  "gens": 1200,
+  "pop": 60,
+  "conditions": {
+    "oclusion": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_occlusion": 1
+      }
+    },
+    "oclusion_corto": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_occlusion": 1,
+        "ray_pred_range": 25
+      }
+    },
+    "transparente": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_occlusion": 0
+      }
+    },
+    "transparente_corto": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_occlusion": 0,
+        "ray_pred_range": 25
+      }
+    }
+  }
+}

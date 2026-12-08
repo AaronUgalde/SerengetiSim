@@ -1,0 +1,62 @@
+{
+  "name": "oclusion_piloto3",
+  "_nota": "Piloto 3 del paper 2: buscar el régimen donde detectar al depredador paga. Piloto 1 (fijo 6°, velocidad 3): la presa sobrevive solo agrupándose y no usa al depredador. Piloto 2 (36°/45°): casi exterminio, sin gradiente. Aquí el depredador va más lento (1,5 y 2 frente a 1 de la presa) a 6° y 24°, solo con oclusión. Medida: caída de supervivencia con ray_lesion 2.",
+  "config": "configs/olson.cfg",
+  "replicates": 2,
+  "gens": 400,
+  "pop": 60,
+  "conditions": {
+    "oclusion_v15_6": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "ray_occlusion": 1,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047
+      }
+    },
+    "oclusion_v15_24": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "ray_occlusion": 1,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.418879
+      }
+    },
+    "oclusion_v2_6": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "ray_occlusion": 1,
+        "pred_speed": 2,
+        "pred_max_turn": 0.1047
+      }
+    },
+    "oclusion_v2_24": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "ray_occlusion": 1,
+        "pred_speed": 2,
+        "pred_max_turn": 0.418879
+      }
+    }
+  }
+}

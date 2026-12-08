@@ -249,3 +249,26 @@ Presa `rays` (24 sectores en 180°, red recurrente de 8 ocultas, `prey_accel=0.0
 - *Δvelocidad:* ≈ 0 en todo; la presa va a tope (velocidad 0,99) y no usa la aceleración.
 
 **Lectura (n=2, provisional):** el montaje funciona (la presa evoluciona enjambre, las métricas responden y las lesiones separan los canales), pero la presa **no usa las entradas del depredador**: cortarlas no cambia ni la densidad ni la supervivencia. La supervivencia depende entera de los congéneres (agruparse), que es lo que el paper 1 predice contra un depredador fijo de 6° sin confusión. Con ese depredador, detectarlo no paga, y la pregunta del paper 2 (detección social bajo oclusión) no se puede contestar. Además la métrica de reacción tiene una línea base de movimiento en grupo distinta de cero: hay que reportarla como intacta − `ray_lesion 2`.
+
+### Pilotos 2–5 del paper 2: buscar dónde detectar al depredador paga (local, noche del 2026-12-08)
+
+Mismo montaje que `oclusion_piloto` (presa `rays`, depredador fijo boids sin confusión, arranque central, `prey_accel=0.05`), variando al depredador. Evaluación con `scripts/eval_lesiones.py` (`build/eval --reps 10`; "usa al depredador" = con `ray_lesion 2` las supervivientes caen ≥ 5).
+
+**¿En el paper 1 la presa reacciona al depredador?** Casi no. Con `build/eval` sobre `barrido_giro_info` (semillas 1–4), en las celdas con enjambre (fija 6° sin y con confusión, retina 6° con, fija 45° con), el giro de huida cuando la presa ve al depredador es de −0,3 a −2,3° (no se aleja; gira hacia el grupo), igual o más negativo que cuando no lo ve. Solo la presa dispersa de fija 57° sin confusión huye (+0,3 a +1,0°), y la exterminan igual. La defensa del paper 1 es el grupo, no la detección.
+
+| piloto | depredador | gen. | n | resultado |
+|---|---|---|---|---|
+| 2 | velocidad 3, giro 36° y 45° | 400 | 2 por celda × oclusión sí/no | casi exterminio (0–1 supervivientes); no usa al depredador |
+| 3 | velocidad 1,5 y 2 × giro 6° y 24°, con oclusión | 400 | 2 | a 24° o velocidad 2, sin uso; a 1,5 y 6°, una semilla lo usa (24 → 10) |
+| 4 | velocidad 1,5, giro 6°, oclusión × alcance 100/25 | 1200 | 10 (normal), 2 (corto) | ver abajo |
+
+**Piloto 4 (`runs/oclusion_piloto4`), alcance normal, n=10:**
+
+- Enjambre (densidad ≥ 5): oclusión 1/10 (dens 2,55 ± 0,54), transparente 0/10 (1,53 ± 0,38); supervivientes 13,3 y 12,0.
+- **Usa al depredador:** oclusión 3/10 (s1, s5, s6: 25,3 → 11,4; 30,7 → 17,0; 20,7 → 9,9); transparente 3/10 (s2, s5, s7: 29,3 → 13,5; 18,5 → 8,8; 19,7 → 11,6). Las mejores presas del piloto son de este tipo.
+- **Estrategia:** grupo flojo (densidad 1,3–7) que, con el depredador cerca, gira *hacia* él (giro de huida −2,2 a −3,2°) y se le escapa por dentro de la curva, porque gira 8° frente a 6° (parecido al "efecto fuente"). Con `ray_lesion 1` esa maniobra se apaga aunque la presa siga viendo al depredador (−2,6 → −0,2°): es una maniobra relativa al grupo.
+- **Reacción al depredador cercano no visto, parte que depende del depredador (intacta − `ray_lesion 2`):** −1,55, −1,33, −0,94° con oclusión; −1,15, −1,49, −1,76° en transparente. Sin diferencia. `ray_lesion 2` corta también la memoria de la red, así que no separa información social de memoria.
+- Otras estrategias: oclusión s2 se queda quieta el 83 % del tiempo en grupo denso (densidad 10) y no usa al depredador; varias réplicas quedan dispersas (densidad < 1, 12–15 supervivientes) y no usan nada.
+- **Alcance corto (25):** 0/4 usan nada; a velocidad 1,5 ver al depredador a 25 no deja tiempo de reaccionar.
+
+**Lectura:** el régimen velocidad 1,5 + 6° es el primero donde detectar al depredador paga, y las presas que lo aprovechan dependen además de los congéneres. Pero con n=10 la oclusión no cambia ni la frecuencia de esa estrategia ni la reacción al depredador no visto. Para contestar el paper 2 falta (1) una lesión que separe información social de memoria y (2) más réplicas en este régimen.

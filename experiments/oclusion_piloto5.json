@@ -1,0 +1,38 @@
+{
+  "name": "oclusion_piloto5",
+  "_nota": "Piloto 5 del paper 2: prueba de capacidad. Mismo régimen que el piloto 4 (depredador fijo a velocidad 1,5 y 6°, 1200 gen.), red recurrente con 16 ocultas (ray_nh=16) en vez de 8, oclusión frente a transparente.",
+  "config": "configs/olson.cfg",
+  "replicates": 4,
+  "gens": 1200,
+  "pop": 60,
+  "conditions": {
+    "oclusion": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_occlusion": 1,
+        "ray_nh": 16
+      }
+    },
+    "transparente": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_occlusion": 0,
+        "ray_nh": 16
+      }
+    }
+  }
+}
