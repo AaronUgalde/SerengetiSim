@@ -277,6 +277,55 @@ Corchetes: IC de Wilson al 95 %. Medidas sobre el último 10 % de generaciones (
 - **Seguro: en retina 10° con confusión el enjambre es transitorio.** Varias semillas pasan por densidades de 10–15 en algún tramo de 100 generaciones y vuelven a 1–3. Es el mismo "se forma y se erosiona" que a 24°: la frontera de la retina con confusión es inestable, no lenta.
 - **Tentativo:** en exacta 10° sin confusión, 5/7 contra 7/20 sugiere que algo de enjambre llega tarde, pero estas semillas ya daban 5/7 a 1200: es variación entre semillas, no evolución lenta.
 
+## Mecanismo del paper 1: prueba de cruce y registro de ataques (local, 2026-12-08)
+
+**Pregunta:** sin confusión, ¿por qué agruparse protege del perseguidor exacto que gira lento, y deja de proteger cuando gira rápido? ¿Y por qué la frontera del perseguidor fijo (36–45°) está tan lejos de la del exacto aprendido (cerca de 10°)?
+
+**Montaje** (`scripts/mecanismo_cruce.py`, datos en `runs/mecanismo/cruce.csv`, resumen con `scripts/mecanismo_analisis.py`):
+- **Presas:** los 51 genomas medianos del barrido (`viewer/genomes/rnbar_*_prey.txt`, con y sin enjambre, de todas las celdas).
+- **Depredadores:** el de cada celda "sin confusión" (`rnbar_<info>_<giro>_sin_pred.txt`), con los parámetros de esa celda.
+- **Evaluación:** 21 depredadores × 51 presas × 20 partidas, sin confusión. Tardó unos 6 minutos.
+- **Presas agrupadas:** densidad ≥ 5 en esas partidas (29 de 51); dispersas, el resto (22).
+- **Registro de ataques:** opción nueva `build/eval --ataques archivo.csv`, que solo agrega salida (sin ella, la salida es idéntica a la de HEAD; regresión 11/11). Reconstruye el blanco igual que `World::perceive`: la presa más cercana visible, que es sobre la que se intenta la captura. Mide:
+  - **acercamiento:** el depredador llega a menos de 10 del blanco. Termina en captura o en **pasada de largo**, si el blanco cambia o se aleja a más de 30;
+  - **cambio de blanco:** el blanco pasa a otra presa sin que la anterior haya sido capturada;
+  - **clase de la víctima:** sola (sin vecinos a menos de 30), de borde (sus vecinos caben en un semiplano) o de centro.
+
+**Lo que paga agruparse**, en supervivientes de 50. "Paga" es la media de las agrupadas menos la de las dispersas, y r es la correlación densidad–supervivientes en las 51 presas:
+
+| depredador | 3° | 6° | 8° | 10° | 12° | 24° | 36° | 45° | 57° | frontera evolutiva |
+|---|---|---|---|---|---|---|---|---|---|---|
+| exacta: paga (r) | +18.4 (0.96) | +8.7 (0.90) | +2.5 (0.50) | **+0.1** (0.04) | −0.3 | −0.3 | — | — | 0.0 | cerca de 10° |
+| fija: paga (r) | +19.8 (0.99) | +25.4 (1.00) | — | — | +17.7 | +10.3 | +3.6 (0.97) | **+0.5** | 0.0 | entre 36° y 45° |
+| retina: paga | +11.6 | −12.4 | +7.1 | −23.8 | −14.8 | −26.7 | — | — | +14.9 | sin enjambre en ninguna celda |
+
+- **El cambio de signo coincide con la frontera evolutiva** en los dos depredadores con información exacta. El exacto deja de pagar a 10° y el fijo entre 36° y 45°, justo donde el enjambre sin confusión deja de evolucionar (7/20 a 10° y 18/20 → 0/20 entre 36° y 45°). La prueba de cruce reproduce el mapa sin evolución.
+
+**Cómo caza cada depredador.** Las cifras son por partida, contra las presas agrupadas:
+
+| | exacta 3° | 6° | 10° | 24° | fija 3° | 6° | 12° | 24° | 36° | 45° |
+|---|---|---|---|---|---|---|---|---|---|---|
+| acercamientos | 64 | 156 | 167 | 145 | 78 | 93 | 115 | 129 | 144 | 147 |
+| capturas | 15.8 | 40.4 | 49.5 | 49.7 | 17.9 | 24.3 | 32.3 | 39.6 | 46.4 | 49.5 |
+| capturas por acercamiento | 0.25 | 0.26 | 0.30 | 0.34 | 0.23 | 0.26 | 0.28 | 0.31 | 0.32 | 0.34 |
+
+- **Las pasadas de largo son el efecto del grupo.** Contra presas agrupadas, solo el 21–36 % de los acercamientos termina en captura, con cualquier depredador y cualquier giro. Contra presas dispersas, el 64–95 %: ahí casi cada acercamiento es una captura, unos 55 acercamientos por partida para unas 50 capturas.
+  - **Cambio de blanco:** el blanco es la presa más cercana, y en el grupo cambia de una a otra. Hay de 2 a 9 cambios por captura, más con giro lento.
+- **El giro decide cuántas veces puede volver a intentarlo.** Lo que cambia con el giro no es la eficacia de cada acercamiento, sino cuántos acercamientos logra el depredador.
+  - **Radio de giro:** un depredador que va a 3 por paso necesita un radio de 3/θ para volver: 57 a 3°, 29 a 6° y 7 a 24°.
+  - **Exacta:** a 3° hace 64 acercamientos y mata 16; a 6°, 156 y mata 40. Desde 10° hay acercamientos de sobra (unos 160) y caza a las 50 presas aunque fallen 7 de cada 10.
+  - **Cuándo paga agruparse:** cuando cada pasada de largo cuesta caro, es decir, cuando el depredador gira lento.
+- **Por qué la frontera del fijo está más lejos:** con el mismo giro, el fijo vuelve a acercarse mucho menos que el exacto aprendido (93 frente a 156 acercamientos a 6°, 129 frente a 145 a 24°). Con la misma eficacia por acercamiento, el fijo necesita un giro de unos 36–45° para lograr los acercamientos que el exacto logra con 10°.
+  - **Por qué lo hace mejor el aprendido:** la evolución le enseñó a recuperar la persecución tras fallar (el fijo siempre gira a tope hacia la más cercana). Esto es tentativo: no lo hemos visto trayectoria por trayectoria.
+- **Dónde caen las capturas:** en todas las celdas, las víctimas tienen menos vecinos que la media (víctima/población 0.78–0.90 con información exacta). Entre el 38 % y el 51 % estaban solas, entre el 40 % y el 48 % en el borde y solo entre el 10 % y el 17 % en el centro. Con la misma regla de captura y `pred_const=1`, el grupo protege al centro sin confusión. Esto también responde a que el efecto no es solo "modo de ataque": el depredador ataca siempre a la más cercana, y la protección sale de la geometría de la persecución.
+- **Retina, sin confusión:** agruparse no paga de forma consistente. El signo cambia de una celda a otra, y a veces el grupo es una trampa (a 10° y 24° las agrupadas sobreviven 0.3–1.9 frente a unas 26 las dispersas).
+  - **Presión de depredación débil:** las dispersas sobreviven 23–28 contra cualquier depredador de retina. Hay poca presión para defenderse y nada empuja hacia el grupo; con confusión, el grupo sí paga, y por eso la confusión es necesaria con retina.
+  - **Las víctimas de grupo son más centrales:** 20–35 % de centro frente a 10–17 % con información exacta. Es tentativo, pero apunta a que la retina binaria lleva al depredador hacia donde se iluminan más sectores, es decir, hacia el grupo.
+
+**Seguro:** el cambio de signo de lo que paga agruparse coincide con las dos fronteras evolutivas; agruparse reduce la eficacia de cada acercamiento a una cuarta parte con cualquier giro; con giro rápido, el depredador compensa con más acercamientos.
+**Tentativo:** que la pasada de largo venga del cambio de blanco dentro del grupo (falta un control con `pred_lock=1`), que el exacto aprendido recupere mejor la persecución (falta verlo en trayectorias del visor) y la interpretación de retina (los depredadores de retina son cerebros idiosincrásicos, uno por celda).
+- **Limitaciones:** agrupadas y dispersas son genomas distintos (también pueden diferir en cómo huyen); los umbrales de 10 y 30 del acercamiento son arbitrarios; se usó un solo depredador por celda (la mediana).
+
 ## Paper 2: piloto de oclusión (`oclusion_piloto`, local, 2026-12-08)
 
 Presa `rays` (24 sectores en 180°, red recurrente de 8 ocultas, `prey_accel=0.05`) contra depredador fijo boids de 6°, sin confusión, arranque central; 2 réplicas × 400 generaciones por condición (`experiments/oclusion_piloto.json`, `runs/oclusion_piloto`, commit f0c1279). Condiciones: oclusión sí/no × la presa ve al depredador a 100 (normal) o a 25 (`_corto`, control positivo).

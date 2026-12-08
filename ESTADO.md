@@ -158,6 +158,14 @@ gh run download <id> -D runs/gh_x/<id> -n resultados      # el artefacto "result
   - **con 3 depredadores** a v1: 0/20.
 
   La **presión de depredación no lo explica:** a v1,5 sobreviven 24.6 presas (menos que a v3, 26.8) y no hay enjambre. Sin confusión, el enjambre exige un depredador mucho más rápido **y** una presa que gire más que él, y las dos condiciones de Li caen fuera. Con confusión basta v1,5 (20/20), y a v3 con giro simétrico sigue en 18/20. El enjambre de Li sin confusión debe venir de lo que no reproducimos (RL, recompensa, percepción): es una diferencia abierta para el paper.
+- **Mecanismo (prueba de cruce y registro de ataques, local, 2026-12-08; detalle en RESULTADOS.md):** 51 presas medianas contra el depredador "sin confusión" de cada celda, 20 partidas, sin confusión.
+  - **Cuánto paga agruparse:** con información exacta, el cambio de signo de lo que paga agruparse (supervivientes de las agrupadas menos los de las dispersas) **coincide con la frontera evolutiva**. Exacta: +18 a 3°, +9 a 6°, +2.5 a 8°, 0 a 10°. Fija: +10 a 24°, +3.6 a 36°, +0.5 a 45°.
+  - **Por qué:** contra presas agrupadas solo el 21–36 % de los acercamientos (a menos de 10) termina en captura; contra dispersas, el 64–95 %. Son pasadas de largo, con 2–9 cambios de blanco por captura.
+  - **El papel del giro:** no cambia esa eficacia, cambia cuántas veces vuelve a intentarlo el depredador. Exacta: 64 acercamientos por partida a 3°, 156 a 6°. Con giro rápido le sobran intentos y la pasada de largo ya no protege.
+  - **El fijo:** vuelve a acercarse menos que el exacto aprendido con el mismo giro (93 frente a 156 a 6°), y por eso su frontera está más lejos.
+  - **Dónde caen las capturas:** en presas solas o de borde (83–90 %).
+  - **Retina sin confusión:** agruparse no paga de forma consistente, y las dispersas sobreviven unas 25 de 50.
+  - **Tentativo:** que la pasada de largo venga del cambio de blanco (falta un control con `pred_lock=1`) y que el aprendido recupere mejor la persecución (falta verlo en trayectorias).
 - **El mapa está convergido a 1200 generaciones (`frontera_larga`, GitHub 47993320238, 3000 generaciones).** Exacta 10° sin: 5/7; retina 10° con: 0/7; fija 36° sin: 7/7. De 21 semillas, 19 no cambian de clase entre 1200 y 3000. En retina con confusión el enjambre aparece y se erosiona (transitorio, no lento).
 
 ## 6. Literatura y novedad (resumen; detalle en LITERATURA.md)
@@ -198,9 +206,10 @@ gh run download <id> -D runs/gh_x/<id> -n resultados      # el artefacto "result
    - `reconciliar_li` (47992722334, 240 semillas) y `frontera_larga` (47993320238, 21 semillas a 3000 generaciones). Resumen en la sección 5.
    - Ronda 2: `barrido_li`, `barrido_giro_info_mas` y `barrido_giro_info_frontera` (runs 47899183761, 47899192862 y 47899200334).
    - **Siguiente para el paper:** contar a Li como diferencia abierta. La ventaja de giro de la presa es la candidata a mecanismo, a probar en el punto 2.
-2. **Mecanismo** (local, con `build/eval`): ¿por qué agruparse protege del perseguidor exacto que gira lento sin confusión?
-   - **Prueba de cruce:** presas que forman enjambre frente a presas dispersas ante cada tipo de depredador y giro, sin confusión (cuánto paga agruparse en cada región del mapa).
-   - **Registro de ataques:** fallos y pasadas de largo, cambios de objetivo, tiempo hasta la captura. Hipótesis: el perseguidor que gira abierto se pasa de largo y pierde a su presa en el grupo.
+2. **Mecanismo: primera ronda hecha (2026-12-08, sección 5 y RESULTADOS.md).** `build/eval --ataques`, `scripts/mecanismo_cruce.py`, `scripts/mecanismo_analisis.py` y `runs/mecanismo/cruce.csv`. Lo que paga agruparse cambia de signo en las fronteras evolutivas; el grupo provoca pasadas de largo y el giro fija cuántos reintentos logra el depredador. Pendiente:
+   - **control `pred_lock=1`:** ¿desaparece la protección si el depredador no cambia de blanco?
+   - **trayectorias en el visor** del exacto frente al fijo, para ver cómo recupera la persecución cada uno;
+   - **varios depredadores por celda,** no solo la mediana, para dar intervalos.
 3. **Estadística y figuras:** modelo logístico de "hay enjambre" con interacciones giro × información × confusión y tamaños de efecto; heatmap del mapa; densidad en el tiempo; dónde caen las capturas; capturas del visor ("PNG figura").
 4. **Redacción** en la plantilla de ALIFE (MIT Press, 8 páginas): introducción, métodos, réplica y sensibilidad (arena, arranque, movimiento de la presa), resultado central, mecanismo, discusión con Li. Verificar todas las referencias antes de citarlas.
 5. **Revisión con Genaro** cuando haya borrador.
