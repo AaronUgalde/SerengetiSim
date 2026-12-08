@@ -24,6 +24,7 @@ struct Perception {
     // Solo se llenan con el controlador "rays".
     static constexpr int RAYMAX = 32;
     float ray_kin[RAYMAX], ray_pred[RAYMAX];
+    float pred_true_d = 1e9f;  // presa "rays": distancia al depredador más cercano dentro del alcance, lo vea o no
 };
 
 struct Action {

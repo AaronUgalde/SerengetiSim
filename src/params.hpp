@@ -33,6 +33,9 @@ struct Params {
     int ray_occlusion = 1;        // 1 = en cada sector solo se ve el objeto más cercano (los cuerpos tapan); 0 = transparente
     double ray_pred_range = 0;    // > 0: la presa ve al depredador solo hasta esta distancia (a los congéneres, hasta su alcance)
     int ray_lesion = 0;           // lesión al evaluar: 1 = entradas de congéneres a 0, 2 = entradas de depredador a 0
+    int ray_lesion_near = 0;      // lesión fina: entradas de congéneres a 0 solo con el depredador a < ray_lesion_dist y
+                                  // 1 = sin verlo (¿la información del depredador oculto viene de los vecinos?), 2 = viéndolo (control)
+    double ray_lesion_dist = 60;  // distancia de "depredador cerca" para ray_lesion_near (la misma que usa build/eval)
 
     // --- depredación ---
     int confusion = 1;            // interruptor de la confusión del depredador (Olson 2013)

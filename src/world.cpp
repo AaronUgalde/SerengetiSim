@@ -134,6 +134,7 @@ void World::perceive(int i, Perception& p) {
                 if (d2 > R2) continue;
                 float d = std::sqrt(d2);
                 bool vis = d < 1e-6f || (ex * a.hx + ey * a.hy) >= cos_half * d;
+                if (ray && o.kind != a.kind && d < p.pred_true_d) p.pred_true_d = d;
                 if (!vis && d > touch) continue;
                 int sector = -1;
                 if (vis && d > 1e-6f) {

@@ -268,6 +268,11 @@ public:
             if (P.ray_lesion & 1) in[1 + s] = 0;
             if (P.ray_lesion & 2) in[1 + N + s] = 0;
         }
+        if (P.ray_lesion_near && p.pred_true_d < P.ray_lesion_dist) {
+            const bool seen = p.retina != 0;  // algún sector con depredador (tras la oclusión y el alcance)
+            if ((P.ray_lesion_near == 1 && !seen) || (P.ray_lesion_near == 2 && seen))
+                for (int s = 0; s < N; s++) in[1 + s] = 0;
+        }
         const auto& w = a.g.w;
         const auto& on = a.g.on;
         if (a.hstate.size() != (size_t)NH) a.hstate.assign(NH, 0.f);

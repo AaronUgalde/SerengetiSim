@@ -324,3 +324,26 @@ Mismo montaje que `oclusion_piloto` (presa `rays`, depredador fijo boids sin con
 **Lectura:** el régimen velocidad 1,5 + 6° es el primero donde detectar al depredador paga, y las presas que lo aprovechan dependen además de los congéneres. Pero con n=10 la oclusión no cambia ni la frecuencia de esa estrategia ni la reacción al depredador no visto. Para contestar el paper 2 falta (1) una lesión que separe información social de memoria y (2) más réplicas en este régimen.
 
 **Piloto 5 (`runs/oclusion_piloto5`, 16 ocultas, velocidad 1,5 y 6°, 4 semillas × 1200 gen.):** peor que con 8 ocultas. Enjambre 0/4 y 0/4; densidad 0,59 (oclusión) y 1,56 (transparente), p_perm = 0,14; 0/8 réplicas usan al depredador y casi todas quedan dispersas con 13–16 supervivientes. Con el doble de pesos la evolución va más lenta; en 1200 generaciones la capacidad de la red no es el límite.
+
+### Lesión fina `ray_lesion_near` sobre el piloto 4 (2026-12-08)
+
+Parámetro nuevo (commit de este día): con `ray_lesion_near=1` las entradas de congéneres se ponen a cero **solo en los pasos en que el depredador está a < 60 y la presa no lo ve**; con `=2`, solo cuando lo ve (control). Se combina con `ray_lesion 2` para separar información social de memoria. Índice social = [noVe(intacta) − noVe(near1)] − [noVe(les2) − noVe(les2+near1)], en grados por paso; negativo = la parte de la reacción al depredador oculto que depende del depredador necesita a los vecinos. `scripts/eval_lesion_fina.py`, `--reps 10`.
+
+Las 6 presas que usan al depredador (supervivientes intacta / near1 / near2 / sin depredador; índice):
+
+| réplica | intacta | near1 (oculto) | near2 (visto) | les2 | índice |
+|---|---|---|---|---|---|
+| oclusión s1 | 25,3 | 11,2 | 12,5 | 11,4 | −1,36° |
+| oclusión s5 | 30,7 | 17,9 | 17,1 | 17,0 | −1,13° |
+| oclusión s6 | 20,7 | 10,8 | 14,6 | 9,9 | −1,15° |
+| transparente s2 | 29,3 | 11,2 | **29,4** | 13,5 | −1,23° |
+| transparente s5 | 18,5 | 7,5 | 11,5 | 8,8 | −1,88° |
+| transparente s7 | 19,7 | 15,0 | **29,2** | 11,6 | +0,77° |
+
+En las 14 que no usan al depredador el índice está entre −0,3 y +0,4° y near1 casi no cambia la supervivencia.
+
+**Lectura:**
+- **Sí hay dependencia social para el depredador no visto.** En las 6 presas que usan al depredador, cortar a los vecinos solo mientras el depredador está cerca y oculto baja la supervivencia hasta el nivel de no ver al depredador nunca. En 5/6 el índice es de −1,1 a −1,9°.
+- **Pero no es exclusiva de la oclusión.** Aparece igual en transparente, donde "no lo ve" significa que el depredador está detrás, fuera de los 180° del campo visual. El punto ciego trasero ya crea dependencia social; transparente-con-180° no es un control sin dependencia.
+- **En oclusión no se separa de la maniobra de grupo:** near2 (cortar vecinos cuando sí lo ve) también baja la supervivencia. En transparente s2 y s7 la disociación es limpia: near2 no daña (29,4 y 29,2), near1 sí.
+- **Siguiente paso propuesto:** el control correcto para el paper 2 es visión panorámica de 360°. En transparente-360° la presa siempre ve al depredador dentro de su alcance; con oclusión-360° los únicos puntos ciegos son los cuerpos de los congéneres. Requiere un parámetro nuevo (semiángulo de visión de la presa `rays`; hoy fijo a 90° en `olson_main.cpp`).
