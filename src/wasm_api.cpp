@@ -106,14 +106,15 @@ API void sim_step(int n) {
 
 API int sim_count() { return g_world ? (int)g_world->agents.size() : 0; }
 
-// [x, y, rumbo, tipo, tamaño (siempre 1), semiángulo de visión, sectores de retina (bits), id, radio de visión]
-// por agente (9 floats)
+// [x, y, rumbo, tipo, tamaño (siempre 1), semiángulo de visión, sectores de retina con enemigos (bits), id,
+//  radio de visión, sectores de retina con congéneres (bits)] por agente (10 floats)
 API float* sim_agents() {
     g_agents.clear();
     if (!g_world) return nullptr;
     for (auto& a : g_world->agents) {
         g_agents.insert(g_agents.end(),
-                        {a.x, a.y, a.h, (float)a.kind, 1.f, a.g.b[G_VANGLE], (float)a.retina, (float)a.id, a.g.b[G_VRANGE]});
+                        {a.x, a.y, a.h, (float)a.kind, 1.f, a.g.b[G_VANGLE], (float)a.retina, (float)a.id, a.g.b[G_VRANGE],
+                         (float)a.retina_kin});
     }
     return g_agents.data();
 }

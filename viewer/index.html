@@ -5,22 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SwarmConfusion — visor</title>
 <style>
-  /* ------------------------------------------------------------------ tema: papelería japonesa */
+  /* ------------------------------------------------------------------ tema: papelería, cuaderno de campo */
   :root {
-    --sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Helvetica Neue", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-    --serif: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --sans: "Helvetica Neue", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
     --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
     --gap: 28px;
     --margin-x: 14px;   /* línea de margen de la libreta */
   }
-  /* kinari (papel crema), sumi (tinta), ai (índigo), shu (bermellón), matcha, kincha */
+  /* papel crema, tinta, azul de pluma, rojo de sello y ocre */
   [data-theme="light"] {
     --bg:#f4efe4; --ink:#2b2723; --muted:#7a7164; --faint:#bfb5a3; --rule:#ddd3c0; --dot:rgba(43,39,35,.13);
     --prey:#29466a; --pred:#c2452d; --amber:#c4953a; --sel:#2b2723;
     --pos:#2c5582; --neg:#c2452d; --field:#faf7f0;
     --margin:#e2a49b; --tab:#ebe3d2; --tape1:rgba(196,149,58,.30); --tape2:rgba(44,85,130,.16); --seal:#c2452d;
   }
-  /* sumi / kraft oscuro: carbón cálido y texto crema */
+  /* oscuro: carbón cálido y texto crema */
   [data-theme="dark"] {
     --bg:#221f1b; --ink:#ebe3d3; --muted:#a2988a; --faint:#585148; --rule:#3a352e; --dot:rgba(235,227,211,.08);
     --prey:#9dbbe0; --pred:#e57a5c; --amber:#d6a94f; --sel:#ebe3d3;
@@ -30,7 +30,7 @@
   * { box-sizing:border-box; } [hidden] { display:none !important; }
   html, body { margin:0; height:100%; }
   body { color:var(--ink); font:13px/1.5 var(--sans); -webkit-font-smoothing:antialiased;
-         font-feature-settings:"palt" 0; display:flex; flex-direction:column; overflow:hidden;
+         display:flex; flex-direction:column; overflow:hidden;
          background-color:var(--bg);
          /* margen rojo de libreta + rejilla de puntos de 5 mm (≈ 19 px) */
          background-image:
@@ -42,7 +42,7 @@
   header.top { display:flex; align-items:flex-end; gap:var(--gap); padding:16px var(--gap) 0 calc(var(--gap) + 10px);
                border-bottom:1px solid var(--ink); position:relative; }
   .brand { flex:1; display:flex; align-items:center; gap:14px; padding-bottom:12px; min-width:0; }
-  .hanko { width:38px; height:38px; flex:none; }
+  .sello { width:38px; height:38px; flex:none; }
   .brand h1 { font:600 23px/1 var(--serif); margin:0; letter-spacing:.02em; }
   .brand .sub { color:var(--muted); font-size:12px; display:block; margin-top:5px; letter-spacing:.02em; }
   .nodate { display:grid; grid-template-columns:auto 120px; gap:2px 8px; font-size:11px; color:var(--muted);
@@ -52,7 +52,7 @@
   .tools { display:flex; gap:8px; align-items:center; padding-bottom:10px; }
 
   /* ------------------------------------------------------------------ rejilla */
-  main { flex:1; min-height:0; display:grid; grid-template-columns:232px minmax(0,1fr) 460px;
+  main { flex:1; min-height:0; display:grid; grid-template-columns:300px minmax(0,1fr) 440px;
          gap:var(--gap); padding:22px var(--gap) 14px calc(var(--gap) + 10px); }
   .col { min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-gutter:stable; }
   #right { padding-right:2px; }
@@ -72,13 +72,13 @@
        margin:0 0 14px; display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
   h2 .aux { text-transform:none; letter-spacing:0; font-weight:400; font-size:11px; color:var(--muted);
             font-variant-numeric:tabular-nums; }
-  /* cinta washi: tira translúcida, levemente inclinada, con fibras y bordes rasgados */
-  h2 .washi { position:relative; color:var(--ink); padding:5px 12px 4px; margin-left:-6px; }
-  h2 .washi::before { content:""; position:absolute; inset:0; z-index:-1; transform:rotate(-1.6deg);
+  /* cinta adhesiva de papel: tira translúcida, levemente inclinada, con fibras y bordes rasgados */
+  h2 .cinta { position:relative; color:var(--ink); padding:5px 12px 4px; margin-left:-6px; }
+  h2 .cinta::before { content:""; position:absolute; inset:0; z-index:-1; transform:rotate(-1.6deg);
        background:repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 2px, transparent 2px 5px), var(--tape1);
        clip-path:polygon(0 8%, 3% 0, 6% 10%, 9% 0, 100% 0, 97% 12%, 100% 25%, 97% 40%, 100% 55%, 97% 70%, 100% 85%, 98% 100%, 0 100%, 3% 85%, 0 70%, 3% 55%, 0 40%, 3% 25%); }
-  h2 .washi.ai::before { background:repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 2px, transparent 2px 5px), var(--tape2); transform:rotate(1.2deg); }
-  h2 .washi { isolation:isolate; }
+  h2 .cinta.azul::before { background:repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 2px, transparent 2px 5px), var(--tape2); transform:rotate(1.2deg); }
+  h2 .cinta { isolation:isolate; }
   h3 { font:600 14px/1.25 var(--serif); margin:16px 0 4px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:0 10px; }
   h3 .aux { font:400 11px var(--sans); color:var(--muted); font-variant-numeric:tabular-nums; }
 
@@ -114,11 +114,35 @@
   code { font:11px var(--mono); }
   .kbd { font:10px var(--mono); border:1px solid var(--faint); padding:0 3px; background:var(--field); }
 
+  /* ------------------------------------------------------------------ catálogo de experimentos */
+  .pregunta { font:600 13.5px/1.35 var(--serif); margin:2px 0 6px; }
+  .montaje { color:var(--muted); font-size:11.5px; margin:0 0 12px; }
+  .variant { display:block; width:100%; text-align:left; margin:0 0 6px; padding:7px 9px 6px; font:400 12px/1.35 var(--sans);
+             letter-spacing:0; }
+  .variant small { display:block; color:var(--muted); font-size:11px; margin-top:2px; }
+  .variant.sel, .variant.sel:hover { background:var(--tab); border-color:var(--seal);
+             box-shadow:inset 0 0 0 2px var(--tab), inset 0 0 0 2.6px var(--seal); }
+  .tag { display:inline-block; font-size:10px; line-height:14px; padding:0 5px; margin-left:6px; border:1px solid var(--faint);
+         color:var(--muted); vertical-align:1px; }
+  .tag.con { border-color:var(--pred); color:var(--pred); }
+  table.grid { border-collapse:collapse; width:100%; font-size:11px; font-variant-numeric:tabular-nums; margin:0 0 8px; }
+  table.grid th { font-weight:500; color:var(--muted); padding:1px 2px 3px; text-align:center; font-size:10.5px; }
+  table.grid th.g { text-align:right; padding-right:6px; }
+  table.grid td { text-align:center; padding:4px 0 3px; border:1px solid var(--rule); cursor:pointer; color:var(--ink); }
+  table.grid td:hover { outline:1px solid var(--muted); outline-offset:-1px; }
+  table.grid td.sel { outline:2px solid var(--seal); outline-offset:-2px; font-weight:600; }
+  table.grid td.vacia { cursor:default; color:var(--faint); }
+  table.grid td.vacia:hover { outline:none; }
+  .celda { font-size:11.5px; margin:4px 0 8px; }
+  .aviso { color:var(--seal); font-size:11px; margin:8px 0 0; }
+
   /* ------------------------------------------------------------------ estado: renglones */
   dl.stats { display:grid; grid-template-columns:1fr auto; gap:0 12px; margin:0; font-variant-numeric:tabular-nums; }
   dl.stats dt, dl.stats dd { padding:4px 0 3px; border-bottom:1px solid var(--rule); }
   dl.stats dt { color:var(--muted); }
   dl.stats dd { margin:0; text-align:right; }
+  dl#config { grid-template-columns:104px 1fr; font-size:12px; }
+  dl#config dd { text-align:left; }
 
   /* ------------------------------------------------------------------ cerebros */
   .placeholder { color:var(--muted); font-size:12px; padding:16px 0; border-top:1px dashed var(--faint); border-bottom:1px dashed var(--faint); text-align:center; }
@@ -140,7 +164,7 @@
   /* ------------------------------------------------------------------ responsive */
   @media (max-width: 1280px) {
     body { overflow:auto; height:auto; display:block; }
-    main { grid-template-columns:220px minmax(0,1fr); flex:none; }
+    main { grid-template-columns:290px minmax(0,1fr); flex:none; }
     #right { grid-column:1 / -1; }
     .col { overflow:visible; }
     #stageInner { height:auto; }
@@ -157,93 +181,51 @@
 <body>
 <header class="top">
   <div class="brand">
-    <!-- sello hanko: 群 (enjambre) en bermellón, borde con leve irregularidad -->
-    <svg class="hanko" viewBox="0 0 40 40" aria-hidden="true">
+    <!-- sello de tinta: un enjambre de puntos y un depredador, con borde levemente irregular -->
+    <svg class="sello" viewBox="0 0 40 40" aria-hidden="true">
       <defs><filter id="inkbleed" x="-10%" y="-10%" width="120%" height="120%">
         <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/>
         <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter></defs>
-      <g filter="url(#inkbleed)" fill="none" stroke="var(--seal)">
-        <rect x="3" y="3" width="34" height="34" stroke-width="2.6"/>
-        <text x="20" y="28.5" text-anchor="middle" fill="var(--seal)" stroke="none"
-              font-family="Hiragino Mincho ProN, Yu Mincho, YuMincho, serif" font-size="23" font-weight="700">群</text>
+      <g filter="url(#inkbleed)">
+        <rect x="3" y="3" width="34" height="34" fill="none" stroke="var(--seal)" stroke-width="2.6"/>
+        <g fill="var(--seal)">
+          <circle cx="14" cy="15" r="2.2"/><circle cx="20" cy="12.5" r="2.2"/><circle cx="17.5" cy="19.5" r="2.2"/>
+          <circle cx="11.5" cy="21.5" r="2.2"/><circle cx="22.5" cy="18" r="2.2"/><circle cx="16" cy="25.5" r="2.2"/>
+          <path d="M33 30 L24.5 26.2 L26.8 31.6 Z"/>
+        </g>
       </g>
     </svg>
     <div><h1>SwarmConfusion</h1><span class="sub">cuaderno de campo · confusión del depredador y evolución de enjambres</span></div>
   </div>
-  <div class="nodate" title="No. = semilla y evaluación · Date = paso de la simulación">
-    <b>NO.</b><span id="hdrNo">—</span>
-    <b>DATE</b><span id="hdrDate">—</span>
+  <div class="nodate" title="N.º = semilla y evaluación · Paso = paso de la simulación">
+    <b>N.º</b><span id="hdrNo">—</span>
+    <b>PASO</b><span id="hdrDate">—</span>
   </div>
   <div class="tools">
     <label class="exportopt" title="Exporta con fondo blanco liso y paleta clara, sin retícula"><input id="plainExport" type="checkbox"> fondo blanco</label>
     <button id="exportFig" class="quiet" title="Mundo, poblaciones y redes en una sola imagen (×3)">PNG figura</button>
     <button id="exportWorld" class="quiet" title="Solo el mundo con leyenda y escala (×3)">PNG mundo</button>
-    <button id="theme" class="quiet" title="Cambiar tema claro/oscuro">Sumi</button>
+    <button id="theme" class="quiet" title="Cambiar tema claro/oscuro">Oscuro</button>
   </div>
 </header>
 
 <main>
   <!-- ============================================================ columna izquierda: controles -->
   <div class="col" id="left">
+    <section id="expPanel">
+      <h2><span class="cinta">Experimento</span></h2>
+      <label class="field"><span>Experimento</span><select id="expSel"></select></label>
+      <p class="pregunta" id="expQ"></p>
+      <p class="montaje" id="expSetup"></p>
+      <div id="variants"></div>
+    </section>
+
     <section id="livePanel">
-      <h2><span class="washi">Simulación</span></h2>
-      <label class="field"><span>Genomas evolucionados</span>
-        <select id="olsonGenome">
-          <optgroup label="Boids (genes medios)">
-            <option value="conf">evolucionado con confusión</option>
-            <option value="noconf">evolucionado sin confusión</option>
-            <option value="naive">sin manada (cohesión 0)</option>
-          </optgroup>
-          <optgroup label="Olson 2013 · retinas completas (gen 1200)">
-            <option value="rn2013_conf">con confusión · enjambre (densidad 8.9)</option>
-            <option value="rn2013_noconf">sin confusión · dispersas (0.4)</option>
-          </optgroup>
-          <optgroup label="Olson 2016 · visión del depredador coevoluciona (gen 1200)">
-            <option value="rn2016_conf_enjambre">con confusión · visión 60°, enjambre (5.0)</option>
-            <option value="rn2016_conf_estrecho">con confusión · visión 46°, dispersas (0.5)</option>
-            <option value="rn2016_noconf">sin confusión · visión 133° (0.5)</option>
-          </optgroup>
-          <optgroup label="Presa que puede pararse · gen 1200">
-            <option value="rnstop_conf_enjambre">con confusión · enjambre, casi no se para (7.1)</option>
-            <option value="rnstop_conf_quieta">con confusión · quieta 93 % del tiempo (0.5)</option>
-            <option value="rnstop_noconf">sin confusión · dispersas (0.7)</option>
-          </optgroup>
-          <optgroup label="Giro × información del depredador · gen 1200 (densidad en 20 partidas)">
-            <option value="rnbar_retina_6_con">retina, giro 6° · con confusión · enjambre (23.5)</option>
-            <option value="rnbar_retina_6_sin">retina, giro 6° · sin confusión · dispersas (0.3)</option>
-            <option value="rnbar_retina_24_con">retina, giro 24° · con confusión · ni así hay enjambre (0.3)</option>
-            <option value="rnbar_exacta_3_sin">exacta, giro 3° · sin confusión · enjambre igual (22.7)</option>
-            <option value="rnbar_exacta_24_sin">exacta, giro 24° · sin confusión · casi las extermina (0.2)</option>
-            <option value="rnbar_exacta_24_con">exacta, giro 24° · con confusión · enjambre (18.2)</option>
-            <option value="rnbar_fija_12_sin">perseguidor fijo, giro 12° · sin confusión · enjambre (18.0)</option>
-            <option value="rnbar_fija_57_sin">perseguidor fijo, giro 57° · sin confusión · las extermina (0.2)</option>
-          </optgroup>
-          <optgroup label="Arena de Olson: paredes y arranque central · gen 1200 (densidad en 20 partidas)">
-            <option value="rnpar_ambas_con">paredes + centro · con confusión · enjambre (27.2)</option>
-            <option value="rnpar_ambas_sin">paredes + centro · sin confusión · dispersas (0.7)</option>
-            <option value="rnpar_centro_con">toro, arranque central · con confusión · enjambre (24.3)</option>
-            <option value="rnpar_centro_con_falla">toro, arranque central · con confusión · no despega (2.6)</option>
-            <option value="rnpar_centro_sin">toro, arranque central · sin confusión · dispersas (0.6)</option>
-            <option value="rnpar_paredes_con">solo paredes · con confusión (9.9)</option>
-            <option value="rnpar_paredes_sin">solo paredes · sin confusión · se agrupan igual (9.8)</option>
-          </optgroup>
-          <optgroup label="Presa que acelera o frena · gen 1200 (densidad en 20 partidas)">
-            <option value="rnaccel_conf_enjambre">con confusión · enjambre a 83 % de velocidad (11.8)</option>
-            <option value="rnaccel_conf_lenta">con confusión · parada 77 % del tiempo (0.5)</option>
-            <option value="rnaccel_noconf_rapida">sin confusión · a tope, dispersas (0.5)</option>
-            <option value="rnaccel_noconf_lenta">sin confusión · parada 90 % del tiempo (0.4)</option>
-            <option value="rnaccel_conf_local">con confusión · réplica local en la Mac, enjambre (9.4)</option>
-          </optgroup>
-          <optgroup label="Presa neural + depredador con retina">
-            <option value="retina1200_conf">neural · con confusión · gen 1200</option>
-            <option value="retina1200_noconf">neural · sin confusión · gen 1200</option>
-            <option value="retina_conf">neural · con confusión · gen 200</option>
-            <option value="retina_noconf">neural · sin confusión · gen 200</option>
-          </optgroup>
-        </select></label>
+      <h2>Simulación</h2>
       <label class="field"><span>Semilla</span><input id="seed" type="number" value="1"></label>
       <label class="check"><input id="confusion" type="checkbox" checked> Confusión del depredador</label>
-      <label class="check"><input id="cones" type="checkbox"> Conos de visión</label>
+      <label class="check"><input id="cones" type="checkbox" checked> Campo visual del depredador</label>
+      <label class="check"><input id="preyView" type="checkbox" checked> Campo visual de la presa seguida</label>
       <label class="field"><span>Pasos por cuadro</span>
         <span class="range"><input id="speed" type="range" min="1" max="300" value="10"><output id="speedv">10</output></span></label>
       <div class="row">
@@ -251,8 +233,14 @@
         <button id="pause">Pausa</button>
         <button id="stepBtn" class="quiet" title="Avanza un paso (con la simulación en pausa)">+1</button>
       </div>
-      <p class="note">Clic sobre un agente para seguir su red. <span class="kbd">espacio</span> pausa.</p>
+      <p class="note">Clic sobre una presa para seguirla y ver su campo visual; clic en vacío vuelve a la automática. <span class="kbd">espacio</span> pausa.</p>
       <p id="wasmMsg" class="note"></p>
+    </section>
+
+    <section>
+      <h2>Configuración en uso</h2>
+      <dl class="stats" id="config"></dl>
+      <p class="aviso" id="confWarn" hidden></p>
     </section>
 
     <section>
@@ -271,7 +259,7 @@
       <canvas id="chart"></canvas>
     </section>
     <section id="brainSec">
-      <h2><span class="washi ai">Redes neuronales</span> <span class="aux">activaciones del último paso</span></h2>
+      <h2><span class="cinta azul">Redes neuronales</span> <span class="aux">activaciones del último paso</span></h2>
       <div id="netPred">
         <h3><span id="netPredTitle">Depredador</span><span class="aux" id="netPredAux"></span></h3>
         <canvas id="cvPred"></canvas>
@@ -304,8 +292,8 @@
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const S = 9;          // floats por agente en el arreglo normalizado (igual que sim_agents)
-const FOOT = 46;      // franja inferior del lienzo del mundo: leyenda, escala y pie
+const S = 10;         // floats por agente en el arreglo normalizado (igual que sim_agents)
+const FOOT = 64;      // franja inferior del lienzo del mundo: leyenda (hasta 2 renglones), escala y pie
 // Arquitecturas de red: "neural" (16 entradas procesadas, 3 salidas) y "retina" (Olson 2013: sesgo + 12 sectores con
 // congéneres + 12 con enemigos, una salida: girar). Se reconocen por el número de pesos.
 function mkLayout(NI, NH, NO, ctrl) {
@@ -361,7 +349,7 @@ const fmt = (v, d = 2) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d);
 const thin = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 function setTheme(t) {
   document.documentElement.dataset.theme = t;
-  $('theme').textContent = t === 'dark' ? 'Kinari' : 'Sumi';  // nombre del tema al que se cambia
+  $('theme').textContent = t === 'dark' ? 'Claro' : 'Oscuro';  // nombre del tema al que se cambia
   try { localStorage.setItem('swarmconfusion-theme', t); } catch (e) {}
   readTheme();
 }
@@ -390,23 +378,45 @@ function drawWorld(x, W, F, focus) {
   const s = W / F.L, a = F.a;
   paper(x, W, W + FOOT);
   x.save(); x.beginPath(); x.rect(0, 0, W, W); x.clip();
-  // campo visual de los depredadores
-  for (let i = 0; i < F.n; i++) {
+  // Campo visual. En el toro se dibuja también en las copias vecinas para que se vea al cruzar el borde.
+  // Sector k de la retina: de rumbo−va (k = 0) a rumbo+va; en pantalla y crece hacia abajo, igual que en el motor.
+  const copies = (px, py, r, fn) => {
+    for (const ox of [-W, 0, W]) for (const oy of [-W, 0, W]) {
+      if (px + ox + r < 0 || px + ox - r > W || py + oy + r < 0 || py + oy - r > W) continue;
+      if (F.walls && (ox || oy)) continue;
+      fn(px + ox, py + oy);
+    }
+  };
+  const sectors = (px, py, h, va, vr, layers, edge) => {
+    const w = 2*va/12;
+    for (let k = 0; k < 12; k++) {
+      x.beginPath(); x.moveTo(px, py); x.arc(px, py, vr, h - va + k*w, h - va + (k + 1)*w); x.closePath();
+      for (const [bits, col] of layers) if ((bits >> k) & 1) { x.fillStyle = col; x.fill(); }
+      x.strokeStyle = edge; x.lineWidth = .6; x.stroke();
+    }
+  };
+  if (F.cones) for (let i = 0; i < F.n; i++) {
     const o = i*S; if (a[o+3] !== 1) continue;
     const px = a[o]*s, py = a[o+1]*s, h = a[o+2], va = a[o+5], vr = a[o+8]*s;
-    if (F.retina) {
-      const bits = a[o+6], w = 2*va/12;
-      for (let k = 0; k < 12; k++) {
-        // sector k va de rumbo−va (k=0) a rumbo+va; en pantalla y crece hacia abajo, igual que en el motor
-        const on = (bits >> k) & 1;
-        x.beginPath(); x.moveTo(px, py); x.arc(px, py, vr, h - va + k*w, h - va + (k + 1)*w); x.closePath();
-        if (on) { x.fillStyle = alpha(C.amber, .3); x.fill(); }
-        x.strokeStyle = alpha(C.pred, .28); x.lineWidth = .6; x.stroke();
+    if (!(va > 0)) continue;
+    copies(px, py, vr, (cx, cy) => {
+      if (F.retina) sectors(cx, cy, h, va, vr, [[a[o+6], alpha(C.amber, .3)]], alpha(C.pred, .28));
+      else {
+        x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, vr, h - va, h + va); x.closePath();
+        x.fillStyle = alpha(C.pred, .05); x.fill(); x.strokeStyle = alpha(C.pred, .3); x.lineWidth = .6; x.stroke();
       }
-    } else if (F.cones && va > 0) {
-      x.beginPath(); x.moveTo(px, py); x.arc(px, py, vr, h - va, h + va); x.closePath();
-      x.fillStyle = alpha(C.pred, .05); x.fill(); x.strokeStyle = alpha(C.pred, .3); x.lineWidth = .6; x.stroke();
-    }
+    });
+  }
+  // campo visual de la presa seguida: con retina, sectores con congéneres (azul) y con depredador (rojo)
+  if (F.preyView && focus && focus.prey >= 0) {
+    const o = focus.prey*S, px = a[o]*s, py = a[o+1]*s, h = a[o+2], va = a[o+5], vr = a[o+8]*s;
+    if (va > 0) copies(px, py, vr, (cx, cy) => {
+      if (F.preyRetina) sectors(cx, cy, h, va, vr, [[a[o+9], alpha(C.prey, .22)], [a[o+6], alpha(C.pred, .32)]], alpha(C.prey, .45));
+      else {
+        x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, vr, h - va, h + va); x.closePath();
+        x.fillStyle = alpha(C.prey, .07); x.fill(); x.strokeStyle = alpha(C.prey, .45); x.lineWidth = .6; x.stroke();
+      }
+    });
   }
   // presas
   x.fillStyle = C.prey;
@@ -436,26 +446,38 @@ function drawWorld(x, W, F, focus) {
   drawWorldFooter(x, W, F);
 }
 function drawWorldFooter(x, W, F) {
-  const y = W + 18;
+  const y0 = W + 16;
+  let y = y0;
   x.font = font(11.5); x.textBaseline = 'middle'; x.textAlign = 'left';
   let cx = 0;
-  const item = (draw, label) => { draw(cx + 6, y); x.fillStyle = C.muted; x.fillText(label, cx + 16, y); cx += 16 + x.measureText(label).width + 18; };
+  const item = (draw, label) => {
+    const w = 16 + x.measureText(label).width;
+    if (cx > 0 && cx + w > W - (y === y0 ? 130 : 0)) { cx = 0; y += 18; }  // el primer renglón deja sitio a la escala
+    draw(cx + 6, y); x.fillStyle = C.muted; x.fillText(label, cx + 16, y); cx += w + 18;
+  };
   item((px, py) => { x.beginPath(); x.arc(px, py, 3, 0, 7); x.fillStyle = C.prey; x.fill(); }, 'presa');
   item((px, py) => { x.beginPath(); x.moveTo(px + 6, py); x.lineTo(px - 4, py - 4.5); x.lineTo(px - 4, py + 4.5); x.closePath(); x.fillStyle = C.pred; x.fill(); }, 'depredador');
-  if (F.retina) item((px, py) => { x.beginPath(); x.moveTo(px - 5, py + 5); x.arc(px - 5, py + 5, 12, -1.1, -.45); x.closePath();
-    x.fillStyle = alpha(C.amber, .6); x.fill(); }, 'sector de retina con presa');
-  else if (F.cones) item((px, py) => { x.beginPath(); x.moveTo(px - 5, py + 5); x.arc(px - 5, py + 5, 12, -1.1, -.45); x.closePath();
-    x.fillStyle = alpha(C.pred, .15); x.fill(); }, 'campo visual');
+  const wedge = col => (px, py) => { x.beginPath(); x.moveTo(px - 5, py + 5); x.arc(px - 5, py + 5, 12, -1.1, -.45); x.closePath(); x.fillStyle = col; x.fill(); };
+  if (F.cones && F.retina) item(wedge(alpha(C.amber, .6)), 'el depredador ve presa');
+  else if (F.cones) item(wedge(alpha(C.pred, .15)), 'visión del depredador');
+  if (F.preyView && F.focus && F.focus.prey >= 0) {
+    if (F.preyRetina) { item(wedge(alpha(C.prey, .4)), 'la presa ve congénere'); item(wedge(alpha(C.pred, .45)), 've depredador'); }
+    else item(wedge(alpha(C.prey, .2)), 'visión de la presa');
+  }
   if (F.focus) item((px, py) => { x.beginPath(); x.arc(px, py, 4, 0, 7); x.strokeStyle = C.sel; x.lineWidth = 1.3; x.stroke(); }, 'seguido');
   // barra de escala
   const len = niceBar(F.L / 5), bw = len * W / F.L, bx = W - bw;
   x.strokeStyle = C.ink; x.lineWidth = 1.2; x.beginPath();
-  x.moveTo(bx, y - 3); x.lineTo(bx, y + 1); x.lineTo(W, y + 1); x.lineTo(W, y - 3); x.stroke();
-  x.fillStyle = C.ink; x.textAlign = 'right'; x.fillText(`${len} u.`, bx - 6, y - 1);
+  x.moveTo(bx, y0 - 3); x.lineTo(bx, y0 + 1); x.lineTo(W, y0 + 1); x.lineTo(W, y0 - 3); x.stroke();
+  x.fillStyle = C.ink; x.textAlign = 'right'; x.fillText(`${len} u.`, bx - 6, y0 - 1);
   // pie: descripción del cuadro
-  x.textAlign = 'left'; x.fillStyle = C.muted; x.font = font(11);
-  x.fillText(F.caption || '', 0, W + 37);
-  x.textAlign = 'right'; x.fillText(`L = ${F.L}`, W, W + 37);
+  x.textAlign = 'right'; x.fillStyle = C.muted; x.font = font(11);
+  const lw = x.measureText(`L = ${F.L}`).width;
+  x.fillText(`L = ${F.L}`, W, W + 55);
+  x.textAlign = 'left';
+  let cap = F.caption || '';
+  while (cap.length > 10 && x.measureText(cap).width > W - lw - 16) cap = cap.slice(0, -2);
+  x.fillText(cap === (F.caption || '') ? cap : cap.trimEnd() + '…', 0, W + 55);
 }
 
 // ---------------------------------------------------------------- gráfica de poblaciones
@@ -590,7 +612,7 @@ function drawNet(x, W, H, net) {
   x.fillStyle = alpha(C.bg, .85); x.fillRect(Lr.hidX - hw/2 - 3, Lr.yh(0) - 24, hw + 6, 15);
   x.fillStyle = C.muted; x.fillText(hl, Lr.hidX, Lr.yh(0) - 10);
   for (let o = 0; o < NO; o++) {
-    const y = Lr.yo(o), fixed = net.retina && net.L.ctrl === 'neural' && o > 0;
+    const y = Lr.yo(o), fixed = net.constOut && net.L.ctrl === 'neural' && o > 0;
     node(Lr.outX, y, 6, o === 1 && live && !net.L.stop ? act.o(o)*2 - 1 : act.o(o), used.o[o] || fixed, fixed);
     x.textAlign = 'left'; x.textBaseline = 'middle'; x.font = font(11.5, 500); x.fillStyle = C.ink;
     x.fillText(net.L.stop && o === 1 ? (accelMode ? 'acelerar' : 'moverse') : OUT_NAMES[o], Lr.outX + 12, y - (live || fixed ? 6 : 0));
@@ -637,7 +659,7 @@ async function loadWasm() {
       agents: M.cwrap('sim_agents', 'number', []), stats: M.cwrap('sim_stats', 'number', []),
       trace: M.cwrap('sim_trace', 'number', ['number']), brain: M.cwrap('sim_brain', 'number', ['number']),
     };
-    restart();
+    if (CUR && CUR.v) restart();
   } catch (e) {
     $('wasmMsg').textContent = 'No se pudo cargar sim.js/sim.wasm. Compila con `make wasm` y sirve la carpeta con `make serve` (http://localhost:8790).';
   }
@@ -653,7 +675,176 @@ const GENE = { vrange: 0, vangle: 1, speed: 2, libre1: 3, libre2: 4, coh: 5, ali
 const OLSON_PARAMS = { world: 512, init_prey: 50, init_pred: 1, controller: 'boids', confusion_k: 1, confusion_radius: 30,
   capture_prob: 1, attack_cooldown: 10, prey_radius: 2, pred_radius: 2, max_turn: 0.1396, pred_max_turn: 0.1047 };
 let evalCount = 0;
-// Cerebros evolucionados (presa y depredador con retina) guardados por build/olson en viewer/genomes/
+
+// ---------------------------------------------------------------- catálogo de experimentos
+// Cada variante lleva exactamente los parámetros de su experimento (experiments/*.json) y su genoma en viewer/genomes/.
+// «dens» es la densidad del genoma en 20 partidas con build/eval (vecinas a < 30, media de la partida).
+const RET = { controller: 'retina', pred_controller: 'retina' };
+const EXPERIMENTS = [
+  { id: 'barrido', titulo: 'Giro × información del depredador', grid: true,
+    pregunta: '¿Hace falta la confusión para que evolucione el enjambre? Depende de qué ve el depredador y de cuánto gira.',
+    montaje: 'Presa con retina de Olson y velocidad constante; toro de 512 con arranque central. El depredador va siempre a tope y ataca al contacto: solo cambian su información y su giro máximo. La tabla da las réplicas con enjambre (densidad ≥ 5) en la generación 1200; clic en una celda para verla.' },
+  { id: 'olson2013', titulo: 'Olson 2013: la confusión basta', params: RET,
+    pregunta: '¿Basta la confusión del depredador para que evolucione el enjambre?',
+    montaje: 'Presa y depredador con retinas de 12 sectores; toro de 512 con arranque uniforme; el depredador gira 6° por paso. Generación 1200.',
+    variantes: [
+      { g: 'rn2013_conf', conf: 1, nombre: 'con confusión', resultado: 'enjambre', dens: 14.9 },
+      { g: 'rn2013_noconf', conf: 0, nombre: 'sin confusión', resultado: 'dispersas', dens: 0.1 }] },
+  { id: 'olson2016', titulo: 'Olson 2016: la visión del depredador coevoluciona', params: RET,
+    pregunta: '¿Qué pasa si el ángulo de visión del depredador también evoluciona?',
+    montaje: 'Como Olson 2013, pero el semiángulo de visión del depredador es un gen que evoluciona. Generación 1200.',
+    variantes: [
+      { g: 'rn2016_conf_enjambre', conf: 1, nombre: 'con confusión · visión de 60°', resultado: 'agrupamiento débil (ninguna réplica llega a enjambre)', dens: 2.6 },
+      { g: 'rn2016_conf_estrecho', conf: 1, nombre: 'con confusión · visión de 46°', resultado: 'dispersas', dens: 0.5 },
+      { g: 'rn2016_noconf', conf: 0, nombre: 'sin confusión · visión de 133°', resultado: 'dispersas', dens: 0.3 }] },
+  { id: 'arena', titulo: 'Arena de Olson: paredes y arranque central', params: RET,
+    pregunta: '¿Por qué la densidad de Olson es mayor que la de nuestra réplica?',
+    montaje: 'Mismos cerebros que Olson 2013; cambian el borde del mundo (toro de 512 o caja cerrada de 500) y dónde nacen las presas. Generación 1200.',
+    variantes: [
+      { g: 'rnpar_ambas_con', conf: 1, nombre: 'paredes + arranque central · con confusión', resultado: 'enjambre', dens: 27.2, params: { walls: 1, world: 500, spawn_frac: 0.614 } },
+      { g: 'rnpar_ambas_sin', conf: 0, nombre: 'paredes + arranque central · sin confusión', resultado: 'dispersas', dens: 0.7, params: { walls: 1, world: 500, spawn_frac: 0.614 } },
+      { g: 'rnpar_centro_con', conf: 1, nombre: 'toro, arranque central · con confusión', resultado: 'enjambre', dens: 24.3, params: { spawn_frac: 0.6 } },
+      { g: 'rnpar_centro_con_falla', conf: 1, nombre: 'toro, arranque central · con confusión', resultado: 'no despega', dens: 2.6, params: { spawn_frac: 0.6 } },
+      { g: 'rnpar_centro_sin', conf: 0, nombre: 'toro, arranque central · sin confusión', resultado: 'dispersas', dens: 0.6, params: { spawn_frac: 0.6 } },
+      { g: 'rnpar_paredes_con', conf: 1, nombre: 'solo paredes · con confusión', resultado: 'agrupadas', dens: 9.9, params: { walls: 1, world: 500 } },
+      { g: 'rnpar_paredes_sin', conf: 0, nombre: 'solo paredes · sin confusión', resultado: 'se agrupan contra la pared', dens: 9.8, params: { walls: 1, world: 500 } }] },
+  { id: 'stop', titulo: 'Presa que puede pararse', params: { ...RET, prey_stop: 1 },
+    pregunta: '¿Cambia algo si la presa puede quedarse quieta?',
+    montaje: 'Como Olson 2013, con una 2.ª salida que decide si la presa avanza o se queda quieta. Generación 1200.',
+    variantes: [
+      { g: 'rnstop_conf_enjambre', conf: 1, nombre: 'con confusión', resultado: 'enjambre, casi no se para', dens: 8.0 },
+      { g: 'rnstop_conf_quieta', conf: 1, nombre: 'con confusión', resultado: 'quieta el 93 % del tiempo', dens: 0.5 },
+      { g: 'rnstop_noconf', conf: 0, nombre: 'sin confusión', resultado: 'dispersas', dens: 1.0 }] },
+  { id: 'accel', titulo: 'Presa que acelera o frena', params: { ...RET, prey_accel: 0.05 },
+    pregunta: '¿Y si la presa cambia de velocidad poco a poco?',
+    montaje: 'Como Olson 2013; la 2.ª salida acelera o frena (hasta 5 % de la velocidad máxima por paso). Generación 1200.',
+    variantes: [
+      { g: 'rnaccel_conf_enjambre', conf: 1, nombre: 'con confusión', resultado: 'enjambre a 83 % de velocidad', dens: 11.8 },
+      { g: 'rnaccel_conf_lenta', conf: 1, nombre: 'con confusión', resultado: 'parada el 77 % del tiempo', dens: 0.5 },
+      { g: 'rnaccel_noconf_rapida', conf: 0, nombre: 'sin confusión', resultado: 'a tope, dispersas', dens: 0.5 },
+      { g: 'rnaccel_noconf_lenta', conf: 0, nombre: 'sin confusión', resultado: 'parada el 90 % del tiempo', dens: 0.4 },
+      { g: 'rnaccel_conf_local', conf: 1, nombre: 'con confusión · réplica corrida en la Mac', resultado: 'enjambre', dens: 9.4 }] },
+  { id: 'antiguos', titulo: 'Modelos iniciales (boids y red de 16 entradas)',
+    pregunta: 'Primeras versiones del modelo, antes de las retinas completas de Olson.',
+    montaje: 'Presa boids con los genes medios evolucionados (cohesión, alineación, separación, huida) o presa con red neural de entradas procesadas frente a un depredador con retina.',
+    variantes: [
+      { g: 'conf', conf: 1, boids: true, nombre: 'boids · evolucionado con confusión', resultado: 'genes medios' },
+      { g: 'noconf', conf: 0, boids: true, nombre: 'boids · evolucionado sin confusión', resultado: 'genes medios' },
+      { g: 'naive', conf: 1, boids: true, nombre: 'boids · sin manada', resultado: 'cohesión 0' },
+      { g: 'retina1200_conf', conf: 1, nombre: 'red de 16 entradas · con confusión', resultado: 'generación 1200', dens: 17.6, params: { controller: 'neural', pred_controller: 'neural', pred_retina: 1 } },
+      { g: 'retina1200_noconf', conf: 0, nombre: 'red de 16 entradas · sin confusión', resultado: 'generación 1200', dens: 0.3, params: { controller: 'neural', pred_controller: 'neural', pred_retina: 1 } },
+      { g: 'retina_conf', conf: 1, nombre: 'red de 16 entradas · con confusión', resultado: 'generación 200', dens: 14.1, params: { controller: 'neural', pred_controller: 'neural', pred_retina: 1 } },
+      { g: 'retina_noconf', conf: 0, nombre: 'red de 16 entradas · sin confusión', resultado: 'generación 200', dens: 0.7, params: { controller: 'neural', pred_controller: 'neural', pred_retina: 1 } }] },
+];
+const INFO_NAME = { retina: 'retina', exacta: 'exacta', fija: 'fija' };
+let SWEEP = null;                 // viewer/genomes/barrido.json: celda -> { info, giro, confusion, n, enjambres, densidad, params, variantes }
+let CUR = null;                   // { exp, key, v (variante), P (parámetros efectivos sin confusión), label }
+let sweepCell = 'retina_g06_con', sweepAlt = 0;
+const cellKey = (info, g, conf) => `${info}_g${String(g).padStart(2, '0')}_${conf ? 'con' : 'sin'}`;
+
+function buildExpSelect() {
+  $('expSel').innerHTML = EXPERIMENTS.map(e => `<option value="${e.id}">${e.titulo}</option>`).join('');
+}
+function variantButton(v, i, sel) {
+  const d = v.dens != null ? ` · densidad ${v.dens.toFixed(1)}` : '';
+  return `<button class="variant${sel ? ' sel' : ''}" data-i="${i}">${v.nombre}<span class="tag${v.conf ? ' con' : ''}">${v.conf ? 'con conf.' : 'sin conf.'}</span>` +
+         `<small>${v.resultado}${d}</small></button>`;
+}
+function renderExpPanel() {
+  const e = CUR.exp;
+  $('expSel').value = e.id; $('expQ').textContent = e.pregunta; $('expSetup').textContent = e.montaje;
+  if (!e.grid) {
+    $('variants').innerHTML = e.variantes.map((v, i) => variantButton(v, i, v === CUR.v)).join('');
+    $('variants').querySelectorAll('.variant').forEach(b => b.onclick = () => choose(e, e.variantes[+b.dataset.i]));
+    return;
+  }
+  if (!SWEEP) { $('variants').innerHTML = '<p class="note">Cargando la tabla…</p>'; return; }
+  const giros = [...new Set(Object.values(SWEEP).map(c => c.giro))].sort((a, b) => a - b);
+  const cols = [['retina', 0], ['retina', 1], ['exacta', 0], ['exacta', 1], ['fija', 0], ['fija', 1]];
+  let h = '<table class="grid"><tr><th class="g" rowspan="2">giro</th>' +
+          ['retina', 'exacta', 'fija'].map(i => `<th colspan="2">${INFO_NAME[i]}</th>`).join('') + '</tr><tr>' +
+          cols.map(([, c]) => `<th>${c ? 'con' : 'sin'}</th>`).join('') + '</tr>';
+  for (const g of giros) {
+    h += `<tr><th class="g">${g}°</th>`;
+    for (const [info, c] of cols) {
+      const k = cellKey(info, g, c), cell = SWEEP[k];
+      if (!cell) { h += '<td class="vacia">·</td>'; continue; }
+      const f = cell.enjambres / cell.n;
+      h += `<td data-k="${k}" class="${k === sweepCell ? 'sel' : ''}" style="background:${mix(C.bg, C.prey, .08 + .5*f)}" ` +
+           `title="${cell.enjambres} de ${cell.n} réplicas con enjambre · densidad media ${cell.densidad}">${cell.enjambres}/${cell.n}</td>`;
+    }
+    h += '</tr>';
+  }
+  h += '</table>';
+  const cell = SWEEP[sweepCell];
+  const conf = cell.confusion ? 'con confusión' : 'sin confusión';
+  h += `<p class="celda"><b>${INFO_NAME[cell.info]}, giro ${cell.giro}°, ${conf}:</b> ${cell.enjambres} de ${cell.n} réplicas con enjambre (densidad media ${cell.densidad}).</p>`;
+  const maj = cell.variantes[0].tipo;
+  h += cell.variantes.map((v, i) => variantButton({ nombre: i === 0 ? 'réplica típica' : 'réplica de la minoría',
+       resultado: `${v.tipo} · sobreviven ${v.supervivientes.toFixed(1)} de 50 · semilla ${v.semilla}`, dens: v.densidad, conf: cell.confusion }, i, i === sweepAlt)).join('');
+  $('variants').innerHTML = h;
+  $('variants').querySelectorAll('td[data-k]').forEach(td => td.onclick = () => { sweepCell = td.dataset.k; sweepAlt = 0; chooseSweep(); });
+  $('variants').querySelectorAll('.variant').forEach(b => b.onclick = () => { sweepAlt = +b.dataset.i; chooseSweep(); });
+}
+function choose(e, v) {
+  CUR = { exp: e, v, key: v.g, P: { ...OLSON_PARAMS, ...(e.params || {}), ...(v.params || {}) }, label: `${e.titulo} · ${v.nombre}` };
+  $('confusion').checked = !!v.conf;
+  location.hash = `${e.id}/${v.g}`;
+  renderExpPanel(); resetEval(); restart();
+}
+function chooseSweep() {
+  const e = EXPERIMENTS[0], cell = SWEEP[sweepCell], sv = cell.variantes[Math.min(sweepAlt, cell.variantes.length - 1)];
+  const v = { g: sv.genoma, conf: cell.confusion ? 1 : 0 };
+  CUR = { exp: e, v, key: sv.genoma, P: { ...OLSON_PARAMS, ...cell.params },
+          label: `${INFO_NAME[cell.info]} · giro ${cell.giro}° · ${cell.confusion ? 'con' : 'sin'} confusión · ${sv.tipo}` };
+  $('confusion').checked = cell.confusion;
+  location.hash = `barrido/${sweepCell}/${sweepAlt}`;
+  renderExpPanel(); resetEval(); restart();
+}
+function chooseExp(id) {
+  const e = EXPERIMENTS.find(x => x.id === id) || EXPERIMENTS[0];
+  if (e.grid) { if (SWEEP) chooseSweep(); else { CUR = { exp: e }; renderExpPanel(); } }
+  else choose(e, e.variantes[0]);
+}
+function resetEval() { evalCount = 0; ghosts = []; selId = autoPred = autoPrey = null; }
+
+// descripción legible de lo que se está simulando, a partir de los parámetros efectivos
+const deg = r => `${Math.round(r * 180 / Math.PI)}°`;
+const predCtrl = P => P.pred_controller || P.controller;
+const predRetina = P => predCtrl(P) === 'retina' || (predCtrl(P) === 'neural' && +P.pred_retina === 1);
+function describe(P, st) {
+  const pc = predCtrl(P);
+  const presa = P.controller === 'retina' ? 'red con retina de Olson (12 sectores de congéneres + 12 de depredador)'
+              : P.controller === 'neural' ? 'red de 16 entradas procesadas' : 'boids (reglas fijas con genes evolucionados)';
+  const mov = +P.prey_stop ? 'puede pararse en seco' : +P.prey_accel ? `acelera o frena (${Math.round(P.prey_accel*100)} % por paso)` : 'velocidad constante';
+  const info = pc === 'retina' ? 'retina binaria de 12 sectores (Olson)'
+             : pc === 'neural' && +P.pred_retina ? 'red con retina binaria de 12 sectores'
+             : pc === 'neural' ? 'red con dirección y distancia exactas de la presa más cercana'
+             : 'perseguidor fijo sin red: va hacia la presa más cercana';
+  const conducta = +P.pred_const ? 'siempre a tope y ataca al contacto'
+                 : pc === 'retina' ? 'su red decide el giro' : pc === 'neural' ? 'su red decide giro, velocidad y ataque' : 'reglas fijas';
+  const arena = `${+P.walls ? 'caja cerrada' : 'toro'} de ${P.world}`;
+  const nace = P.spawn_frac != null && P.spawn_frac < 1 ? `central (cuadrado de ${Math.round(P.spawn_frac*100)} % del lado)` : 'uniforme';
+  return {
+    'presa': presa, 'movimiento de la presa': mov, 'giro de la presa': `${deg(P.max_turn)} por paso`,
+    'información del depredador': info, 'conducta del depredador': conducta,
+    'giro del depredador': `${deg(P.pred_max_turn)} por paso`, 'velocidad del depredador': `${P.pred_speed ?? 3} (presa: 1)`,
+    'visión del depredador': st && st[4] ? `${Math.round(2 * st[4] * 180 / Math.PI)}° en total` : '—',
+    'depredadores': P.init_pred, 'arena': arena, 'arranque de las presas': nace,
+    'confusión': $('confusion').checked ? 'activa (P = 1 / presas visibles)' : 'inactiva',
+  };
+}
+function renderConfig(st) {
+  if (!CUR || !CUR.P) return;
+  const d = describe(CUR.P, st);
+  const html = Object.entries(d).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  if ($('config').dataset.k !== html) { $('config').dataset.k = html; $('config').innerHTML = html; }
+  const evolved = !!CUR.v.conf, now = $('confusion').checked;
+  $('confWarn').hidden = evolved === now;
+  $('confWarn').textContent = `Este genoma evolucionó ${evolved ? 'con' : 'sin'} confusión; ahora la estás simulando ${now ? 'con' : 'sin'} ella.`;
+}
+
+// Cerebros evolucionados guardados por build/olson en viewer/genomes/
 const BRAINS = {};
 async function loadBrains(name) {
   if (BRAINS[name]) return BRAINS[name];
@@ -663,47 +854,29 @@ async function loadBrains(name) {
 }
 let brainKey = null;
 let accelMode = false;
-// arena de cada genoma de experiments/olson_paredes.json: caja cerrada de 500 (walls) y arranque central (spawn_frac)
-const ARENA = { ambas: { walls: 1, world: 500, spawn_frac: 0.614 }, centro: { spawn_frac: 0.6 }, paredes: { walls: 1, world: 500 } };
-// depredador de experiments/barrido_giro_info.json: información (red con retina, red con dirección y distancia exactas o
-// perseguidor boids), giro máximo por paso, siempre a tope y capturando al contacto; presas con arranque central
-const SWEEP_INFO = { retina: { pred_controller: 'neural', pred_retina: 1 }, exacta: { pred_controller: 'neural', pred_retina: 0 },
-                     fija: { pred_controller: 'boids', pred_retina: 0 } };
-const sweepFor = sel => {
-  const m = sel.match(/^rnbar_(retina|exacta|fija)_(\d+)_/);
-  if (!m) return {};
-  const t = +m[2];
-  return { ...SWEEP_INFO[m[1]], spawn_frac: 0.6, pred_const: 1, pred_max_turn: t === 57 ? 1 : t * Math.PI / 180 };
-};
-const arenaFor = sel => sel.startsWith('rnpar_') ? ARENA[sel.split('_')[1]] : {};  // presa con prey_accel: la 2.ª salida acelera o frena (misma forma de genoma que prey_stop)
 async function restart() {
-  if (!api) return;
-  const sel = $('olsonGenome').value;
-  const brained = sel.startsWith('retina') || sel.startsWith('rn');
+  if (!api || !CUR || !CUR.v) return;
+  const v = CUR.v, sel = CUR.key, brained = !v.boids;
   if (brained) {
-    try { await loadBrains(sel); } catch (e) { $('wasmMsg').textContent = 'Faltan los cerebros en viewer/genomes/.'; return; }
+    try { await loadBrains(sel); } catch (e) { $('wasmMsg').textContent = `Falta el genoma ${sel} en viewer/genomes/.`; return; }
   }
   $('wasmMsg').textContent = '';
   api.reset();
   hist = [];
-  for (const [k, v] of Object.entries({ ...OLSON_PARAMS, ...arenaFor(sel) })) api.set(k, String(v));
+  for (const [k, val] of Object.entries(CUR.P)) api.set(k, String(val));
   api.set('confusion', $('confusion').checked ? '1' : '0');
-  const retina = sel.startsWith('retina'), full = sel.startsWith('rn');
-  api.set('controller', full ? 'retina' : retina ? 'neural' : 'boids');
-  api.set('pred_controller', full ? 'retina' : retina ? 'neural' : '');
-  api.set('pred_retina', retina ? '1' : '0');
-  api.set('prey_stop', sel.startsWith('rnstop') ? '1' : '0');
-  accelMode = sel.startsWith('rnaccel');
-  api.set('prey_accel', accelMode ? '0.05' : '0');  // como experiments/olson2013_accel.json
-  for (const [k, v] of Object.entries(sweepFor(sel))) api.set(k, String(v));
+  accelMode = +CUR.P.prey_accel > 0;
   if (!api.init(+$('seed').value + evalCount)) { initFailed(); return; }
   brainKey = brained ? sel : null;
-  if (brained) { api.loadGenome(0, BRAINS[sel].prey); api.loadGenome(1, BRAINS[sel].pred); return; }
+  if (brained) {
+    if (!api.loadGenome(0, BRAINS[sel].prey) || !api.loadGenome(1, BRAINS[sel].pred)) $('wasmMsg').textContent = `No se pudo cargar el genoma ${sel}.`;
+    return;
+  }
   const g = OLSON_GENOMES[sel];
   const prey = { vrange: 100, vangle: Math.PI/2, speed: 1, libre2: 0, libre3: 0, chase: 0, ...g };
   const pred = { vrange: 200, vangle: Math.PI/2, speed: 3, libre2: 0, chase: 3, cruise: 1, coh: 0, align: 0, sep: 0 };
-  for (const [k, v] of Object.entries(prey)) api.gene(0, GENE[k], v);
-  for (const [k, v] of Object.entries(pred)) api.gene(1, GENE[k], v);
+  for (const [k, val] of Object.entries(prey)) api.gene(0, GENE[k], val);
+  for (const [k, val] of Object.entries(pred)) api.gene(1, GENE[k], val);
 }
 function initFailed() {
   // p. ej. un sim.wasm viejo en caché que no conoce un controlador nuevo
@@ -717,7 +890,11 @@ function readNet(i, a) {
   const all = heapSlice(bp + 4, 14 + 2*nw);
   const tp = api.trace(i);
   const L = layoutFor(nw);
-  return { id: a[i*S+7], kind: a[i*S+3], retina: !!brainKey && a[i*S+3] === 1, nw, L, genes: all.slice(0, 14),
+  const isPred = a[i*S+3] === 1, P = CUR.P;
+  return { id: a[i*S+7], kind: a[i*S+3], nw, L, genes: all.slice(0, 14),
+           // depredador neural con retina (entradas 1–12 = sectores) y depredador con velocidad y ataque fijos
+           retina: isPred && predCtrl(P) === 'neural' && +P.pred_retina === 1,
+           constOut: isPred && (+P.pred_const === 1 || (predCtrl(P) === 'neural' && +P.pred_retina === 1)),
            w: all.slice(14, 14 + nw), on: all.slice(14 + nw), trace: tp && L ? heapSlice(tp, L.NI + L.NH + L.NO) : null };
 }
 
@@ -764,28 +941,32 @@ function resolveFocus(a, n, L) {
 }
 
 function liveFrame() {
+  if (!CUR || !CUR.v) return;
   if (!paused) api.step(+$('speed').value);
   else if (stepOnce) { api.step(1); }
   const stepped = !paused || stepOnce; stepOnce = false;
   const n = api.count(), a = n ? heapSlice(api.agents(), n*S) : new Float32Array(0);
   const st = heapSlice(api.stats(), 8);  // t, presas, depredadores, L, semiángulo dep., ataques, capturas, confusiones
   const focus = resolveFocus(a, n, st[3]);
-  F = { L: st[3], a, n, retina: !!brainKey, cones: $('cones').checked, focus,
-        caption: `Olson · genoma ${$('olsonGenome').value} · confusión ${$('confusion').checked ? 'activa' : 'inactiva'}${arenaFor($('olsonGenome').value).walls ? ' · caja cerrada' : ''} · evaluación ${evalCount + 1} · paso ${thin(st[0])} / 2000` };
+  F = { L: st[3], a, n, walls: +CUR.P.walls === 1, retina: predRetina(CUR.P), preyRetina: CUR.P.controller === 'retina', cones: $('cones').checked,
+        preyView: $('preyView').checked, focus,
+        caption: `${CUR.label} · confusión ${$('confusion').checked ? 'activa' : 'inactiva'}${+CUR.P.walls ? ' · caja cerrada' : ''} · evaluación ${evalCount + 1} · paso ${thin(st[0])} / 2000` };
   if (stepped) { hist.push([st[0], st[1], st[2]]); if (hist.length > 3000) hist.shift(); }
   renderWorld();
   // redes
   const pn = focus.pred >= 0 ? readNet(focus.pred, a) : null, qn = focus.prey >= 0 ? readNet(focus.prey, a) : null;
   NETS = { pred: pn, prey: qn };
-  const noNet = brainKey ? 'Sin red.' : 'Controlador boids: este agente no tiene red neuronal.';
-  setNetPanel('pred', pn, pn ? `Depredador #${pn.id}${focus.why.pred ? ' · ' + focus.why.pred : ''}` : 'Depredador', pn ? noNet : 'No hay depredadores vivos.');
-  setNetPanel('prey', qn, qn ? `Presa #${qn.id} · ${focus.why.prey}` : 'Presa', qn ? noNet : 'No hay presas vivas.');
+  const noNetPred = predCtrl(CUR.P) === 'boids' ? 'Perseguidor fijo (boids): gira hacia la presa más cercana que ve; no tiene red neuronal.' : 'Sin red.';
+  const noNetPrey = CUR.P.controller === 'boids' ? 'Presa boids: se mueve con reglas fijas y genes evolucionados; no tiene red neuronal.' : 'Sin red.';
+  setNetPanel('pred', pn, pn ? `Depredador #${pn.id}${focus.why.pred ? ' · ' + focus.why.pred : ''}` : 'Depredador', pn ? noNetPred : 'No hay depredadores vivos.');
+  setNetPanel('prey', qn, qn ? `Presa #${qn.id} · ${focus.why.prey}` : 'Presa', qn ? noNetPrey : 'No hay presas vivas.');
   // estado y gráfica
   setStats({ 'paso': `${thin(st[0])} / 2000`, 'presas vivas': `${st[1]} / 50`, 'evaluación': evalCount + 1,
-             'confusión': $('confusion').checked ? 'sí' : 'no', 'genoma': $('olsonGenome').value,
+             'genoma': CUR.key,
              'ataques': st[5], 'capturas': st[6], 'fallos por confusión': st[7] });
   $('chartAux').textContent = ghosts.length ? `evaluación actual y ${ghosts.length} anteriores` : 'evaluación actual';
   renderChart();
+  renderConfig(st);
   const seed = +$('seed').value;
   setFolio(`${seed}-${String(evalCount + 1).padStart(2, '0')}`, `paso ${thin(st[0])}`, evalCount + 1, `semilla ${seed} · evaluación ${evalCount + 1}`);
   if (!paused && (st[0] >= 2000 || st[1] === 0)) {
@@ -820,7 +1001,7 @@ function download(cv, name) {
   cv.toBlob(b => { const u = URL.createObjectURL(b), l = document.createElement('a'); l.href = u; l.download = name; l.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); }, 'image/png');
 }
 function stamp() {
-  const base = `olson_${$('olsonGenome').value}`;
+  const base = `olson_${CUR ? CUR.key : 'sin'}`;
   const t = hist.length ? hist[hist.length - 1][0] : 0;
   return `${base}_t${Math.round(t)}`;
 }
@@ -878,18 +1059,15 @@ function exportFigureNow() {
 // ---------------------------------------------------------------- controles y bucle
 let stepOnce = false;
 $('restart').onclick = () => { ghosts = []; evalCount = 0; restart(); };
-['confusion', 'olsonGenome', 'seed'].forEach(id => $(id).onchange = () => {
-  // al cambiar de genoma, la confusión sigue a la condición en que evolucionó (se puede volver a cambiar a mano)
-  if (id === 'olsonGenome') { const v = $('olsonGenome').value; $('confusion').checked = !(v.includes('noconf') || v.endsWith('_sin')); }
-  evalCount = 0; ghosts = []; selId = autoPred = autoPrey = null; restart();
-});
+['confusion', 'seed'].forEach(id => $(id).onchange = () => { resetEval(); restart(); });
+$('expSel').onchange = () => chooseExp($('expSel').value);
 function togglePause() { paused = !paused; $('pause').textContent = paused ? 'Seguir' : 'Pausa'; }
 $('pause').onclick = togglePause;
 $('stepBtn').onclick = () => { if (!paused) togglePause(); stepOnce = true; };
 $('speed').oninput = () => $('speedv').textContent = $('speed').value;
 $('exportFig').onclick = exportFigure;
 $('exportWorld').onclick = exportWorld;
-$('theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+$('theme').onclick = () => { setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); if (CUR) renderExpPanel(); };
 document.addEventListener('keydown', e => {
   if (e.code === 'Space' && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); togglePause(); }
 });
@@ -911,6 +1089,19 @@ let initialTheme = 'light';
 try { initialTheme = localStorage.getItem('swarmconfusion-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) {}
 setTheme(initialTheme);
 layoutWorld();
+buildExpSelect();
+// selección inicial: la del enlace (#experimento/genoma o #barrido/celda/variante) o el experimento central
+(function initialChoice() {
+  const [id, k, alt] = decodeURIComponent(location.hash.slice(1)).split('/');
+  const e = EXPERIMENTS.find(x => x.id === id);
+  if (e && e.grid && k) { sweepCell = k; sweepAlt = +alt || 0; }
+  if (e && !e.grid) { const v = e.variantes.find(x => x.g === k); if (v) return choose(e, v); }
+  chooseExp(e ? e.id : 'barrido');
+})();
+fetch('genomes/barrido.json?v=' + Date.now()).then(r => r.json()).then(j => {
+  SWEEP = j; if (!SWEEP[sweepCell]) { sweepCell = 'retina_g06_con'; sweepAlt = 0; }
+  if (CUR && CUR.exp.grid) chooseSweep();
+}).catch(() => { $('wasmMsg').textContent = 'Falta viewer/genomes/barrido.json.'; });
 function loop() {
   try {
     if (api) liveFrame();

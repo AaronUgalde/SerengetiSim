@@ -1,0 +1,1101 @@
+{
+ "exacta_g03_con": {
+  "info": "exacta",
+  "giro": 3,
+  "confusion": true,
+  "n": 12,
+  "enjambres": 12,
+  "densidad": 15.17,
+  "variantes": [
+   {
+    "genoma": "rnbar_exacta_3_con",
+    "tipo": "enjambre",
+    "densidad": 24.26,
+    "supervivientes": 45.8,
+    "semilla": 10
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.05236,
+   "pred_controller": "neural",
+   "pred_retina": 0
+  }
+ },
+ "exacta_g03_sin": {
+  "info": "exacta",
+  "giro": 3,
+  "confusion": false,
+  "n": 30,
+  "enjambres": 29,
+  "densidad": 14.16,
+  "variantes": [
+   {
+    "genoma": "rnbar_exacta_3_sin",
+    "tipo": "enjambre",
+    "densidad": 21.03,
+    "supervivientes": 30.4,
+    "semilla": 12
+   },
+   {
+    "genoma": "rnbar_exacta_3_sin_alt",
+    "tipo": "dispersas",
+    "densidad": 1.08,
+    "supervivientes": 13.2,
+    "semilla": 4
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.05236,
+   "pred_controller": "neural",
+   "pred_retina": 0
+  }
+ },
+ "exacta_g06_con": {
+  "info": "exacta",
+  "giro": 6,
+  "confusion": true,
+  "n": 12,
+  "enjambres": 12,
+  "densidad": 18.76,
+  "variantes": [
+   {
+    "genoma": "rnbar_exacta_6_con",
+    "tipo": "enjambre",
+    "densidad": 24.91,
+    "supervivientes": 40.8,
+    "semilla": 8
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.10472,
+   "pred_controller": "neural",
+   "pred_retina": 0
+  }
+ },
+ "exacta_g06_sin": {
+  "info": "exacta",
+  "giro": 6,
+  "confusion": false,
+  "n": 30,
+  "enjambres": 29,
+  "densidad": 10.84,
+  "variantes": [
+   {
+    "genoma": "rnbar_exacta_6_sin",
+    "tipo": "enjambre",
+    "densidad": 14.16,
+    "supervivientes": 13.4,
+    "semilla": 9
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.10472,
+   "pred_controller": "neural",
+   "pred_retina": 0
+  }
+ },
+ "exacta_g08_con": {
+  "info": "exacta",
+  "giro": 8,
+  "confusion": true,
+  "n": 20,
+  "enjambres": 20,
+  "densidad": 19.13,
+  "variantes": [
+   {
+    "genoma": "rnbar_exacta_8_con",
+    "tipo": "enjambre",
+    "densidad": 23.61,
+    "supervivientes": 39.4,
+    "semilla": 19
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.139626,
+   "pred_controller": "neural",
+   "pred_retina": 0
+  }
+ },
+ "exacta_g08_sin": {
+  "info": "exacta",
+  "giro": 8,
+  "confusion": false,
+  "n": 20,
+  "enjambres": 18,
+  "densidad": 8.46,
+  "variantes": [
+   {
+    "genoma": "rnbar_exacta_8_sin",
+    "tipo": "enjambre",
+    "densidad": 10.8,
+    "supervivientes": 10.7,
+    "semilla": 12
+   },
+   {
+    "genoma": "rnbar_exacta_8_sin_alt",
+    "tipo": "dispersas",
+    "densidad": 0.19,
+    "supervivientes": 0.2,
+    "semilla": 3
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.139626,
+   "pred_controller": "neural",
+   "pred_retina": 0
+  }
+ },
+ "exacta_g10_con": {
+  "info": "exacta",
+  "giro": 10,
+  "confusion": true,
+  "n": 20,
+  "enjambres": 20,
+  "densidad": 18.61,
+  "variantes": [
+   {
+    "genoma": "rnbar_exacta_10_con",
+    "tipo": "enjambre",
+    "densidad": 22.51,
+    "supervivientes": 35.2,
+    "semilla": 13
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.174533,
+   "pred_controller": "neural",
+   "pred_retina": 0
+  }
+ },
+ "exacta_g10_sin": {
+  "info": "exacta",
+  "giro": 10,
+  "confusion": false,
+  "n": 20,
+  "enjambres": 7,
+  "densidad": 3.5,
+  "variantes": [
+   {
+    "genoma": "rnbar_exacta_10_sin",
+    "tipo": "dispersas",
+    "densidad": 0.47,
+    "supervivientes": 0.6,
+    "semilla": 14
+   },
+   {
+    "genoma": "rnbar_exacta_10_sin_alt",
+    "tipo": "enjambre",
+    "densidad": 11.08,
+    "supervivientes": 1.6,
+    "semilla": 15
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.174533,
+   "pred_controller": "neural",
+   "pred_retina": 0
+  }
+ },
+ "exacta_g12_con": {
+  "info": "exacta",
+  "giro": 12,
+  "confusion": true,
+  "n": 12,
+  "enjambres": 12,
+  "densidad": 18.19,
+  "variantes": [
+   {
+    "genoma": "rnbar_exacta_12_con",
+    "tipo": "enjambre",
+    "densidad": 20.81,
+    "supervivientes": 32.4,
+    "semilla": 1
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.20944,
+   "pred_controller": "neural",
+   "pred_retina": 0
+  }
+ },
+ "exacta_g12_sin": {
+  "info": "exacta",
+  "giro": 12,
+  "confusion": false,
+  "n": 30,
+  "enjambres": 1,
+  "densidad": 1.05,
+  "variantes": [
+   {
+    "genoma": "rnbar_exacta_12_sin",
+    "tipo": "dispersas",
+    "densidad": 0.4,
+    "supervivientes": 0.1,
+    "semilla": 3
+   },
+   {
+    "genoma": "rnbar_exacta_12_sin_alt",
+    "tipo": "enjambre",
+    "densidad": 10.09,
+    "supervivientes": 0.5,
+    "semilla": 4
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.20944,
+   "pred_controller": "neural",
+   "pred_retina": 0
+  }
+ },
+ "exacta_g24_con": {
+  "info": "exacta",
+  "giro": 24,
+  "confusion": true,
+  "n": 12,
+  "enjambres": 12,
+  "densidad": 16.4,
+  "variantes": [
+   {
+    "genoma": "rnbar_exacta_24_con",
+    "tipo": "enjambre",
+    "densidad": 20.14,
+    "supervivientes": 22.3,
+    "semilla": 5
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.418879,
+   "pred_controller": "neural",
+   "pred_retina": 0
+  }
+ },
+ "exacta_g24_sin": {
+  "info": "exacta",
+  "giro": 24,
+  "confusion": false,
+  "n": 30,
+  "enjambres": 0,
+  "densidad": 0.58,
+  "variantes": [
+   {
+    "genoma": "rnbar_exacta_24_sin",
+    "tipo": "dispersas",
+    "densidad": 0.4,
+    "supervivientes": 0.2,
+    "semilla": 22
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.418879,
+   "pred_controller": "neural",
+   "pred_retina": 0
+  }
+ },
+ "exacta_g57_con": {
+  "info": "exacta",
+  "giro": 57,
+  "confusion": true,
+  "n": 12,
+  "enjambres": 12,
+  "densidad": 12.61,
+  "variantes": [
+   {
+    "genoma": "rnbar_exacta_57_con",
+    "tipo": "enjambre",
+    "densidad": 14.53,
+    "supervivientes": 3.0,
+    "semilla": 9
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 1.0,
+   "pred_controller": "neural",
+   "pred_retina": 0
+  }
+ },
+ "exacta_g57_sin": {
+  "info": "exacta",
+  "giro": 57,
+  "confusion": false,
+  "n": 12,
+  "enjambres": 0,
+  "densidad": 0.47,
+  "variantes": [
+   {
+    "genoma": "rnbar_exacta_57_sin",
+    "tipo": "dispersas",
+    "densidad": 0.22,
+    "supervivientes": 0.1,
+    "semilla": 5
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 1.0,
+   "pred_controller": "neural",
+   "pred_retina": 0
+  }
+ },
+ "fija_g03_con": {
+  "info": "fija",
+  "giro": 3,
+  "confusion": true,
+  "n": 12,
+  "enjambres": 12,
+  "densidad": 16.9,
+  "variantes": [
+   {
+    "genoma": "rnbar_fija_3_con",
+    "tipo": "enjambre",
+    "densidad": 26.73,
+    "supervivientes": 46.9,
+    "semilla": 5
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.05236,
+   "pred_controller": "boids"
+  }
+ },
+ "fija_g03_sin": {
+  "info": "fija",
+  "giro": 3,
+  "confusion": false,
+  "n": 12,
+  "enjambres": 12,
+  "densidad": 17.38,
+  "variantes": [
+   {
+    "genoma": "rnbar_fija_3_sin",
+    "tipo": "enjambre",
+    "densidad": 22.94,
+    "supervivientes": 34.0,
+    "semilla": 10
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.05236,
+   "pred_controller": "boids"
+  }
+ },
+ "fija_g06_con": {
+  "info": "fija",
+  "giro": 6,
+  "confusion": true,
+  "n": 12,
+  "enjambres": 12,
+  "densidad": 19.41,
+  "variantes": [
+   {
+    "genoma": "rnbar_fija_6_con",
+    "tipo": "enjambre",
+    "densidad": 24.63,
+    "supervivientes": 45.4,
+    "semilla": 6
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.10472,
+   "pred_controller": "boids"
+  }
+ },
+ "fija_g06_sin": {
+  "info": "fija",
+  "giro": 6,
+  "confusion": false,
+  "n": 12,
+  "enjambres": 12,
+  "densidad": 16.47,
+  "variantes": [
+   {
+    "genoma": "rnbar_fija_6_sin",
+    "tipo": "enjambre",
+    "densidad": 20.08,
+    "supervivientes": 26.9,
+    "semilla": 2
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.10472,
+   "pred_controller": "boids"
+  }
+ },
+ "fija_g12_con": {
+  "info": "fija",
+  "giro": 12,
+  "confusion": true,
+  "n": 12,
+  "enjambres": 12,
+  "densidad": 18.95,
+  "variantes": [
+   {
+    "genoma": "rnbar_fija_12_con",
+    "tipo": "enjambre",
+    "densidad": 23.83,
+    "supervivientes": 42.1,
+    "semilla": 7
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.20944,
+   "pred_controller": "boids"
+  }
+ },
+ "fija_g12_sin": {
+  "info": "fija",
+  "giro": 12,
+  "confusion": false,
+  "n": 12,
+  "enjambres": 12,
+  "densidad": 14.59,
+  "variantes": [
+   {
+    "genoma": "rnbar_fija_12_sin",
+    "tipo": "enjambre",
+    "densidad": 19.1,
+    "supervivientes": 17.2,
+    "semilla": 6
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.20944,
+   "pred_controller": "boids"
+  }
+ },
+ "fija_g24_con": {
+  "info": "fija",
+  "giro": 24,
+  "confusion": true,
+  "n": 12,
+  "enjambres": 12,
+  "densidad": 19.82,
+  "variantes": [
+   {
+    "genoma": "rnbar_fija_24_con",
+    "tipo": "enjambre",
+    "densidad": 24.66,
+    "supervivientes": 40.8,
+    "semilla": 10
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.418879,
+   "pred_controller": "boids"
+  }
+ },
+ "fija_g24_sin": {
+  "info": "fija",
+  "giro": 24,
+  "confusion": false,
+  "n": 30,
+  "enjambres": 30,
+  "densidad": 12.33,
+  "variantes": [
+   {
+    "genoma": "rnbar_fija_24_sin",
+    "tipo": "enjambre",
+    "densidad": 15.19,
+    "supervivientes": 10.9,
+    "semilla": 17
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.418879,
+   "pred_controller": "boids"
+  }
+ },
+ "fija_g36_con": {
+  "info": "fija",
+  "giro": 36,
+  "confusion": true,
+  "n": 20,
+  "enjambres": 20,
+  "densidad": 18.73,
+  "variantes": [
+   {
+    "genoma": "rnbar_fija_36_con",
+    "tipo": "enjambre",
+    "densidad": 22.8,
+    "supervivientes": 36.7,
+    "semilla": 5
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.628319,
+   "pred_controller": "boids"
+  }
+ },
+ "fija_g36_sin": {
+  "info": "fija",
+  "giro": 36,
+  "confusion": false,
+  "n": 20,
+  "enjambres": 18,
+  "densidad": 8.12,
+  "variantes": [
+   {
+    "genoma": "rnbar_fija_36_sin",
+    "tipo": "enjambre",
+    "densidad": 11.79,
+    "supervivientes": 4.2,
+    "semilla": 9
+   },
+   {
+    "genoma": "rnbar_fija_36_sin_alt",
+    "tipo": "dispersas",
+    "densidad": 0.42,
+    "supervivientes": 0.0,
+    "semilla": 16
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.628319,
+   "pred_controller": "boids"
+  }
+ },
+ "fija_g45_con": {
+  "info": "fija",
+  "giro": 45,
+  "confusion": true,
+  "n": 20,
+  "enjambres": 20,
+  "densidad": 17.47,
+  "variantes": [
+   {
+    "genoma": "rnbar_fija_45_con",
+    "tipo": "enjambre",
+    "densidad": 21.13,
+    "supervivientes": 32.6,
+    "semilla": 16
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.785398,
+   "pred_controller": "boids"
+  }
+ },
+ "fija_g45_sin": {
+  "info": "fija",
+  "giro": 45,
+  "confusion": false,
+  "n": 20,
+  "enjambres": 0,
+  "densidad": 0.71,
+  "variantes": [
+   {
+    "genoma": "rnbar_fija_45_sin",
+    "tipo": "dispersas",
+    "densidad": 0.27,
+    "supervivientes": 0.0,
+    "semilla": 18
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.785398,
+   "pred_controller": "boids"
+  }
+ },
+ "fija_g57_con": {
+  "info": "fija",
+  "giro": 57,
+  "confusion": true,
+  "n": 12,
+  "enjambres": 12,
+  "densidad": 14.84,
+  "variantes": [
+   {
+    "genoma": "rnbar_fija_57_con",
+    "tipo": "enjambre",
+    "densidad": 19.85,
+    "supervivientes": 19.6,
+    "semilla": 7
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 1.0,
+   "pred_controller": "boids"
+  }
+ },
+ "fija_g57_sin": {
+  "info": "fija",
+  "giro": 57,
+  "confusion": false,
+  "n": 30,
+  "enjambres": 0,
+  "densidad": 0.47,
+  "variantes": [
+   {
+    "genoma": "rnbar_fija_57_sin",
+    "tipo": "dispersas",
+    "densidad": 0.22,
+    "supervivientes": 0.1,
+    "semilla": 9
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 1.0,
+   "pred_controller": "boids"
+  }
+ },
+ "retina_g03_con": {
+  "info": "retina",
+  "giro": 3,
+  "confusion": true,
+  "n": 12,
+  "enjambres": 12,
+  "densidad": 15.5,
+  "variantes": [
+   {
+    "genoma": "rnbar_retina_3_con",
+    "tipo": "enjambre",
+    "densidad": 25.02,
+    "supervivientes": 46.5,
+    "semilla": 3
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.05236,
+   "pred_controller": "neural",
+   "pred_retina": 1
+  }
+ },
+ "retina_g03_sin": {
+  "info": "retina",
+  "giro": 3,
+  "confusion": false,
+  "n": 12,
+  "enjambres": 0,
+  "densidad": 1.41,
+  "variantes": [
+   {
+    "genoma": "rnbar_retina_3_sin",
+    "tipo": "dispersas",
+    "densidad": 0.33,
+    "supervivientes": 31.6,
+    "semilla": 2
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.05236,
+   "pred_controller": "neural",
+   "pred_retina": 1
+  }
+ },
+ "retina_g06_con": {
+  "info": "retina",
+  "giro": 6,
+  "confusion": true,
+  "n": 30,
+  "enjambres": 24,
+  "densidad": 12.53,
+  "variantes": [
+   {
+    "genoma": "rnbar_retina_6_con",
+    "tipo": "enjambre",
+    "densidad": 24.26,
+    "supervivientes": 43.7,
+    "semilla": 2
+   },
+   {
+    "genoma": "rnbar_retina_6_con_alt",
+    "tipo": "dispersas",
+    "densidad": 0.52,
+    "supervivientes": 28.6,
+    "semilla": 29
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.10472,
+   "pred_controller": "neural",
+   "pred_retina": 1
+  }
+ },
+ "retina_g06_sin": {
+  "info": "retina",
+  "giro": 6,
+  "confusion": false,
+  "n": 30,
+  "enjambres": 0,
+  "densidad": 0.91,
+  "variantes": [
+   {
+    "genoma": "rnbar_retina_6_sin",
+    "tipo": "dispersas",
+    "densidad": 0.34,
+    "supervivientes": 26.9,
+    "semilla": 29
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.10472,
+   "pred_controller": "neural",
+   "pred_retina": 1
+  }
+ },
+ "retina_g08_con": {
+  "info": "retina",
+  "giro": 8,
+  "confusion": true,
+  "n": 20,
+  "enjambres": 15,
+  "densidad": 10.41,
+  "variantes": [
+   {
+    "genoma": "rnbar_retina_8_con",
+    "tipo": "enjambre",
+    "densidad": 23.44,
+    "supervivientes": 41.6,
+    "semilla": 11
+   },
+   {
+    "genoma": "rnbar_retina_8_con_alt",
+    "tipo": "dispersas",
+    "densidad": 0.42,
+    "supervivientes": 27.6,
+    "semilla": 14
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.139626,
+   "pred_controller": "neural",
+   "pred_retina": 1
+  }
+ },
+ "retina_g08_sin": {
+  "info": "retina",
+  "giro": 8,
+  "confusion": false,
+  "n": 20,
+  "enjambres": 0,
+  "densidad": 0.91,
+  "variantes": [
+   {
+    "genoma": "rnbar_retina_8_sin",
+    "tipo": "dispersas",
+    "densidad": 0.41,
+    "supervivientes": 23.3,
+    "semilla": 9
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.139626,
+   "pred_controller": "neural",
+   "pred_retina": 1
+  }
+ },
+ "retina_g10_con": {
+  "info": "retina",
+  "giro": 10,
+  "confusion": true,
+  "n": 20,
+  "enjambres": 6,
+  "densidad": 4.93,
+  "variantes": [
+   {
+    "genoma": "rnbar_retina_10_con",
+    "tipo": "dispersas",
+    "densidad": 0.57,
+    "supervivientes": 30.6,
+    "semilla": 20
+   },
+   {
+    "genoma": "rnbar_retina_10_con_alt",
+    "tipo": "enjambre",
+    "densidad": 20.39,
+    "supervivientes": 26.8,
+    "semilla": 15
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.174533,
+   "pred_controller": "neural",
+   "pred_retina": 1
+  }
+ },
+ "retina_g10_sin": {
+  "info": "retina",
+  "giro": 10,
+  "confusion": false,
+  "n": 20,
+  "enjambres": 0,
+  "densidad": 0.69,
+  "variantes": [
+   {
+    "genoma": "rnbar_retina_10_sin",
+    "tipo": "dispersas",
+    "densidad": 0.36,
+    "supervivientes": 24.6,
+    "semilla": 16
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.174533,
+   "pred_controller": "neural",
+   "pred_retina": 1
+  }
+ },
+ "retina_g12_con": {
+  "info": "retina",
+  "giro": 12,
+  "confusion": true,
+  "n": 30,
+  "enjambres": 6,
+  "densidad": 3.08,
+  "variantes": [
+   {
+    "genoma": "rnbar_retina_12_con",
+    "tipo": "dispersas",
+    "densidad": 0.59,
+    "supervivientes": 30.8,
+    "semilla": 8
+   },
+   {
+    "genoma": "rnbar_retina_12_con_alt",
+    "tipo": "enjambre",
+    "densidad": 20.41,
+    "supervivientes": 30.1,
+    "semilla": 19
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.20944,
+   "pred_controller": "neural",
+   "pred_retina": 1
+  }
+ },
+ "retina_g12_sin": {
+  "info": "retina",
+  "giro": 12,
+  "confusion": false,
+  "n": 12,
+  "enjambres": 0,
+  "densidad": 0.69,
+  "variantes": [
+   {
+    "genoma": "rnbar_retina_12_sin",
+    "tipo": "dispersas",
+    "densidad": 0.32,
+    "supervivientes": 30.7,
+    "semilla": 11
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.20944,
+   "pred_controller": "neural",
+   "pred_retina": 1
+  }
+ },
+ "retina_g24_con": {
+  "info": "retina",
+  "giro": 24,
+  "confusion": true,
+  "n": 12,
+  "enjambres": 0,
+  "densidad": 1.08,
+  "variantes": [
+   {
+    "genoma": "rnbar_retina_24_con",
+    "tipo": "dispersas",
+    "densidad": 0.31,
+    "supervivientes": 32.0,
+    "semilla": 2
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.418879,
+   "pred_controller": "neural",
+   "pred_retina": 1
+  }
+ },
+ "retina_g24_sin": {
+  "info": "retina",
+  "giro": 24,
+  "confusion": false,
+  "n": 12,
+  "enjambres": 0,
+  "densidad": 0.65,
+  "variantes": [
+   {
+    "genoma": "rnbar_retina_24_sin",
+    "tipo": "dispersas",
+    "densidad": 0.37,
+    "supervivientes": 28.4,
+    "semilla": 1
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 0.418879,
+   "pred_controller": "neural",
+   "pred_retina": 1
+  }
+ },
+ "retina_g57_con": {
+  "info": "retina",
+  "giro": 57,
+  "confusion": true,
+  "n": 12,
+  "enjambres": 0,
+  "densidad": 1.21,
+  "variantes": [
+   {
+    "genoma": "rnbar_retina_57_con",
+    "tipo": "dispersas",
+    "densidad": 0.52,
+    "supervivientes": 39.4,
+    "semilla": 10
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 1.0,
+   "pred_controller": "neural",
+   "pred_retina": 1
+  }
+ },
+ "retina_g57_sin": {
+  "info": "retina",
+  "giro": 57,
+  "confusion": false,
+  "n": 12,
+  "enjambres": 0,
+  "densidad": 0.77,
+  "variantes": [
+   {
+    "genoma": "rnbar_retina_57_sin",
+    "tipo": "dispersas",
+    "densidad": 0.41,
+    "supervivientes": 27.4,
+    "semilla": 4
+   }
+  ],
+  "params": {
+   "controller": "retina",
+   "spawn_frac": 0.6,
+   "pred_const": 1,
+   "pred_max_turn": 1.0,
+   "pred_controller": "neural",
+   "pred_retina": 1
+  }
+ }
+}
