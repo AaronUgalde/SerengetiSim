@@ -7,6 +7,7 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <unordered_map>
 
 #include "params.hpp"
 #include "world.hpp"
@@ -38,16 +39,50 @@ int main(int argc, char** argv) {
     if (!load(argv[1], prey) || !load(argv[2], pred)) { std::fprintf(stderr, "no se pudo leer un genoma\n"); return 2; }
     double D = 0, Sv = 0, V = 0, Q = 0;
     long NV = 0;
+    // Reacción al depredador cercano (< 60), separada según si la presa lo ve en ese paso (a.retina: sectores con
+    // depredador tras la oclusión) y comparada con la presa lejana (> 150). Dos medidas que no dependen de dónde esté:
+    //   giro de huida = cuánto se acerca el rumbo a la dirección de escape en el paso (grados; 0 = no reacciona)
+    //   Δvelocidad    = cambio de velocidad en el paso (u/paso)
+    // bins: 0 = cerca y lo ve, 1 = cerca sin verlo, 2 = lejos
+    const float NEAR = 60, FAR = 150;
+    double eg[3] = {0, 0, 0}, ev[3] = {0, 0, 0};
+    long en[3] = {0, 0, 0};
     for (int r = 0; r < R; r++) {
         P.seed = 1000 + r;
         World w(P);
         w.set_genomes(prey, pred);
         double d = 0;
         int n = 0;
+        std::unordered_map<int, std::pair<float, float>> prev;  // id -> (rumbo, velocidad) del paso anterior
         for (int t = 0; t < 2000; t++) {
             w.step();
             for (auto& a : w.agents)
                 if (a.kind == PREY) { double v = a.speed / a.g.b[G_SPEED]; V += v; Q += v == 0; NV++; }
+            for (auto& q : w.agents) {
+                if (q.kind != PRED) continue;
+                for (auto& a : w.agents) {
+                    if (a.kind != PREY) continue;
+                    auto it = prev.find(a.id);
+                    if (it == prev.end()) continue;
+                    float dx = a.x - q.x, dy = a.y - q.y;
+                    if (!P.walls) {
+                        if (dx > w.L / 2) dx -= w.L; else if (dx < -w.L / 2) dx += w.L;
+                        if (dy > w.L / 2) dy -= w.L; else if (dy < -w.L / 2) dy += w.L;
+                    }
+                    float d = std::sqrt(dx * dx + dy * dy);
+                    if (d < 1e-6f) continue;
+                    int bin = d < NEAR ? (a.retina ? 0 : 1) : d > FAR ? 2 : -1;
+                    if (bin < 0) continue;
+                    float ux = dx / d, uy = dy / d;  // dirección de escape
+                    auto off = [&](float h) { return std::fabs(std::atan2(std::cos(h) * uy - std::sin(h) * ux, std::cos(h) * ux + std::sin(h) * uy)); };
+                    eg[bin] += (off(it->second.first) - off(a.h)) * 180.0 / 3.14159265358979;
+                    ev[bin] += a.speed - it->second.second;
+                    en[bin]++;
+                }
+                break;  // el primer depredador
+            }
+            prev.clear();
+            for (auto& a : w.agents) if (a.kind == PREY) prev[a.id] = {a.h, a.speed};
             if (t % 20) continue;
             std::vector<const Agent*> p;
             for (auto& a : w.agents) if (a.kind == PREY) p.push_back(&a);
@@ -68,4 +103,9 @@ int main(int argc, char** argv) {
     }
     std::printf("densidad %.2f  supervivientes %.1f  velocidad %.2f  parada %.0f%%  (%d partidas)\n", D / R, Sv / R,
                 NV ? V / NV : 0, NV ? 100 * Q / NV : 0, R);
+    auto pr = [&](int k) { std::printf("giro de huida %+.3f° · Δvelocidad %+.4f (n=%ld)", en[k] ? eg[k] / en[k] : 0, en[k] ? ev[k] / en[k] : 0, en[k]); };
+    std::printf("reacción · cerca y lo ve: "); pr(0);
+    std::printf("\nreacción · cerca sin verlo: "); pr(1);
+    std::printf("\nreacción · lejos: "); pr(2);
+    std::printf("\n");
 }

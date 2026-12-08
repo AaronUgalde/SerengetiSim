@@ -46,6 +46,7 @@ private:
     }
 
     bool walls = false;
+    bool rays = false;  // la presa usa el controlador "rays" (sectores con oclusión)
     float place(float v) const;  // envuelve (toro) o recorta (caja) una coordenada
     int next_id = 1;
     Genome tmpl[2];

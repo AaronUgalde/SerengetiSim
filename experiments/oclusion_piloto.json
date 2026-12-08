@@ -1,0 +1,56 @@
+{
+  "name": "oclusion_piloto",
+  "_nota": "Prueba de concepto del paper 2: ¿la oclusión visual crea dependencia de la información social para detectar al depredador? Presa 'rays' (24 sectores en 180°, cercanía del congénere y del depredador más próximos por sector, red recurrente de 8 ocultas, gira y acelera/frena). Depredador fijo (boids, 6°, siempre a tope), sin confusión, toro con arranque central. 2 × 2: oclusión sí/no × la presa ve al depredador a 100 (normal) o solo a 25 (control positivo: avisar a los vecinos debería valer mucho). Medida: build/eval da la evasión cuando el depredador está cerca y la presa no lo ve, intacta y con ray_lesion=1 (congéneres cortados).",
+  "config": "configs/olson.cfg",
+  "replicates": 2,
+  "gens": 400,
+  "pop": 60,
+  "conditions": {
+    "oclusion": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "ray_occlusion": 1
+      }
+    },
+    "transparente": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "ray_occlusion": 0
+      }
+    },
+    "oclusion_corto": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "ray_occlusion": 1,
+        "ray_pred_range": 25
+      }
+    },
+    "transparente_corto": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "ray_occlusion": 0,
+        "ray_pred_range": 25
+      }
+    }
+  }
+}

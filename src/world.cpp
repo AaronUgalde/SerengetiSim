@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <stdexcept>
 
 namespace {
 constexpr float PI = 3.14159265358979f;
@@ -28,6 +29,9 @@ float World::place(float v) const {
 World::World(const Params& p) : P(p), rng((uint64_t)p.seed) {
     L = (float)P.world;
     walls = P.walls != 0;
+    rays = P.controller == "rays";
+    if ((P.pred_controller.empty() ? P.controller : P.pred_controller) == "rays")
+        throw std::runtime_error("el controlador rays es solo para la presa: fija pred_controller");
     ctrl[PREY] = make_controller(P.controller, P);
     ctrl[PRED] = make_controller(P.pred_controller.empty() ? P.controller : P.pred_controller, P);
 
@@ -108,6 +112,15 @@ void World::perceive(int i, Perception& p) {
     const bool lock = P.pred_lock && a.kind == PRED;
     float lk_d = 0, lk_x = 0, lk_y = 0;
     int lk_j = -1;
+    // presa "rays": por sector, el objeto más cercano (oclusión) o el más cercano de cada tipo (transparente)
+    const bool ray = rays && a.kind == PREY;
+    const int RN = std::clamp(P.ray_n, 1, Perception::RAYMAX);
+    const float ray_w = 2 * b[G_VANGLE] / RN, far = 1e9f;
+    const float pred_R = P.ray_pred_range > 0 ? (float)P.ray_pred_range : R;
+    float near_d[Perception::RAYMAX];
+    int near_k[Perception::RAYMAX];
+    if (ray)
+        for (int s = 0; s < RN; s++) { near_d[s] = far; near_k[s] = -1; p.ray_kin[s] = far; p.ray_pred[s] = far; }
     int cx0 = agent_cell[i] % an, cy0 = agent_cell[i] / an;
     for (int dy = -span; dy <= span; dy++) {
         int cy = (cy0 + dy + an) % an;
@@ -126,6 +139,18 @@ void World::perceive(int i, Perception& p) {
                 if (vis && d > 1e-6f) {
                     float ang = std::atan2(ey * a.hx - ex * a.hy, ex * a.hx + ey * a.hy);  // relativo al rumbo
                     sector = std::clamp((int)((ang + b[G_VANGLE]) / (2 * b[G_VANGLE]) * 12), 0, 11);
+                    if (ray && (o.kind == a.kind || d <= pred_R)) {
+                        // sectores que cubre el cuerpo del otro (círculo de radio r visto a distancia d)
+                        float r = (float)(o.kind == PREY ? P.prey_radius : P.pred_radius);
+                        float hw = d > r ? std::asin(r / d) : PI / 2;
+                        int s0 = std::max(0, (int)std::floor((ang - hw + b[G_VANGLE]) / ray_w));
+                        int s1 = std::min(RN - 1, (int)std::floor((ang + hw + b[G_VANGLE]) / ray_w));
+                        for (int s = s0; s <= s1; s++) {
+                            if (d < near_d[s]) { near_d[s] = d; near_k[s] = o.kind; }
+                            float& slot = o.kind == a.kind ? p.ray_kin[s] : p.ray_pred[s];
+                            slot = std::min(slot, d);
+                        }
+                    }
                 }
                 if (o.kind == a.kind) {
                     if (sector >= 0) p.retina_kin |= 1u << sector;
@@ -153,6 +178,21 @@ void World::perceive(int i, Perception& p) {
         a.target_id = p.enemy_idx >= 0 ? agents[p.enemy_idx].id : -1;
     }
     if (p.n_kin > 0) { p.kin_cx /= p.n_kin; p.kin_cy /= p.n_kin; }
+    if (ray) {
+        if (P.ray_occlusion) {
+            // los cuerpos tapan: cada sector solo informa del objeto más cercano que lo ocupa
+            for (int s = 0; s < RN; s++) {
+                p.ray_kin[s] = near_k[s] == a.kind ? near_d[s] : far;
+                p.ray_pred[s] = near_k[s] >= 0 && near_k[s] != a.kind ? near_d[s] : far;
+            }
+        }
+        // bits para el visor y las métricas: sector con congénere / con depredador
+        p.retina = p.retina_kin = 0;
+        for (int s = 0; s < RN; s++) {
+            if (p.ray_kin[s] < far) p.retina_kin |= 1u << s;
+            if (p.ray_pred[s] < far) p.retina |= 1u << s;
+        }
+    }
 }
 
 int World::count_visible_prey_near(const Agent& pred, const Agent& target) {

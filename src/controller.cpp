@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
+#include <vector>
 
 namespace {
 constexpr float PI = 3.14159265358979f;
@@ -234,11 +235,79 @@ public:
     float accel;
     bool ext;
 };
+// ---------------------------------------------------------------------------------------------
+// Presa "rays" (paper 2): ray_n sectores sobre el campo visual con la cercanía (1 − d/alcance) del congénere y del
+// depredador más próximos de cada sector, con o sin oclusión (la decide la percepción). Red recurrente con dos salidas:
+// girar y, con prey_accel > 0, acelerar o frenar; si no, velocidad constante. Sin reflejos sembrados.
+class RaysController : public Controller {
+public:
+    explicit RaysController(const Params& P)
+        : N(std::clamp(P.ray_n, 1, Perception::RAYMAX)), NH(std::max(1, P.ray_nh)), NI(1 + 2 * N), NO(2),
+          W_IH(0), W_HH(W_IH + NI * NH), W_HO(W_HH + NH * NH), W_IO(W_HO + NH * NO), NW(W_IO + NI * NO),
+          accel((float)P.prey_accel) {}
+    const char* name() const override { return "rays"; }
+    int trace_size() const override { return NI + NH + NO; }
+
+    void init_brain(Genome& g, int, Rng& rng, bool) const override {
+        g.w.assign(NW, 0.f);
+        g.on.assign(NW, 0);
+        for (int k = 0; k < NW; k++) {
+            g.w[k] = (float)(rng.normal() * 0.5);
+            g.on[k] = rng.uni() < 0.05 ? 1 : 0;
+        }
+    }
+    void reset(Agent& a) const override { a.hstate.assign(NH, 0.f); }
+
+    Action decide(const Perception& p, Agent& a, const Params& P, Rng&, float* trace) const override {
+        std::vector<float> in(NI), hid(NH);
+        const float R = a.g.b[G_VRANGE], RP = P.ray_pred_range > 0 ? (float)P.ray_pred_range : R;
+        in[0] = 1;
+        for (int s = 0; s < N; s++) {
+            in[1 + s] = p.ray_kin[s] < R ? 1.f - p.ray_kin[s] / R : 0.f;
+            in[1 + N + s] = p.ray_pred[s] < RP ? 1.f - p.ray_pred[s] / RP : 0.f;
+            if (P.ray_lesion & 1) in[1 + s] = 0;
+            if (P.ray_lesion & 2) in[1 + N + s] = 0;
+        }
+        const auto& w = a.g.w;
+        const auto& on = a.g.on;
+        if (a.hstate.size() != (size_t)NH) a.hstate.assign(NH, 0.f);
+        float out[2] = {0, 0};
+        for (int k = 0; k < NH; k++) {
+            float sum = 0;
+            for (int i = 0; i < NI; i++) { int ix = W_IH + i * NH + k; if (on[ix]) sum += in[i] * w[ix]; }
+            for (int j = 0; j < NH; j++) { int ix = W_HH + j * NH + k; if (on[ix]) sum += a.hstate[j] * w[ix]; }
+            hid[k] = std::tanh(sum);
+        }
+        for (int o = 0; o < NO; o++) {
+            for (int k = 0; k < NH; k++) { int ix = W_HO + k * NO + o; if (on[ix]) out[o] += hid[k] * w[ix]; }
+            for (int i = 0; i < NI; i++) { int ix = W_IO + i * NO + o; if (on[ix]) out[o] += in[i] * w[ix]; }
+        }
+        std::copy(hid.begin(), hid.end(), a.hstate.begin());
+        Action act;
+        act.turn = std::tanh(out[0]);
+        act.throttle = 1.f;
+        if (accel > 0) {
+            a.vfrac = std::clamp(a.vfrac + std::tanh(out[1]) * accel, 0.f, 1.f);
+            act.throttle = a.vfrac;
+        }
+        if (trace) {
+            std::copy(in.begin(), in.end(), trace);
+            std::copy(hid.begin(), hid.end(), trace + NI);
+            trace[NI + NH] = act.turn;
+            trace[NI + NH + 1] = std::tanh(out[1]);
+        }
+        return act;
+    }
+
+    const int N, NH, NI, NO, W_IH, W_HH, W_HO, W_IO, NW;
+    const float accel;
+};
 }  // namespace
 
 std::unique_ptr<Controller> make_controller(const std::string& name, const Params& P) {
     if (name == "boids") return std::make_unique<BoidsController>();
     if (name == "neural") return std::make_unique<NeuralController>();
+    if (name == "rays") return std::make_unique<RaysController>(P);
     if (name == "retina") {
         if (P.prey_stop && P.prey_accel > 0) throw std::runtime_error("prey_stop y prey_accel no se combinan");
         return std::make_unique<RetinaController>(P.prey_stop != 0, (float)P.prey_accel);

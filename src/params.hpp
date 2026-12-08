@@ -26,6 +26,13 @@ struct Params {
     int prey_stop = 0;            // 1 = la presa "retina" tiene una 2.ª salida: moverse o quedarse quieta (Olson 2013)
     double prey_accel = 0;        // > 0: la 2.ª salida de la presa "retina" acelera o frena; es el cambio máximo de la
                                   // fracción de velocidad por paso (0.05 = 20 pasos de tope a parada). No con prey_stop.
+    // --- presa "rays" (paper 2, oclusión visual): el campo visual se parte en ray_n sectores; cada sector da la cercanía
+    //     del congénere y del depredador más próximos que lo ocupan (por su tamaño angular). Solo para la presa.
+    int ray_n = 24;               // sectores (máximo 32)
+    int ray_nh = 8;               // neuronas ocultas (recurrentes)
+    int ray_occlusion = 1;        // 1 = en cada sector solo se ve el objeto más cercano (los cuerpos tapan); 0 = transparente
+    double ray_pred_range = 0;    // > 0: la presa ve al depredador solo hasta esta distancia (a los congéneres, hasta su alcance)
+    int ray_lesion = 0;           // lesión al evaluar: 1 = entradas de congéneres a 0, 2 = entradas de depredador a 0
 
     // --- depredación ---
     int confusion = 1;            // interruptor de la confusión del depredador (Olson 2013)
