@@ -218,3 +218,11 @@ gh run download <id> -D runs/gh_x/<id> -n resultados      # el artefacto "result
 - **Puente con el paper 1:** con oclusión en el depredador, las presas se tapan unas a otras; ¿aparece un efecto parecido a la confusión sin regla impuesta?
 - **Literatura a verificar antes de afirmar novedad** (citas de memoria, sin leer): Strandburg-Peshkin et al. 2013 (redes visuales en cardúmenes), Rosenthal et al. 2015, Bastien y Romanczuk 2020 (comportamiento colectivo basado solo en visión). La novedad tendría que estar en que la dependencia social **evolucione** por oclusión.
 - **Envío:** full paper a ALIFE 2027 si hay resultados claros para febrero; si no, late-breaking abstract. No partir un mismo resultado en dos papers.
+
+### Estado del paper 2 (2026-12-08)
+
+- **Motor de rayos en `main`** (commit f0c1279): `controller=rays` con `ray_n`, `ray_nh`, `ray_occlusion`, `ray_pred_range` y `ray_lesion`; `build/eval` da las métricas de reacción (cerca y lo ve / cerca sin verlo / lejos). Regresión 11/11 idéntica.
+- **Piloto local `oclusion_piloto` terminado** (2 × 400 gen., detalle en RESULTADOS.md): 8/8 enjambres, pero cortar las entradas del depredador (`ray_lesion 2`) no cambia nada; cortar los congéneres hunde la supervivencia. La presa sobrevive agrupándose, no detectando al depredador.
+- **`oclusion_poc.json` (12 × 1200) NO lanzado:** con el depredador fijo de 6° sin confusión el enjambre ya protege solo, así que detectar al depredador no paga. Antes de gastar 12 trabajos conviene que detectarlo sí valga (por ejemplo un depredador más rápido o que gire más cerrado, o confusión), o al menos aceptar que 1200 generaciones pueden no bastar. Lo decide el usuario.
+- **Métrica:** reportar la reacción como intacta − `ray_lesion 2`, porque el movimiento en grupo da una línea base distinta de cero.
+- **Pendiente menor:** agregar dos configuraciones `rays` (oclusión y transparente corto) al arreglo `CFGS` de `scripts/regresion.sh`; pasaría a 13/13.

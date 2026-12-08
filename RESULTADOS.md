@@ -226,3 +226,26 @@ Las fronteras quedan cerca de 10° (exacta), entre 36° y 45° (fija) y entre 8�
 ### En curso (lanzado el 2026-12-08)
 - `reconciliar_li` (run 47992722334): depredador exacto a 3°, 20 réplicas. A: velocidad 1.5 y 2. B: giro simétrico (presa a 3°) a velocidad 1 y 3. C: 3 depredadores a velocidad 1, con giro normal y simétrico.
 - `frontera_larga` (run 47993320238): las celdas de frontera (exacta 10° sin, retina 10° con, fija 36° sin) a 3000 generaciones, 7 réplicas.
+
+## Paper 2: piloto de oclusión (`oclusion_piloto`, local, 2026-12-08)
+
+Presa `rays` (24 sectores en 180°, red recurrente de 8 ocultas, `prey_accel=0.05`) contra depredador fijo boids de 6°, sin confusión, arranque central; 2 réplicas × 400 generaciones por condición (`experiments/oclusion_piloto.json`, `runs/oclusion_piloto`, commit f0c1279). Condiciones: oclusión sí/no × la presa ve al depredador a 100 (normal) o a 25 (`_corto`, control positivo).
+
+**Enjambre:** 8/8 réplicas (densidad 6,1–7,4; 12–15 supervivientes). Oclusión frente a transparente: p_perm = 0,33 en densidad.
+
+**Lesiones** (`build/eval --reps 10` sobre el mejor genoma; densidad / supervivientes, media de las 2 semillas):
+
+| condición | intacta | sin congéneres (`ray_lesion 1`) | sin depredador (`ray_lesion 2`) |
+|---|---|---|---|
+| oclusion | 9,2 / 20,0 | 0,9 / 2,0 | 9,5 / 21,0 |
+| transparente | 9,4 / 18,5 | 0,8 / 0,4 | 9,7 / 21,0 |
+| oclusion_corto | 11,7 / 20,6 | 0,8 / 4,6 | 12,1 / 20,3 |
+| transparente_corto | 8,6 / 18,5 | 0,9 / 0,3 | 8,5 / 16,9 |
+
+**Reacción al depredador cercano** (giro de huida por paso; positivo = se aleja):
+
+- *Cerca y lo ve:* solo las presas con oclusión giran para huir (+0,4 a +1,3°, las 4 réplicas); las transparentes, de −0,6 a 0°. Pero con `ray_lesion 2` el giro casi no cambia (p. ej. +1,25 → +0,91), así que no es una respuesta al depredador sino un efecto de la geometría del grupo.
+- *Cerca sin verlo:* negativo en todas (−0,3 a −1,5°) e igual con `ray_lesion 2`: es la línea base del movimiento en grupo, no una reacción. No hay rastro de respuesta social al depredador invisible.
+- *Δvelocidad:* ≈ 0 en todo; la presa va a tope (velocidad 0,99) y no usa la aceleración.
+
+**Lectura (n=2, provisional):** el montaje funciona (la presa evoluciona enjambre, las métricas responden y las lesiones separan los canales), pero la presa **no usa las entradas del depredador**: cortarlas no cambia ni la densidad ni la supervivencia. La supervivencia depende entera de los congéneres (agruparse), que es lo que el paper 1 predice contra un depredador fijo de 6° sin confusión. Con ese depredador, detectarlo no paga, y la pregunta del paper 2 (detección social bajo oclusión) no se puede contestar. Además la métrica de reacción tiene una línea base de movimiento en grupo distinta de cero: hay que reportarla como intacta − `ray_lesion 2`.
