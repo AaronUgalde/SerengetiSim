@@ -34,7 +34,9 @@ src/eval_main.cpp   build/eval: evalúa un par de genomas guardados en varias pa
 src/wasm_api.cpp    API del visor
 configs/            olson.cfg (parámetros de Olson; son también los valores por defecto)
 experiments/        diseños JSON
-scripts/            run_olson.py, gh_matrix.py, gh_fetch.sh
+scripts/            run_olson.py, gh_matrix.py, gh_fetch.sh, regresion.sh, tabla_enjambres.py, elegir_genomas.py
+CLAUDE.md           reglas para Claude; .claude/skills/ = procedimientos (lanzar, bajar, regresión, visor, tutor)
+APRENDIZAJE.md      bitácora de aprendizaje del usuario (skill tutor)
 viewer/index.html   visor (un solo archivo, sin dependencias); viewer/genomes/*.txt = cerebros evolucionados
 runs/               resultados (no están en git)
 RESULTADOS.md       bitácora de todos los experimentos
@@ -177,7 +179,7 @@ gh run download <id> -D runs/gh_x/<id> -n resultados      # el artefacto "result
 
 - **No recompilar `build/olson` mientras corre un experimento local:** puede matar las corridas. Para probar, compila en otra ruta.
 - **`make` a veces no recompila** si el binario es más nuevo que los fuentes (por ejemplo tras copiarlo). Ante la duda, `touch src/*.cpp` o comprobar con `strings build/olson | grep <parámetro nuevo>`.
-- **Mantén la reproducibilidad:** cada función nueva va detrás de un parámetro apagado por defecto; verifica la regresión con un binario del commit anterior (las mismas 11 configuraciones cortas: `olson.csv` y genomas idénticos, salvo columnas nuevas al final y la línea nueva de `params.cfg`).
+- **Mantén la reproducibilidad:** cada función nueva va detrás de un parámetro apagado por defecto; verifica la regresión con `scripts/regresion.sh` (compila el commit anterior aparte y compara las 11 configuraciones cortas: `olson.csv` y genomas idénticos, salvo columnas nuevas al final).
 - **En zsh, `$VAR` con espacios no se separa en palabras:** los scripts con listas de argumentos van en `bash -c` o con `${=VAR}`.
 - **Caché del visor:** si el mundo no inicia tras recompilar, recargar sin caché (Cmd+Shift+R).
 - **`sim_agents`** devuelve 10 floats por agente (x, y, rumbo, tipo, tamaño, semiángulo, bits de retina con enemigos, id, vrange, bits de retina con congéneres); **`sim_stats`** 8 (paso, presas, depredadores, L, semiángulo del depredador, ataques, capturas, fallos por confusión).
