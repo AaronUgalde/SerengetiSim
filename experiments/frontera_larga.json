@@ -1,0 +1,44 @@
+{
+  "name": "frontera_larga",
+  "_nota": "Convergencia: las tres celdas de frontera del barrido giro × información (las que quedaron entre 30 y 90 % de enjambre a 1200 generaciones) llevadas a 3000 generaciones. Si la proporción de enjambre cambia mucho después de 1200, el mapa no está convergido. Semillas desde 101 para no confundirlas con las del barrido.",
+  "config": "configs/olson.cfg",
+  "replicates": 7,
+  "first_seed": 101,
+  "gens": 3000,
+  "pop": 60,
+  "conditions": {
+    "exacta_g10_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 0.174533,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0
+      }
+    },
+    "retina_g10_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 1,
+        "pred_max_turn": 0.174533,
+        "pred_controller": "neural",
+        "pred_retina": 1
+      }
+    },
+    "fija_g36_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "confusion": 0,
+        "pred_max_turn": 0.628319,
+        "pred_controller": "boids"
+      }
+    }
+  }
+}

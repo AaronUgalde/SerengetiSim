@@ -1,0 +1,176 @@
+{
+  "name": "reconciliar_li",
+  "_nota": "Qué reconcilia nuestro control 1:1 (sin enjambre) con Li et al. 2023. Todo con depredador de información exacta y giro de 3°. A: velocidad del depredador 1.5 y 2 (1 está en barrido_li y 3 en barrido_giro_info). B: giro simétrico, la presa también gira 3° (Li: 2.9° para ambos), a velocidad 1 y 3. C: 3 depredadores clonales (Li usa 3), con giro de presa normal y simétrico. Hipótesis: el enjambre sin confusión aparece cuando el depredador impone presión de depredación (pocas supervivientes), no por la velocidad en sí.",
+  "config": "configs/olson.cfg",
+  "replicates": 20,
+  "gens": 1200,
+  "pop": 60,
+  "conditions": {
+    "A_v15_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "pred_max_turn": 0.05236,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0,
+        "confusion": 0,
+        "pred_speed": 1.5
+      }
+    },
+    "A_v15_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "pred_max_turn": 0.05236,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0,
+        "confusion": 1,
+        "pred_speed": 1.5
+      }
+    },
+    "A_v2_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "pred_max_turn": 0.05236,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0,
+        "confusion": 0,
+        "pred_speed": 2
+      }
+    },
+    "A_v2_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "pred_max_turn": 0.05236,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0,
+        "confusion": 1,
+        "pred_speed": 2
+      }
+    },
+    "B_sim_v1_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "pred_max_turn": 0.05236,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0,
+        "confusion": 0,
+        "pred_speed": 1,
+        "max_turn": 0.05236
+      }
+    },
+    "B_sim_v1_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "pred_max_turn": 0.05236,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0,
+        "confusion": 1,
+        "pred_speed": 1,
+        "max_turn": 0.05236
+      }
+    },
+    "B_sim_v3_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "pred_max_turn": 0.05236,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0,
+        "confusion": 0,
+        "pred_speed": 3,
+        "max_turn": 0.05236
+      }
+    },
+    "B_sim_v3_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "pred_max_turn": 0.05236,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0,
+        "confusion": 1,
+        "pred_speed": 3,
+        "max_turn": 0.05236
+      }
+    },
+    "C_3p_v1_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "pred_max_turn": 0.05236,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0,
+        "confusion": 0,
+        "pred_speed": 1,
+        "init_pred": 3
+      }
+    },
+    "C_3p_v1_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "pred_max_turn": 0.05236,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0,
+        "confusion": 1,
+        "pred_speed": 1,
+        "init_pred": 3
+      }
+    },
+    "C_3p_sim_v1_sin": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "pred_max_turn": 0.05236,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0,
+        "confusion": 0,
+        "pred_speed": 1,
+        "init_pred": 3,
+        "max_turn": 0.05236
+      }
+    },
+    "C_3p_sim_v1_con": {
+      "set": {
+        "controller": "retina",
+        "spawn_frac": 0.6,
+        "pred_const": 1,
+        "pred_max_turn": 0.05236,
+        "pred_controller": "neural",
+        "pred_retina": 0,
+        "pred_seed_brain": 0,
+        "confusion": 1,
+        "pred_speed": 1,
+        "init_pred": 3,
+        "max_turn": 0.05236
+      }
+    }
+  }
+}
