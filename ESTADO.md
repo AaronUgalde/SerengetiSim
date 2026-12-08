@@ -1,6 +1,6 @@
 # Estado del proyecto y traspaso de contexto
 
-Actualizado el 2026-12-07. Este documento basta para retomar el proyecto en otro chat: léelo primero y después
+Actualizado el 2026-12-08. Este documento basta para retomar el proyecto en otro chat: léelo primero y después
 [RESULTADOS.md](RESULTADOS.md), [LITERATURA.md](LITERATURA.md) y el informe
 [reports/Maniobrabilidad del depredador y enjambres.md](reports/Maniobrabilidad%20del%20depredador%20y%20enjambres.md).
 
@@ -133,20 +133,24 @@ gh run download <id> -D runs/gh_x/<id> -n resultados      # el artefacto "result
 - **Cómo se mueve la presa no cambia la conclusión:** con velocidad constante, parada instantánea o aceleración, sin confusión no hay enjambre en el toro. Pararse de golpe es una trampa evolutiva (densidad 3.1); frenar poco a poco atrapa menos.
 - **Olson 2016:** el ángulo del depredador baja a 84° con confusión y el enjambre se erosiona (primera mitad del ciclo).
 
-**Experimento central: `barrido_giro_info`** (360 corridas; presa retina de velocidad constante, toro con arranque central, `pred_const=1`). Réplicas con enjambre de 12:
+**Experimento central: `barrido_giro_info`** (presa retina de velocidad constante, toro con arranque central, `pred_const=1`; 12 réplicas por celda, 30 en las celdas clave y 20 en las fronteras, 762 corridas). Réplicas con enjambre (densidad ≥ 5):
 
 | giro del depredador | retina sin / con conf. | exacta sin / con conf. | fija sin / con conf. |
 |---|---|---|---|
-| 3° | 0 / **12** | **11** / 12 | **12** / 12 |
-| 6° | 0 / **9** | **11** / 12 | **12** / 12 |
-| 12° | 0 / 1 | 1 / **12** | **12** / 12 |
-| 24° | 0 / 0 | 0 / **12** | **12** / 12 |
-| 57° | 0 / 0 | 0 / **12** | 0 / **12** |
+| 3° | 0/12 / **12/12** | **29/30** / 12/12 | **12/12** / 12/12 |
+| 6° | 0/30 / **24/30** | **29/30** / 12/12 | **12/12** / 12/12 |
+| 8° | 0/20 / **15/20** | **18/20** / 20/20 | — |
+| 10° | 0/20 / 6/20 | 7/20 / **20/20** | — |
+| 12° | 0/12 / 6/30 | 1/30 / **12/12** | **12/12** / 12/12 |
+| 24° | 0/12 / 0/12 | 0/30 / **12/12** | **30/30** / 12/12 |
+| 36° | — | — | **18/20** / 20/20 |
+| 45° | — | — | 0/20 / **20/20** |
+| 57° | 0/12 / 0/12 | 0/12 / **12/12** | 0/30 / **12/12** |
 
-- **La necesidad de la confusión depende de la información y del giro:** con información exacta y giro lento, el enjambre evoluciona **sin** confusión; con giro rápido, sin confusión el depredador casi extermina a la presa y la confusión se vuelve necesaria. La frontera se corre con la calidad de la persecución (aprendida: entre 6° y 12°; fija: entre 24° y 57°).
-- **Con retina, la confusión es necesaria siempre, pero deja de bastar si el depredador es ágil** (desde 12° el enjambre se forma y se erosiona).
+- **La necesidad de la confusión depende de la información y del giro:** con información exacta y giro lento, el enjambre evoluciona **sin** confusión; con giro rápido, sin confusión el depredador casi extermina a la presa y la confusión se vuelve necesaria. La frontera se corre con la calidad de la persecución (exacta aprendida: cerca de 10°; fija: entre 36° y 45°).
+- **Con retina, la confusión es necesaria siempre, pero deja de bastar si el depredador es ágil:** el enjambre cae de 80 % a 6° a 20–30 % a 10–12° y desaparece a 24° (se forma y se erosiona).
 - **Con información exacta, la confusión siempre basta.**
-- **Reconciliación con Li et al. 2023:** su depredador ve posiciones exactas y gira 2.9° por paso, justo la región donde nuestro mapa da enjambre sin confusión. Olson (retina, 6°) y Li están en regiones distintas del mismo mapa. **Salvedad (2026-12-08):** con `pred_speed=1` (1:1 como Li) no hay enjambre ni con confusión porque el depredador casi no caza; `reconciliar_li` (GitHub 47992722334) prueba si lo que falta es presión de depredación: velocidad 1,5 y 2, giro simétrico y 3 depredadores. `frontera_larga` (GitHub 47993320238) lleva las celdas de frontera a 3000 generaciones.
+- **Reconciliación con Li et al. 2023 (pendiente):** su depredador ve posiciones exactas y gira 2.9° por paso, la región donde nuestro mapa da enjambre sin confusión. Olson (retina, 6°) y Li están en regiones distintas del mismo mapa en giro e información. **Salvedad:** con `pred_speed=1` (1:1 como Li) no hay enjambre ni con confusión (exacta 3°: 0/20 sin, 2/20 con; 24°: 0/20 y 0/20) porque el depredador casi no caza (sobreviven 37–42 de 50); `reconciliar_li` (GitHub 47992722334) prueba si lo que falta es presión de depredación: velocidad 1,5 y 2, giro simétrico y 3 depredadores. `frontera_larga` (GitHub 47993320238) lleva las celdas de frontera a 3000 generaciones.
 
 ## 6. Literatura y novedad (resumen; detalle en LITERATURA.md)
 
@@ -162,7 +166,7 @@ gh run download <id> -D runs/gh_x/<id> -n resultados      # el artefacto "result
 |---|---|---|
 | Mac del usuario | 10 núcleos | pilotos, visor, `build/eval`; se duerme (usar `caffeinate -i`) |
 | GitHub Actions | 20 trabajos × 4 núcleos, 6 h por trabajo (encadenables) | barridos |
-| `ssh huron@ia-lab.local` | Ryzen 5 3600X, 6 núcleos / 12 hilos, 15 GB, Ubuntu 26.04, `sudo` sin contraseña | corridas muy largas |
+| `ssh huron@ia-lab.local` | Ryzen 5 3600X, 6 núcleos / 12 hilos, 15 GB, Ubuntu 26.04, `sudo` sin contraseña | **apagada**; solo respaldo |
 
 - **ia-lab:** g++ 15, clang 21, git y tmux; repo en `~/SwarmConfusion` (compilar con `make CXX=clang++`). Unos 2.75 s por generación con un hilo. Si `ia-lab.local` no resuelve, está apagada (IP local 192.168.0.44).
   - **Terminado (2026-12-08):** `olson2016_largo` (25 000 generaciones, con `prey_stop=1`) ya está en `runs/olson2016_largo`: 0/10 enjambres con confusión, densidad 1,40 ± 0,20 frente a 0,57 ± 0,09 sin confusión (p = 0,11). `prey_stop` sigue siendo una trampa aun con 20 veces más generaciones.
@@ -182,18 +186,22 @@ gh run download <id> -D runs/gh_x/<id> -n resultados      # el artefacto "result
 
 ## 9. Plan del paper 1 (en orden)
 
-1. **En curso en GitHub (lanzado el 2026-12-07 13:10, ~14–16 h, 482 corridas):**
-   - [47899183761](https://github.com/AaronUgalde/SwarmConfusion/actions/runs/47899183761) `barrido_li.json`: control tipo Li, depredador exacto **tan rápido como la presa** (`pred_speed=1`) a 3° y 24°, con y sin confusión, 20 réplicas. Resultados en `runs/barrido_li/`.
-   - [47899192862](https://github.com/AaronUgalde/SwarmConfusion/actions/runs/47899192862) `barrido_giro_info_mas.json`: lleva a **30 réplicas** (semillas 13–30) las 9 celdas clave: retina 6° con y sin confusión, retina 12° con confusión, exacta sin confusión a 3°, 6°, 12° y 24°, fija sin confusión a 24° y 57°.
-   - [47899200334](https://github.com/AaronUgalde/SwarmConfusion/actions/runs/47899200334) `barrido_giro_info_frontera.json`: afina fronteras con 20 réplicas: exacta a 8° y 10°, fija a 36° y 45°, retina a 8° y 10° (con y sin confusión).
-   - Los dos últimos usan el `name` `barrido_giro_info`: se bajan con `gh run download <id> -n resultados` y se copian a `runs/barrido_giro_info/`.
+1. **En curso en GitHub (lanzado el 2026-12-08 hacia las 05:15 UTC):**
+   - [47992722334](https://github.com/AaronUgalde/SwarmConfusion/actions/runs/47992722334) `reconciliar_li.json`: qué reconcilia nuestro control 1:1 con Li. Depredador exacto a 3°, sin y con confusión, 20 réplicas, 60 trabajos (~6–7 h):
+     - **A:** velocidad del depredador 1,5 y 2 (1 está en `barrido_li` y 3 en `barrido_giro_info`);
+     - **B:** giro simétrico (`max_turn` de la presa = 3°) a velocidad 1 y 3;
+     - **C:** 3 depredadores clonales (`init_pred=3`) a velocidad 1, con giro de presa normal y simétrico. El motor ya lo admite: todos reciben el mismo genoma y la aptitud es del equipo.
+     - **Hipótesis:** el enjambre sin confusión aparece cuando el depredador impone presión de depredación (pocas supervivientes), no por la velocidad en sí.
+   - [47993320238](https://github.com/AaronUgalde/SwarmConfusion/actions/runs/47993320238) `frontera_larga.json`: convergencia. Exacta 10° sin, retina 10° con y fija 36° sin, 7 réplicas (semillas 101–107), **3000 generaciones** (2 etapas). Está en cola detrás de `reconciliar_li`; termina hacia el mediodía del 2026-12-08.
+   - Al terminar: `gh run download <id> -n resultados`, copiar a `runs/` (sin pisar `olson_summary.csv`) y contar enjambres por celda.
+   - **Ya terminado (ronda 2, 2026-12-08):** `barrido_li`, `barrido_giro_info_mas` y `barrido_giro_info_frontera` (runs 47899183761, 47899192862 y 47899200334), ya en `runs/` y en la tabla de la sección 5.
 2. **Mecanismo** (local, con `build/eval`): ¿por qué agruparse protege del perseguidor exacto que gira lento sin confusión?
    - **Prueba de cruce:** presas que forman enjambre frente a presas dispersas ante cada tipo de depredador y giro, sin confusión (cuánto paga agruparse en cada región del mapa).
    - **Registro de ataques:** fallos y pasadas de largo, cambios de objetivo, tiempo hasta la captura. Hipótesis: el perseguidor que gira abierto se pasa de largo y pierde a su presa en el grupo.
 3. **Estadística y figuras:** modelo logístico de "hay enjambre" con interacciones giro × información × confusión y tamaños de efecto; heatmap del mapa; densidad en el tiempo; dónde caen las capturas; capturas del visor ("PNG figura").
 4. **Redacción** en la plantilla de ALIFE (MIT Press, 8 páginas): introducción, métodos, réplica y sensibilidad (arena, arranque, movimiento de la presa), resultado central, mecanismo, discusión con Li. Verificar todas las referencias antes de citarlas.
 5. **Revisión con Genaro** cuando haya borrador.
-6. **Menor / opcional:** analizar `olson2016_largo` cuando termine (por réplica y trayectoria); un control de RL tipo Li como robustez; prueba de capacidad del cerebro (4, 8 y 16 ocultas).
+6. **Menor / opcional:** `olson2016_largo` ya terminó (0/10 enjambres, ver sección 7; falta verlo por trayectoria); un control de RL tipo Li como robustez; prueba de capacidad del cerebro (4, 8 y 16 ocultas).
 
 ## 10. Paper 2 (después del paper 1): oclusión visual
 

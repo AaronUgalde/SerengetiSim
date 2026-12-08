@@ -205,13 +205,9 @@ Supervivientes (de 50) sin / con confusión: retina 26–34 / 30–40 en todos l
 - **Lectura para el paper:** Olson (retina, 6°) y Li (sin confusión) no se contradicen; están en regiones distintas del mismo
   mapa. Un depredador con información exacta pero poca maniobrabilidad basta para que el enjambre evolucione sin confusión; uno
   ágil la vuelve necesaria; y uno con visión gruesa la necesita siempre, aunque si es muy ágil ni siquiera con ella hay enjambre.
-  Falta comprobar qué ve y cómo gira el depredador de Li.
+  El depredador de Li ve posiciones exactas y gira 2.9° (verificado), pero a velocidad 1:1 nuestro modelo no da enjambre (ronda 2).
 
-### En curso (lanzado el 2026-12-07)
-- `barrido_li` (run 47899183761): depredador exacto tan rápido como la presa (`pred_speed=1`, como Li) a 3° y 24°, con y sin
-  confusión, 20 réplicas. Pregunta: ¿sigue habiendo enjambre sin confusión a 3° cuando el depredador no es más rápido?
-- `barrido_giro_info_mas` (run 47899192862): 30 réplicas en las 9 celdas clave del mapa.
-- `barrido_giro_info_frontera` (run 47899200334): exacta a 8° y 10°, fija a 36° y 45°, retina a 8° y 10°, 20 réplicas.
+Las corridas lanzadas el 2026-12-07 (`barrido_li`, más réplicas y fronteras) ya terminaron; ver la ronda 2 abajo.
 
 ## Ronda 2 del barrido y control de Li (2026-12-08)
 
@@ -224,3 +220,9 @@ Con las réplicas nuevas y la frontera (`runs/barrido_giro_info`), réplicas con
 Las fronteras quedan cerca de 10° (exacta), entre 36° y 45° (fija) y entre 8° y 12° (retina con confusión).
 
 **Control de Li (`runs/barrido_li`, exacta, `pred_speed=1`, 20 réplicas):** a 3°, 0/20 sin confusión y 2/20 con confusión; a 24°, 0/20 y 0/20. Sobreviven 37–42 de 50 presas: con la misma velocidad que la presa (y la presa girando 8° frente a 3°), el depredador casi no caza y no hay presión de selección. La reconciliación con Li no es directa; la prueba `reconciliar_li` (en curso en GitHub, corrida 47992722334) varía la velocidad (1,5 y 2), hace simétrico el giro (presa a 3°) y pone 3 depredadores.
+
+**olson2016_largo (ia-lab, 25 000 generaciones, `prey_stop=1`, ángulo coevolutivo):** 0/10 enjambres con confusión y 0/2 sin ella; densidad 1.40 ± 0.20 frente a 0.57 ± 0.09 (p = 0.11). El ángulo de visión del depredador termina en 58° con confusión y 122° sin ella. Pararse de golpe sigue siendo una trampa evolutiva aun con 20 veces más generaciones.
+
+### En curso (lanzado el 2026-12-08)
+- `reconciliar_li` (run 47992722334): depredador exacto a 3°, 20 réplicas. A: velocidad 1.5 y 2. B: giro simétrico (presa a 3°) a velocidad 1 y 3. C: 3 depredadores a velocidad 1, con giro normal y simétrico.
+- `frontera_larga` (run 47993320238): las celdas de frontera (exacta 10° sin, retina 10° con, fija 36° sin) a 3000 generaciones, 7 réplicas.

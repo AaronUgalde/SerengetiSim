@@ -4,10 +4,11 @@ Réplica y extensión de Olson et al. 2013/2016 sobre la **confusión del depred
 enjambres en presas. La pregunta central: ¿si la confusión es *necesaria* para que evolucione el enjambre,
 depende de la maniobrabilidad (giro) y de la información sensorial del depredador?
 
-**Respuesta corta (`barrido_giro_info`, 360 corridas):** sí. Contra un depredador con información exacta que gira
+**Respuesta corta (`barrido_giro_info`, 762 corridas):** sí. Contra un depredador con información exacta que gira
 despacio, el enjambre evoluciona sin confusión; si el depredador es ágil, la confusión se vuelve necesaria; y contra
 uno con retina binaria (el de Olson) es necesaria siempre. Con la arena de Olson (caja cerrada y arranque central)
-reproducimos su densidad. Detalle en [RESULTADOS.md](RESULTADOS.md); estado y plan en [ESTADO.md](ESTADO.md).
+reproducimos su densidad. Falta reconciliar a Li et al. 2023: a velocidad 1:1 nuestro depredador casi no caza y no hay
+enjambre (en curso `reconciliar_li`). Detalle en [RESULTADOS.md](RESULTADOS.md); estado y plan en [ESTADO.md](ESTADO.md).
 
 Un solo motor en C++17, sin dependencias y determinista dada la semilla:
 - **nativo** (`build/olson`): el algoritmo genético de Olson, para corridas con réplicas;

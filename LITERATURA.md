@@ -1,6 +1,6 @@
 # Revisión de literatura
 
-Revisión hecha el 2026-12-06 y actualizada el 2026-12-07. Las cifras de Olson y colaboradores salen del texto de los artículos (versiones de arXiv/ar5iv) y de su código (adamilab/eos); las de Li et al. 2023, del texto y las tablas 1 y 2 de arXiv v1. Lo que solo aparece en figuras va marcado así.
+Revisión hecha el 2026-12-06 y actualizada el 2026-12-08. Las cifras de Olson y colaboradores salen del texto de los artículos (versiones de arXiv/ar5iv) y de su código (adamilab/eos); las de Li et al. 2023, del texto y las tablas 1 y 2 de arXiv v1. Lo que solo aparece en figuras va marcado así.
 
 ## 1. Artículos centrales
 
@@ -75,7 +75,7 @@ Leído en arXiv v1 (texto y tablas 1 y 2 verificados); la versión de NJP tiene 
 - **Movimiento:** física continua con empuje (0 a 1 m/s²), giro (velocidad angular máxima **0.5 rad/s**), arrastre y contacto elástico; Δt = 0.1 s, es decir **2.9° por paso**, el mismo valor para presas y depredadores. Velocidad máxima 0.5 o 0.3 m/s; por defecto 1:1 entre especies.
 - **Mundo:** 2 m de lado, toro para las bandadas (caja con paredes para los remolinos, con depredadores programados). 3 depredadores y 10 presas en el entrenamiento, 50 presas en la evaluación. La captura es contacto y la presa no se elimina.
 - **Resultados:** bandadas alineadas sin regla de confusión; sin depredadores no hay bandada. Barren la razón de velocidades (5:3 y 3:5) y el alcance de percepción (con 1/3 del mundo, menos bandada). **No barren el giro** ni la información del depredador.
-- **Para nosotros:** su depredador está en la región "información exacta + giro lento" de nuestro mapa, donde el enjambre evoluciona sin confusión. Diferencias que hay que señalar: velocidad 1:1 (nuestro depredador es 3 veces más rápido; `barrido_li` lo controla), 3 depredadores, RL en vez de evolución y presa que puede frenar.
+- **Para nosotros:** su depredador está en la región "información exacta + giro lento" de nuestro mapa, donde el enjambre evoluciona sin confusión. Diferencias que hay que señalar: velocidad 1:1 (nuestro depredador es 3 veces más rápido; en `barrido_li`, a 1:1, nuestro depredador casi no caza y no hay enjambre; `reconciliar_li` prueba velocidad intermedia, giro simétrico y 3 depredadores), 3 depredadores, RL en vez de evolución y presa que puede frenar.
 
 ## 2. Literatura relacionada
 
@@ -122,7 +122,7 @@ Leído en arXiv v1 (texto y tablas 1 y 2 verificados); la versión de NJP tiene 
 
 ## 4. ¿Es novedoso lo nuestro?
 
-**Nuestra afirmación central, ya respaldada por `barrido_giro_info` (360 corridas):** si la confusión es *necesaria* para el enjambre depende de la **información sensorial y del giro** del depredador. Con información exacta y giro lento (red exacta a 3–6°, perseguidor fijo a 3–24°) el enjambre evoluciona sin confusión; con giro rápido, la confusión se vuelve necesaria. Con retina binaria la confusión es necesaria siempre, y si el depredador es ágil (≥ 12°) ni con ella hay enjambre. Olson (retina, 6°) y Li (exacta, 2.9°) quedan en regiones distintas del mismo mapa en giro e información. Pero a velocidad 1:1, como en Li, nuestro depredador casi no caza y no hay enjambre (`barrido_li`); falta probar si lo que reconcilia es la presión de depredación (`reconciliar_li`: velocidad, giro simétrico y 3 depredadores).
+**Nuestra afirmación central, ya respaldada por `barrido_giro_info` (762 corridas):** si la confusión es *necesaria* para el enjambre depende de la **información sensorial y del giro** del depredador. Con información exacta y giro lento (red exacta a 3–6°, perseguidor fijo a 3–24°) el enjambre evoluciona sin confusión; con giro rápido, la confusión se vuelve necesaria. Con retina binaria la confusión es necesaria siempre, y si el depredador es ágil (≥ 12°) ni con ella hay enjambre. Olson (retina, 6°) y Li (exacta, 2.9°) quedan en regiones distintas del mismo mapa en giro e información. Pero a velocidad 1:1, como en Li, nuestro depredador casi no caza y no hay enjambre (`barrido_li`); falta probar si lo que reconcilia es la presión de depredación (`reconciliar_li`: velocidad, giro simétrico y 3 depredadores).
 
 - **Ya publicado:**
   - el **modo de ataque** importa (Olson, Knoester y Adami 2016; Morrell et al. 2015; van Haren et al. 2026);
@@ -132,9 +132,9 @@ Leído en arXiv v1 (texto y tablas 1 y 2 verificados); la versión de NJP tiene 
 - **Conclusión provisional:** el ángulo parece abierto y se conecta directo con la línea de Olson, como un "cómo ataca" extendido a "con qué cuerpo y con qué ojos ataca".
 - **Límites de esta revisión:** no fue exhaustiva. Faltan Demšar, Hemelrijk y otros sobre ataques a cardúmenes, la literatura de tácticas de persecución y depredadores robóticos, y las búsquedas en Google Scholar y Web of Science. Hay que hacerlas antes de afirmar novedad en un manuscrito.
 
-## 5. Implicaciones para el diseño (estado al 2026-12-07)
+## 5. Implicaciones para el diseño (estado al 2026-12-08)
 
 1. **Hecho:** la acción de quedarse quieta (no explica la brecha), la arena de Olson (sí la explica) y el barrido giro × información × confusión (el resultado central).
-2. **Hecho (2026-12-08):** 30 réplicas en las celdas clave y fronteras del mapa (ver RESULTADOS.md, ronda 2). El control 1:1 tipo Li no dio enjambre; **en curso** `reconciliar_li` en GitHub y `frontera_larga` (3000 generaciones) en GitHub.
+2. **Hecho (2026-12-08):** 30 réplicas en las celdas clave y fronteras del mapa (ver RESULTADOS.md, ronda 2). El control 1:1 tipo Li no dio enjambre; **en curso** en GitHub `reconciliar_li` y `frontera_larga` (3000 generaciones).
 3. **Para el manuscrito:** explicar el mecanismo (por qué el grupo protege del perseguidor exacto que gira lento), verificar las referencias de la sección 2 y completar la búsqueda (Demšar, Hemelrijk, tácticas de persecución, Google Scholar y Web of Science).
 4. **Más adelante:** el ojo híbrido de Olson 2016 y la oclusión visual (paper 2; ver ESTADO.md §10).
