@@ -122,7 +122,7 @@ Leído en arXiv v1 (texto y tablas 1 y 2 verificados); la versión de NJP tiene 
 
 ## 4. ¿Es novedoso lo nuestro?
 
-**Nuestra afirmación central, ya respaldada por `barrido_giro_info` (360 corridas):** si la confusión es *necesaria* para el enjambre depende de la **información sensorial y del giro** del depredador. Con información exacta y giro lento (red exacta a 3–6°, perseguidor fijo a 3–24°) el enjambre evoluciona sin confusión; con giro rápido, la confusión se vuelve necesaria. Con retina binaria la confusión es necesaria siempre, y si el depredador es ágil (≥ 12°) ni con ella hay enjambre. Olson (retina, 6°) y Li (exacta, 2.9°) quedan en regiones distintas del mismo mapa.
+**Nuestra afirmación central, ya respaldada por `barrido_giro_info` (360 corridas):** si la confusión es *necesaria* para el enjambre depende de la **información sensorial y del giro** del depredador. Con información exacta y giro lento (red exacta a 3–6°, perseguidor fijo a 3–24°) el enjambre evoluciona sin confusión; con giro rápido, la confusión se vuelve necesaria. Con retina binaria la confusión es necesaria siempre, y si el depredador es ágil (≥ 12°) ni con ella hay enjambre. Olson (retina, 6°) y Li (exacta, 2.9°) quedan en regiones distintas del mismo mapa en giro e información. Pero a velocidad 1:1, como en Li, nuestro depredador casi no caza y no hay enjambre (`barrido_li`); falta probar si lo que reconcilia es la presión de depredación (`reconciliar_li`: velocidad, giro simétrico y 3 depredadores).
 
 - **Ya publicado:**
   - el **modo de ataque** importa (Olson, Knoester y Adami 2016; Morrell et al. 2015; van Haren et al. 2026);
@@ -135,6 +135,6 @@ Leído en arXiv v1 (texto y tablas 1 y 2 verificados); la versión de NJP tiene 
 ## 5. Implicaciones para el diseño (estado al 2026-12-07)
 
 1. **Hecho:** la acción de quedarse quieta (no explica la brecha), la arena de Olson (sí la explica) y el barrido giro × información × confusión (el resultado central).
-2. **En curso:** 30 réplicas en las celdas clave, fronteras del mapa (8°, 10°, 36°, 45°) y el control tipo Li con velocidad 1:1.
+2. **Hecho (2026-12-08):** 30 réplicas en las celdas clave y fronteras del mapa (ver RESULTADOS.md, ronda 2). El control 1:1 tipo Li no dio enjambre; **en curso** `reconciliar_li` en GitHub y `frontera_larga` (3000 generaciones) en ia-lab.
 3. **Para el manuscrito:** explicar el mecanismo (por qué el grupo protege del perseguidor exacto que gira lento), verificar las referencias de la sección 2 y completar la búsqueda (Demšar, Hemelrijk, tácticas de persecución, Google Scholar y Web of Science).
 4. **Más adelante:** el ojo híbrido de Olson 2016 y la oclusión visual (paper 2; ver ESTADO.md §10).

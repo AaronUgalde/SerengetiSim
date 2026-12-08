@@ -212,3 +212,15 @@ Supervivientes (de 50) sin / con confusión: retina 26–34 / 30–40 en todos l
   confusión, 20 réplicas. Pregunta: ¿sigue habiendo enjambre sin confusión a 3° cuando el depredador no es más rápido?
 - `barrido_giro_info_mas` (run 47899192862): 30 réplicas en las 9 celdas clave del mapa.
 - `barrido_giro_info_frontera` (run 47899200334): exacta a 8° y 10°, fija a 36° y 45°, retina a 8° y 10°, 20 réplicas.
+
+## Ronda 2 del barrido y control de Li (2026-12-08)
+
+Con las réplicas nuevas y la frontera (`runs/barrido_giro_info`), réplicas con enjambre sin confusión / con confusión:
+
+- Exacta: 3° 29/30 · 12/12; 6° 29/30 · 12/12; 8° 18/20 · 20/20; 10° 7/20 · 20/20; 12° 1/30 · 12/12; 24° 0/30 · 12/12.
+- Fija (boids): 24° 30/30 · 12/12; 36° 18/20 · 20/20; 45° 0/20 · 20/20; 57° 0/30 · 12/12.
+- Retina: sin confusión, 0 en todas las celdas. Con confusión: 6° 24/30, 8° 15/20, 10° 6/20, 12° 6/30.
+
+Las fronteras quedan cerca de 10° (exacta), entre 36° y 45° (fija) y entre 8° y 12° (retina con confusión).
+
+**Control de Li (`runs/barrido_li`, exacta, `pred_speed=1`, 20 réplicas):** a 3°, 0/20 sin confusión y 2/20 con confusión; a 24°, 0/20 y 0/20. Sobreviven 37–42 de 50 presas: con la misma velocidad que la presa (y la presa girando 8° frente a 3°), el depredador casi no caza y no hay presión de selección. La reconciliación con Li no es directa; la prueba `reconciliar_li` (en curso en GitHub, corrida 47992722334) varía la velocidad (1,5 y 2), hace simétrico el giro (presa a 3°) y pone 3 depredadores.
