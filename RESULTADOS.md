@@ -484,3 +484,12 @@ Enjambres (densidad ≥ 5): solo `fuera_v2` (depredador que nace en la esquina, 
 4. **El ruido (camuflaje) no empuja hacia los vecinos sino a abandonar al depredador:** con `ray_pred_miss` 0,5 lo usan menos (masa: 5/12 con oclusión, 8/12 transparente; sin masa: 0/12).
 5. **Cuando near1 daña (cuerpo4_oc, fuera_v2_oc: −5,6), daña igual sin entradas de depredador:** es cohesión del grupo durante el ataque, no aviso.
 6. **Diagnóstico:** con oclusión a 360° el depredador está cerca y oculto solo 6–15 % del tiempo, y la presa reacciona a tiempo cuando lo ve. Los pasos ocultos casi no cuestan, así que el aviso social no se selecciona. Falta saber si es porque no paga o porque la búsqueda (1200 gen., pop 60) no lo encuentra: prueba de invasión con una regla social puesta a mano.
+
+### `oc_opacidad n100` (100 presas), parcial (etapa 2 en GitHub 48384649631, 2026-12-09 20:15 UTC)
+
+Evaluadas las semillas terminadas: oclusión 1–8 y transparente 9–12; faltan oclusión 9–12 y transparente 1–8 (tres trabajos aún corriendo). Supervivientes de 100.
+
+- Intacta 49,6–52,6 (oclusión) y 47,4–52,8 (transparente); sin depredador (`ray_lesion 2`) 44–54. Usan al depredador (≥ 5) solo 3/8 con oclusión (s1, s6, s7) y 0/4 transparente; la ganancia es chica (5–7,5 presas de 100).
+- Ninguna dependencia social: near1 no daña más de lo que daña sin entradas de depredador; índice social dentro de ±0,7°.
+- Cerca-y-oculto 0,10–0,17 con oclusión: el doble de presas apenas sube el tiempo oculto frente a 50 presas (0,06–0,15), porque la presa evoluciona a dispersarse (densidad 1–2; solo s2 llega a 5).
+- Lectura: más presas no basta; sin grupos densos la oclusión casi no tapa al depredador.
