@@ -442,3 +442,11 @@ Trabajos terminados bajados con `gh run download -p 'part-*'` a `runs/gh_dl/4814
 - **near1 sí baja la supervivencia en varias semillas** (f180_oc s1, s8, s10; f335_oc s1, s2; f360_oc s11; f360n48_oc s4, s5: p. ej. 24,3 → 11,5), **pero igual con `ray_lesion 2`** (les2 24,2 → les2+n1 11,4). Lo que pierden no es información del depredador sino la cohesión del grupo durante el ataque: cortar a los vecinos con el depredador cerca rompe la maniobra aunque la presa no vea al depredador. Las semillas con ese efecto tienen fracción cerca-oculto alta (0,6–0,7), es decir, grupos densos.
 - **El campo de 180° crea mucho más tiempo cerca-y-oculto** (0,45–0,78) que 360° con oclusión (0,03–0,1 salvo grupos densos), por el punto ciego trasero, como ya se vio en el piloto 4.
 - **Inercia frente a sin inercia (360°, oclusión):** sin inercia la supervivencia intacta es ~13–21 y pocas semillas usan al depredador, con diferencias de 3–5 presas frente a les2 (s2, s5, s10); con masa 4 (`oclusion_inercia`) es 23–36 y 4/4 lo usan, con diferencias de 6–20. La inercia hace mucho más útil la información del depredador, aunque parte de la subida se debe a que el depredador también gira peor.
+
+### Piloto `oclusion_masa_asim`, mitad con depredador de masa 6 (local, 2026-12-09)
+
+Presa masa 2, depredador masa 6, resto como `oclusion_inercia`. Supervivientes intacta / sin depredador (`ray_lesion 2`): oclusión 34–39 / 19–25; transparente 26–43 / 19–23. Las 8 réplicas usan al depredador (la supervivencia más alta hasta ahora), pero near1 no cambia nada (índice social +0,7° con oclusión, signo contrario al esperado) y cerca-y-oculto es 4–9 %. La mitad con depredador de masa 10 se evalúa al terminar (`runs/oclusion_masa_asim_lesion_fina.txt`).
+
+### En curso: ronda `oc_masa` (GitHub 48247073515, lanzada el 2026-12-09 06:51 UTC)
+
+Masa asimétrica (presa 2, depredador 6) × {base, ruido `ray_pred_miss` 0,5, `ray_body` 6, `ray_delta`} × oclusión/transparente, 12 réplicas × 1200 gen., 24 trabajos; más la repetición de `oc_sobresalto arranque_oc` 9–12.
