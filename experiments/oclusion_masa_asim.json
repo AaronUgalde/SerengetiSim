@@ -1,0 +1,79 @@
+{
+  "name": "oclusion_masa_asim",
+  "_nota": "Piloto local del paper 2: masa asimétrica (presa 2, depredador 6 y 10). Misma base que oclusion_inercia (360°, 24 sectores, velocidad 1,5, 6°). Hipótesis: la masa de la presa hace valioso el aviso anticipado y la del depredador hace posible escapar con él; con oclusión, el índice social debería ser negativo y en transparente cero.",
+  "config": "configs/olson.cfg",
+  "replicates": 4,
+  "gens": 1200,
+  "pop": 60,
+  "first_seed": 1,
+  "conditions": {
+    "p2d6_oc": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_occlusion": 1,
+        "prey_mass": 2,
+        "pred_mass": 6
+      }
+    },
+    "p2d6_tr": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_occlusion": 0,
+        "prey_mass": 2,
+        "pred_mass": 6
+      }
+    },
+    "p2d10_oc": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_occlusion": 1,
+        "prey_mass": 2,
+        "pred_mass": 10
+      }
+    },
+    "p2d10_tr": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_occlusion": 0,
+        "prey_mass": 2,
+        "pred_mass": 10
+      }
+    }
+  }
+}
