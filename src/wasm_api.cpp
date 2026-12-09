@@ -122,6 +122,9 @@ API float* sim_agents() {
 // Traza de la última decisión del agente i (índice en sim_agents): NI entradas, NH ocultas y NO salidas.
 // Controlador neural: 16 + 8 + 3 (girar = tanh, acelerar = sigmoide, atacar = suma cruda; >0 ataca).
 // Controlador retina: 25 + 8 + 1 (girar = tanh). Nulo si su controlador no es de red.
+// Presa "rays": (1 + 2·ray_n [+ 2·ray_n con ray_delta]) + ray_nh + (2 [+ 1 con prey_burst]). Las entradas son lo que ve
+// la red tras ruido y lesiones: cercanía 1 − d/alcance por sector (congéneres, luego depredador; luego sus cambios).
+// sim_trace_size da el tamaño del controlador neural; el visor calcula el de cada controlador a partir de los parámetros.
 API int sim_trace_size() { return nn::NI + nn::NH + nn::NO; }
 API float* sim_trace(int i) {
     if (!g_world || i < 0 || i >= (int)g_world->agents.size()) return nullptr;
@@ -144,6 +147,16 @@ API float* sim_brain(int i) {
     g_brain.insert(g_brain.end(), g.w.begin(), g.w.begin() + nw);
     for (size_t k = 0; k < nw; k++) g_brain.push_back((float)g.on[k]);
     return g_brain.data();
+}
+
+// Estado de movimiento del agente i: [rapidez real, velocidad de giro real (rad/paso, solo con masa),
+// pasos de arranque restantes, pasos de periodo refractario, fracción de velocidad pedida (prey_accel)].
+API float* sim_extra(int i) {
+    static float buf[5];
+    if (!g_world || i < 0 || i >= (int)g_world->agents.size()) return nullptr;
+    const Agent& a = g_world->agents[i];
+    buf[0] = a.speed; buf[1] = a.omega; buf[2] = (float)a.burst_t; buf[3] = (float)a.burst_cd; buf[4] = a.vfrac;
+    return buf;
 }
 
 // [t, presas, depredadores, L, semiángulo medio del depredador, ataques, capturas, fallos por confusión]

@@ -226,6 +226,14 @@
       <label class="check"><input id="confusion" type="checkbox" checked> Confusión del depredador</label>
       <label class="check"><input id="cones" type="checkbox" checked> Campo visual del depredador</label>
       <label class="check"><input id="preyView" type="checkbox" checked> Campo visual de la presa seguida</label>
+      <label class="field" id="lesionField" hidden><span>Lesión de la presa (rayos)</span><select id="lesion">
+        <option value="">ninguna</option>
+        <option value="l1">sin congéneres</option>
+        <option value="l2">sin depredador</option>
+        <option value="n1">sin congéneres con el depredador cerca y oculto</option>
+        <option value="n2">sin congéneres con el depredador cerca y visto</option>
+        <option value="l4">sin el canal de cambio de congéneres</option>
+      </select></label>
       <label class="field"><span>Pasos por cuadro</span>
         <span class="range"><input id="speed" type="range" min="1" max="300" value="10"><output id="speedv">10</output></span></label>
       <div class="row">
@@ -306,6 +314,16 @@ function mkStop(base) {
 }
 const LAYOUTS = [mkLayout(16, 8, 3, 'neural'), mkLayout(25, 8, 1, 'retina'), mkStop(mkLayout(25, 8, 1, 'retina'))];
 const layoutFor = nw => LAYOUTS.find(L => L.NW === nw) || null;
+// Presa "rays" (paper 2): su forma depende de los parámetros, no solo del número de pesos.
+// Entradas [sesgo | cercanía de congéneres (N) | cercanía del depredador (N) | con ray_delta: cambio de ambas (N + N)];
+// salidas [girar, acelerar (con prey_accel; si no, sin efecto), arranque rápido (solo con prey_burst)].
+function raysLayout(P) {
+  const N = Math.min(64, Math.max(1, Math.round(+(P.ray_n ?? 24)))), NH = Math.max(1, Math.round(+(P.ray_nh ?? 8)));
+  const DL = +P.ray_delta ? 1 : 0;
+  return { ...mkLayout(1 + (DL ? 4 : 2)*N, NH, +P.prey_burst > 0 ? 3 : 2, 'rays'), N, DL };
+}
+// Semiángulo del campo de la presa "rays": ray_fov (grados totales) o, si es 0, el del genoma
+const raysHalf = (P, gene) => +P.ray_fov > 0 ? Math.min(Math.PI, +P.ray_fov * Math.PI / 360) : gene;
 const { NI, NH, NO, W_IH, W_HH, W_HO, W_IO, NW } = LAYOUTS[0];
 const GENE_NAMES = ['alcance visual', 'semiángulo visual', 'velocidad', 'libre 1', 'libre 2', 'cohesión',
   'alineación', 'separación', 'dist. separación', 'libre 3', 'dist. huida', 'huida', 'persecución', 'crucero'];
@@ -408,7 +426,52 @@ function drawWorld(x, W, F, focus) {
     });
   }
   // campo visual de la presa seguida: con retina, sectores con congéneres (azul) y con depredador (rojo)
-  if (F.preyView && focus && focus.prey >= 0) {
+  // radio visual de las presas para los rayos (ray_body), si es mayor que el de captura: el grupo es más opaco
+  if (F.rayBody > 0) {
+    x.strokeStyle = alpha(C.prey, .25); x.lineWidth = .7;
+    for (let i = 0; i < F.n; i++) {
+      const o = i*S; if (a[o+3] !== 0) continue;
+      x.beginPath(); x.arc(a[o]*s, a[o+1]*s, F.rayBody*s, 0, 7); x.stroke();
+    }
+  }
+  if (F.preyView && focus && focus.prey >= 0 && F.rays) {
+    // presa "rays": cada sector es un rayo; llega hasta lo que la red recibe en ese sector (traza: cercanía 1 − d/alcance,
+    // ya con oclusión, alcance, ruido y lesiones). Azul = congénere, rojo = depredador, gris = nada.
+    const o = focus.prey*S, px = a[o]*s, py = a[o+1]*s, h = a[o+2], Rr = F.rays;
+    const { N, DL } = Rr.L, half = Rr.half, w = 2*half/N, R = Rr.R*s, RP = Rr.RP*s, tr = Rr.tr;
+    copies(px, py, Math.max(R, RP), (cx, cy) => {
+      x.beginPath();
+      if (half < Math.PI - 1e-6) { x.moveTo(cx, cy); x.arc(cx, cy, R, h - half, h + half); x.closePath(); }
+      else x.arc(cx, cy, R, 0, 7);
+      x.fillStyle = alpha(C.prey, .04); x.fill(); x.strokeStyle = alpha(C.prey, .35); x.lineWidth = .6; x.stroke();
+      if (RP < R - 1e-6) {  // alcance para ver al depredador (ray_pred_range)
+        x.beginPath(); x.arc(cx, cy, RP, h - half, h + half); x.setLineDash([3, 3]); x.strokeStyle = alpha(C.pred, .45); x.stroke(); x.setLineDash([]);
+      }
+      for (let k = 0; k < N; k++) {
+        const a0 = h - half + k*w, am = a0 + w/2;
+        const ck = tr ? tr[1 + k] : 0, cp = tr ? tr[1 + N + k] : 0;
+        const hits = [];
+        if (ck > 0) hits.push([R*(1 - ck), C.prey, DL ? tr[1 + 2*N + k] : 0]);
+        if (cp > 0) hits.push([RP*(1 - cp), C.pred, DL ? tr[1 + 3*N + k] : 0]);
+        if (!hits.length) {
+          x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(am)*R, cy + Math.sin(am)*R);
+          x.strokeStyle = alpha(C.ink, .1); x.lineWidth = .6; x.stroke();
+          continue;
+        }
+        hits.sort((A, B) => B[0] - A[0]);  // el más lejano primero, para que el cercano quede encima
+        for (const [d, col, dv] of hits) {
+          x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, d, a0, a0 + w); x.closePath();
+          x.fillStyle = alpha(col, .16); x.fill();
+          x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(am)*d, cy + Math.sin(am)*d);
+          x.strokeStyle = alpha(col, .8); x.lineWidth = 1.1; x.stroke();
+          x.beginPath(); x.arc(cx + Math.cos(am)*d, cy + Math.sin(am)*d, 2, 0, 7); x.fillStyle = col; x.fill();
+          if (DL && dv > 0.01) {  // canal de cambio: se acerca (la cercanía sube)
+            x.beginPath(); x.arc(cx + Math.cos(am)*d, cy + Math.sin(am)*d, 4.5, 0, 7); x.strokeStyle = col; x.lineWidth = 1; x.stroke();
+          }
+        }
+      }
+    });
+  } else if (F.preyView && focus && focus.prey >= 0) {
     const o = focus.prey*S, px = a[o]*s, py = a[o+1]*s, h = a[o+2], va = a[o+5], vr = a[o+8]*s;
     if (va > 0) copies(px, py, vr, (cx, cy) => {
       if (F.preyRetina) sectors(cx, cy, h, va, vr, [[a[o+9], alpha(C.prey, .22)], [a[o+6], alpha(C.pred, .32)]], alpha(C.prey, .45));
@@ -423,6 +486,11 @@ function drawWorld(x, W, F, focus) {
   for (let i = 0; i < F.n; i++) {
     const o = i*S; if (a[o+3] !== 0) continue;
     x.beginPath(); x.arc(a[o]*s, a[o+1]*s, preyR(F, W), 0, 7); x.fill();
+  }
+  // presas en arranque rápido (prey_burst): anillo ámbar
+  if (F.burst) {
+    x.strokeStyle = C.amber; x.lineWidth = 1.4;
+    for (const i of F.burst) { const o = i*S; x.beginPath(); x.arc(a[o]*s, a[o+1]*s, preyR(F, W) + 2.5, 0, 7); x.stroke(); }
   }
   // depredadores
   x.fillStyle = C.pred; x.strokeStyle = C.bg; x.lineWidth = .8; x.lineJoin = 'miter';
@@ -461,9 +529,13 @@ function drawWorldFooter(x, W, F) {
   if (F.cones && F.retina) item(wedge(alpha(C.amber, .6)), 'el depredador ve presa');
   else if (F.cones) item(wedge(alpha(C.pred, .15)), 'visión del depredador');
   if (F.preyView && F.focus && F.focus.prey >= 0) {
-    if (F.preyRetina) { item(wedge(alpha(C.prey, .4)), 'la presa ve congénere'); item(wedge(alpha(C.pred, .45)), 've depredador'); }
+    const ray = col => (px, py) => { x.beginPath(); x.moveTo(px - 6, py + 3); x.lineTo(px + 3, py - 3); x.strokeStyle = col; x.lineWidth = 1.2; x.stroke();
+                                     x.beginPath(); x.arc(px + 3, py - 3, 2, 0, 7); x.fillStyle = col; x.fill(); };
+    if (F.rays) { item(ray(C.prey), 'rayo: congénere'); item(ray(C.pred), 'rayo: depredador'); if (F.rays.L.DL) item((px, py) => { x.beginPath(); x.arc(px, py, 4.5, 0, 7); x.strokeStyle = C.muted; x.lineWidth = 1; x.stroke(); }, 'se acerca'); }
+    else if (F.preyRetina) { item(wedge(alpha(C.prey, .4)), 'la presa ve congénere'); item(wedge(alpha(C.pred, .45)), 've depredador'); }
     else item(wedge(alpha(C.prey, .2)), 'visión de la presa');
   }
+  if (F.burst) item((px, py) => { x.beginPath(); x.arc(px, py, 4.5, 0, 7); x.strokeStyle = C.amber; x.lineWidth = 1.4; x.stroke(); }, 'arranque');
   if (F.focus) item((px, py) => { x.beginPath(); x.arc(px, py, 4, 0, 7); x.strokeStyle = C.sel; x.lineWidth = 1.3; x.stroke(); }, 'seguido');
   // barra de escala
   const len = niceBar(F.L / 5), bw = len * W / F.L, bx = W - bw;
@@ -525,7 +597,7 @@ function drawChart(x, W, H, P) {
   if (P.right) { x.textAlign = 'right'; x.fillStyle = C.pred; x.fillText(P.yrlabel, W, 0); }
 }
 function chartParams() {
-  return { pts: hist, ghosts, x0: 0, x1: 2000, yl: 50, xlabel: 'paso de la evaluación', ylabel: 'presas vivas', right: false, cursor: null };
+  return { pts: hist, ghosts, x0: 0, x1: 2000, yl: +(CUR && CUR.P && CUR.P.init_prey) || 50, xlabel: 'paso de la evaluación', ylabel: 'presas vivas', right: false, cursor: null };
 }
 
 // ---------------------------------------------------------------- redes neuronales
@@ -594,11 +666,26 @@ function drawNet(x, W, H, net) {
     x.fillStyle = live && isUsed && !fixed ? mix(C.bg, v >= 0 ? C.pos : C.neg, Math.min(1, Math.abs(v))) : C.bg; x.fill();
     x.strokeStyle = isUsed ? C.ink : C.faint; x.lineWidth = 1; x.stroke();
   };
+  x.textBaseline = 'middle';
+  if (net.L.ctrl === 'rays') {
+    // muchas entradas: nodos pequeños y un rótulo con llave por grupo de rayos (sector 1 = extremo izquierdo del campo)
+    const { N, DL } = net.L, gap = (H - Lr.pt - Lr.pb) / Math.max(1, NI - 1), r = Math.max(1.6, Math.min(4.2, gap * .42));
+    const groups = [['sesgo', 0, 0], ['congéneres', 1, N], ['depredador', 1 + N, 2*N]];
+    if (DL) groups.push(['cambio · congéneres', 1 + 2*N, 3*N], ['cambio · depredador', 1 + 3*N, 4*N]);
+    for (let i = 0; i < NI; i++) node(Lr.inX, Lr.yi(i), r, act.i(i), used.i[i]);
+    for (const [g, i0, i1] of groups) {
+      const y0 = Lr.yi(i0), y1 = Lr.yi(i1), ym = (y0 + y1) / 2, bx = Lr.inX - 9;
+      if (i1 > i0) { x.beginPath(); x.moveTo(bx + 3, y0); x.lineTo(bx, y0); x.lineTo(bx, y1); x.lineTo(bx + 3, y1); x.strokeStyle = C.muted; x.lineWidth = .8; x.stroke(); }
+      let nUsed = 0; for (let i = i0; i <= i1; i++) nUsed += used.i[i] ? 1 : 0;
+      x.font = font(10.5); x.textAlign = 'right'; x.fillStyle = nUsed ? C.ink : C.faint;
+      x.fillText(i1 > i0 ? `${g} 1–${N}` : g, bx - 5, ym - (i1 > i0 ? 6 : 0));
+      if (i1 > i0) { x.font = font(9.5); x.fillStyle = C.muted; x.fillText(`${nUsed} con conexiones`, bx - 5, ym + 7); }
+    }
+  } else {
   const names = net.L.ctrl === 'retina'
     ? ['sesgo', ...Array.from({ length: 12 }, (_, k) => `congénere ${k + 1}`),
        ...Array.from({ length: 12 }, (_, k) => `${net.kind === 1 ? 'presa' : 'depredador'} ${k + 1}`)]
     : net.retina ? IN_RETINA : (net.kind === 1 ? IN_NAMES.map(s => s.replace('enemigo', 'presa').replace('enemigos', 'presas')) : IN_NAMES);
-  x.textBaseline = 'middle';
   for (let i = 0; i < NI; i++) {
     const y = Lr.yi(i);
     node(Lr.inX, y, 4.2, act.i(i), used.i[i]);
@@ -606,11 +693,28 @@ function drawNet(x, W, H, net) {
     x.fillText(names[i], live ? Lr.inX - 52 : Lr.inX - 10, y);
     if (live) { x.fillStyle = used.i[i] ? C.muted : C.faint; x.font = font(10); x.fillText(fmt(act.i(i)), Lr.inX - 10, y); }
   }
+  }
   for (let k = 0; k < NH; k++) node(Lr.hidX, Lr.yh(k), 5.5, act.h(k), used.h[k]);
   x.font = font(10.5); x.textAlign = 'center'; x.textBaseline = 'bottom';
   const hl = 'ocultas (tanh)', hw = x.measureText(hl).width;
   x.fillStyle = alpha(C.bg, .85); x.fillRect(Lr.hidX - hw/2 - 3, Lr.yh(0) - 24, hw + 6, 15);
   x.fillStyle = C.muted; x.fillText(hl, Lr.hidX, Lr.yh(0) - 10);
+  if (net.L.ctrl === 'rays') {
+    // salidas de la presa "rays" (la traza ya trae tanh de cada una)
+    const accelOn = +CUR.P.prey_accel > 0;
+    const outs = [['girar', `${fmt(act.o(0))} (tanh)`],
+                  [accelOn ? 'acelerar' : 'acelerar · sin efecto', live && accelOn ? `${fmt(act.o(1))} ${act.o(1) >= 0 ? '· acelera' : '· frena'}` : (accelOn ? '' : 'velocidad constante')],
+                  ['arranque', live ? `${fmt(act.o(2))} ${act.o(2) > 0 ? '· pide' : '· no'}` : '']];
+    for (let o = 0; o < NO; o++) {
+      const y = Lr.yo(o);
+      node(Lr.outX, y, 6, act.o(o), used.o[o], o === 1 && !accelOn);
+      x.textAlign = 'left'; x.textBaseline = 'middle'; x.font = font(11.5, 500); x.fillStyle = C.ink;
+      x.fillText(outs[o][0], Lr.outX + 12, y - (outs[o][1] && (live || o === 1) ? 6 : 0));
+      x.font = font(10); x.fillStyle = C.muted;
+      if (outs[o][1] && (live || o === 1)) x.fillText(o === 0 && !live ? '' : outs[o][1], Lr.outX + 12, y + 7);
+    }
+    return edges.length;
+  }
   for (let o = 0; o < NO; o++) {
     const y = Lr.yo(o), fixed = net.constOut && net.L.ctrl === 'neural' && o > 0;
     node(Lr.outX, y, 6, o === 1 && live && !net.L.stop ? act.o(o)*2 - 1 : act.o(o), used.o[o] || fixed, fixed);
@@ -635,7 +739,7 @@ function setNetPanel(which, net, title, why) {
   cv.hidden = !hasNet; ph.hidden = hasNet;
   if (!hasNet) { ph.textContent = why; aux.textContent = ''; }
   else {
-    const Wc = cv.parentElement.clientWidth || 440, Hc = net.L.NI > 16 ? 420 : 300;
+    const Wc = cv.parentElement.clientWidth || 440, Hc = net.L.NI > 30 ? Math.min(760, Math.max(440, net.L.NI * 5 + 60)) : net.L.NI > 16 ? 420 : 300;
     const n = drawNet(fit(cv, Wc, Hc), Wc, Hc, net);
     aux.textContent = `${n} / ${net.L.NW} conexiones activas`;
   }
@@ -658,6 +762,7 @@ async function loadWasm() {
       init: M.cwrap('sim_init', 'number', ['number']), step: M.cwrap('sim_step', null, ['number']), count: M.cwrap('sim_count', 'number', []),
       agents: M.cwrap('sim_agents', 'number', []), stats: M.cwrap('sim_stats', 'number', []),
       trace: M.cwrap('sim_trace', 'number', ['number']), brain: M.cwrap('sim_brain', 'number', ['number']),
+      extra: M.cwrap('sim_extra', 'number', ['number']),
     };
     if (CUR && CUR.v) restart();
   } catch (e) {
@@ -680,6 +785,9 @@ let evalCount = 0;
 // Cada variante lleva exactamente los parámetros de su experimento (experiments/*.json) y su genoma en viewer/genomes/.
 // «dens» es la densidad del genoma en 20 partidas con build/eval (vecinas a < 30, media de la partida).
 const RET = { controller: 'retina', pred_controller: 'retina' };
+const LI = { controller: 'retina', spawn_frac: 0.6, pred_const: 1, pred_max_turn: 0.05236, pred_controller: 'neural', pred_retina: 0, pred_seed_brain: 0 };
+const EXACTA = giro => ({ pred_max_turn: giro, pred_controller: 'neural', pred_retina: 0, pred_seed_brain: 0 });
+const RAYS = { controller: 'rays', pred_controller: 'boids', pred_const: 1, spawn_frac: 0.6, prey_accel: 0.05 };
 const EXPERIMENTS = [
   { id: 'barrido', titulo: 'Giro × información del depredador', grid: true,
     pregunta: '¿Hace falta la confusión para que evolucione el enjambre? Depende de qué ve el depredador y de cuánto gira.',
@@ -724,6 +832,56 @@ const EXPERIMENTS = [
       { g: 'rnaccel_noconf_rapida', conf: 0, nombre: 'sin confusión', resultado: 'a tope, dispersas', dens: 0.5 },
       { g: 'rnaccel_noconf_lenta', conf: 0, nombre: 'sin confusión', resultado: 'parada el 90 % del tiempo', dens: 0.4 },
       { g: 'rnaccel_conf_local', conf: 1, nombre: 'con confusión · réplica corrida en la Mac', resultado: 'enjambre', dens: 9.4 }] },
+  { id: 'li', titulo: 'Reconciliar con Li et al. 2023', params: LI,
+    pregunta: '¿Qué hace falta para que el enjambre evolucione sin confusión ante un depredador como el de Li (posición exacta de la presa, giro de 3°)?',
+    montaje: 'Depredador con información exacta y giro de 3°, siempre a tope; presa con retina de Olson; toro con arranque central. A: depredador a velocidad 1,5 y 2. B: la presa también gira 3° (giro simétrico), con el depredador a velocidad 1 y 3. C: 3 depredadores clonales a velocidad 1. 20 réplicas por condición, generación 1200. «k/20» cuenta las réplicas con enjambre (densidad ≥ 5 en el último 10 % de generaciones); la densidad de cada variante es la de su genoma en build/eval.',
+    variantes: [
+      { g: 'rnli_v15_sin', conf: 0, nombre: 'A · velocidad 1,5', resultado: '0/20 con enjambre · dispersas', dens: 0.37, params: { pred_speed: 1.5 } },
+      { g: 'rnli_v15_con', conf: 1, nombre: 'A · velocidad 1,5', resultado: '20/20 · enjambre', dens: 23.8, params: { pred_speed: 1.5 } },
+      { g: 'rnli_v2_sin', conf: 0, nombre: 'A · velocidad 2', resultado: '2/20 · réplica típica, dispersas', dens: 0.34, params: { pred_speed: 2 } },
+      { g: 'rnli_v2_sin_alt', conf: 0, nombre: 'A · velocidad 2 · réplica de la minoría', resultado: '2/20 · enjambre', dens: 18.7, params: { pred_speed: 2 } },
+      { g: 'rnli_v2_con', conf: 1, nombre: 'A · velocidad 2', resultado: '20/20 · enjambre', dens: 24.0, params: { pred_speed: 2 } },
+      { g: 'rnli_sim1_sin', conf: 0, nombre: 'B · giro simétrico, velocidad 1', resultado: '0/20 · dispersas', dens: 1.0, params: { pred_speed: 1, max_turn: 0.05236 } },
+      { g: 'rnli_sim1_con', conf: 1, nombre: 'B · giro simétrico, velocidad 1', resultado: '0/20 · dispersas', dens: 1.2, params: { pred_speed: 1, max_turn: 0.05236 } },
+      { g: 'rnli_sim3_sin', conf: 0, nombre: 'B · giro simétrico, velocidad 3', resultado: '2/20 · réplica típica, agrupamiento débil', dens: 3.6, params: { pred_speed: 3, max_turn: 0.05236 } },
+      { g: 'rnli_sim3_sin_alt', conf: 0, nombre: 'B · giro simétrico, velocidad 3 · minoría', resultado: '2/20 · enjambre', dens: 8.5, params: { pred_speed: 3, max_turn: 0.05236 } },
+      { g: 'rnli_sim3_con', conf: 1, nombre: 'B · giro simétrico, velocidad 3', resultado: '18/20 · enjambre', dens: 12.5, params: { pred_speed: 3, max_turn: 0.05236 } },
+      { g: 'rnli_3p_sin', conf: 0, nombre: 'C · 3 depredadores, velocidad 1', resultado: '0/20 · dispersas', dens: 0.77, params: { pred_speed: 1, init_pred: 3 } },
+      { g: 'rnli_3p_con', conf: 1, nombre: 'C · 3 depredadores, velocidad 1', resultado: '1/20 · réplica típica, dispersas', dens: 1.6, params: { pred_speed: 1, init_pred: 3 } },
+      { g: 'rnli_3psim_sin', conf: 0, nombre: 'C · 3 depredadores, giro simétrico', resultado: '0/20 · dispersas', dens: 0.93, params: { pred_speed: 1, init_pred: 3, max_turn: 0.05236 } },
+      { g: 'rnli_3psim_con', conf: 1, nombre: 'C · 3 depredadores, giro simétrico', resultado: '0/20 · dispersas', dens: 1.5, params: { pred_speed: 1, init_pred: 3, max_turn: 0.05236 } }] },
+  { id: 'frontera', titulo: 'Frontera del barrido a 3000 generaciones', params: { controller: 'retina', spawn_frac: 0.6, pred_const: 1 },
+    pregunta: '¿Está convergido el mapa del barrido a 1200 generaciones?',
+    montaje: 'Tres celdas de la frontera del barrido, evolucionadas hasta la generación 3000 (7 réplicas, semillas 101–107). 19 de las 21 réplicas no cambian de clase entre la generación 1200 y la 3000. «k/7» cuenta enjambres en el último 10 % de generaciones.',
+    variantes: [
+      { g: 'rnfl_exacta10_sin', conf: 0, nombre: 'exacta · giro 10° · réplica típica', resultado: '5/7 · enjambre', dens: 9.9, params: EXACTA(0.174533) },
+      { g: 'rnfl_exacta10_sin_alt', conf: 0, nombre: 'exacta · giro 10° · réplica de la minoría', resultado: '5/7 · dispersas', dens: 0.36, params: EXACTA(0.174533) },
+      { g: 'rnfl_retina10_con', conf: 1, nombre: 'retina · giro 10° · réplica típica', resultado: '0/7 · dispersas', dens: 0.66, params: { pred_max_turn: 0.174533, pred_controller: 'neural', pred_retina: 1 } },
+      { g: 'rnfl_retina10_con_alt', conf: 1, nombre: 'retina · giro 10° · la de mayor densidad', resultado: '0/7 en la población; este genoma, enjambre en build/eval', dens: 9.0, params: { pred_max_turn: 0.174533, pred_controller: 'neural', pred_retina: 1 } },
+      { g: 'rnfl_fija36_sin', conf: 0, nombre: 'fija · giro 36°', resultado: '7/7 · enjambre', dens: 11.3, params: { pred_max_turn: 0.628319, pred_controller: 'boids' } }] },
+  { id: 'oc_piloto', titulo: 'Paper 2 · piloto de oclusión (depredador a velocidad 3)', params: RAYS,
+    pregunta: '¿Puede la oclusión visual crear, por sí sola, dependencia de la información social para detectar al depredador?',
+    montaje: 'Presa «rays»: 24 rayos en 180°; cada uno da la cercanía del congénere y del depredador más próximos de su sector. Red recurrente de 8 ocultas que gira y acelera o frena. Depredador fijo (gira 6°, velocidad 3), sin confusión; toro con arranque central. Oclusión: cada rayo ve solo el objeto más cercano; transparente: ve al congénere y al depredador más cercanos. 2 réplicas, generación 400. Elige una lesión en «Simulación» para cortar entradas.',
+    variantes: [
+      { g: 'ocp1_oc', conf: 0, nombre: 'con oclusión', resultado: '2/2 · enjambre; no usa al depredador (cortar sus entradas no cambia nada)', dens: 11.2, params: { ray_occlusion: 1 } },
+      { g: 'ocp1_tr', conf: 0, nombre: 'transparente', resultado: '2/2 · enjambre; no usa al depredador', dens: 9.4, params: { ray_occlusion: 0 } }] },
+  { id: 'oc_piloto4', titulo: 'Paper 2 · piloto 4: depredador lento (velocidad 1,5)', params: { ...RAYS, pred_speed: 1.5, pred_max_turn: 0.1047 },
+    pregunta: '¿Dónde paga detectar al depredador, y depende de los vecinos con oclusión?',
+    montaje: 'Como el piloto, con el depredador a velocidad 1,5 y giro de 6°: el primer régimen donde detectarlo paga. 10 réplicas por condición, generación 1200. «Usa al depredador»: sin sus entradas («sin depredador») las supervivientes caen 5 o más. Estrategia de las que lo usan: grupo flojo que gira hacia el depredador y se le escapa por dentro de la curva (8° frente a 6°). Supervivientes en build/eval: intacta → sin depredador.',
+    variantes: [
+      { g: 'oc4_oc', conf: 0, nombre: 'con oclusión · réplica típica', resultado: '1/10 con enjambre; esta, dispersa y no usa al depredador (13,9 → 13,7)', dens: 0.58, params: { ray_occlusion: 1 } },
+      { g: 'oc4_oc_usa', conf: 0, nombre: 'con oclusión · usa al depredador', resultado: 'agrupamiento débil; 24,0 → 11,6 supervivientes', dens: 3.2, params: { ray_occlusion: 1 } },
+      { g: 'oc4_oc_enj', conf: 0, nombre: 'con oclusión · enjambre que usa al depredador', resultado: 'enjambre; 29,2 → 16,4 supervivientes', dens: 7.2, params: { ray_occlusion: 1 } },
+      { g: 'oc4_tr', conf: 0, nombre: 'transparente · réplica típica', resultado: '0/10 con enjambre; esta, dispersa (13,0 → 10,9)', dens: 0.91, params: { ray_occlusion: 0 } },
+      { g: 'oc4_tr_usa', conf: 0, nombre: 'transparente · usa al depredador', resultado: 'agrupamiento débil; 26,8 → 12,1 supervivientes', dens: 4.3, params: { ray_occlusion: 0 } },
+      { g: 'oc4_occorto', conf: 0, nombre: 'con oclusión · ve al depredador solo a 25', resultado: 'dispersas; no usa nada (2 réplicas)', dens: 0.45, params: { ray_occlusion: 1, ray_pred_range: 25 } }] },
+  { id: 'oc_inercia', titulo: 'Paper 2 · inercia y visión de 360°', params: { ...RAYS, pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, prey_mass: 4, pred_mass: 4 },
+    pregunta: 'Con inercia, ¿vale más enterarse antes del depredador a través de los vecinos?',
+    montaje: 'Visión panorámica (360°, 24 rayos): sin oclusión la presa siempre ve al depredador dentro de su alcance; con oclusión solo la tapan sus congéneres. Presa y depredador con masa 4: el giro y la rapidez reales avanzan 1/4 por paso hacia lo pedido. 4 réplicas, generación 1200. 7 de 8 usan al depredador, pero cortar a los vecinos cuando el depredador está cerca y oculto no baja la supervivencia: no aparece información social. Supervivientes: intacta → sin depredador.',
+    variantes: [
+      { g: 'ocin_oc', conf: 0, nombre: 'con oclusión · réplica típica', resultado: 'dispersas; usa al depredador (24,8 → 16,2)', dens: 0.67, params: { ray_occlusion: 1 } },
+      { g: 'ocin_oc_social', conf: 0, nombre: 'con oclusión · mayor índice social (−1,0°)', resultado: 'dispersas; usa al depredador (24,7 → 15,5)', dens: 1.15, params: { ray_occlusion: 1 } },
+      { g: 'ocin_tr', conf: 0, nombre: 'transparente · réplica típica', resultado: 'dispersas; no usa al depredador (16,9 → 16,9)', dens: 0.44, params: { ray_occlusion: 0 } }] },
   { id: 'antiguos', titulo: 'Modelos iniciales (boids y red de 16 entradas)',
     pregunta: 'Primeras versiones del modelo, antes de las retinas completas de Olson.',
     montaje: 'Presa boids con los genes medios evolucionados (cohesión, alineación, separación, huida) o presa con red neural de entradas procesadas frente a un depredador con retina.',
@@ -790,7 +948,7 @@ function choose(e, v) {
   CUR = { exp: e, v, key: v.g, P: { ...OLSON_PARAMS, ...(e.params || {}), ...(v.params || {}) }, label: `${e.titulo} · ${v.nombre}` };
   $('confusion').checked = !!v.conf;
   location.hash = `${e.id}/${v.g}`;
-  renderExpPanel(); resetEval(); restart();
+  syncLesionField(); renderExpPanel(); resetEval(); restart();
 }
 function chooseSweep() {
   const e = EXPERIMENTS[0], cell = SWEEP[sweepCell], sv = cell.variantes[Math.min(sweepAlt, cell.variantes.length - 1)];
@@ -799,7 +957,7 @@ function chooseSweep() {
           label: `${INFO_NAME[cell.info]} · giro ${cell.giro}° · ${cell.confusion ? 'con' : 'sin'} confusión · ${sv.tipo}` };
   $('confusion').checked = cell.confusion;
   location.hash = `barrido/${sweepCell}/${sweepAlt}`;
-  renderExpPanel(); resetEval(); restart();
+  syncLesionField(); renderExpPanel(); resetEval(); restart();
 }
 function chooseExp(id) {
   const e = EXPERIMENTS.find(x => x.id === id) || EXPERIMENTS[0];
@@ -813,8 +971,9 @@ const deg = r => `${Math.round(r * 180 / Math.PI)}°`;
 const predCtrl = P => P.pred_controller || P.controller;
 const predRetina = P => predCtrl(P) === 'retina' || (predCtrl(P) === 'neural' && +P.pred_retina === 1);
 function describe(P, st) {
-  const pc = predCtrl(P);
-  const presa = P.controller === 'retina' ? 'red con retina de Olson (12 sectores de congéneres + 12 de depredador)'
+  const pc = predCtrl(P), rays = P.controller === 'rays', RL = rays ? raysLayout(P) : null;
+  const presa = rays ? `red recurrente con ${RL.N} rayos (cercanía del congénere y del depredador más próximos por sector${RL.DL ? ', más su cambio respecto al paso anterior' : ''}) y ${RL.NH} ocultas`
+              : P.controller === 'retina' ? 'red con retina de Olson (12 sectores de congéneres + 12 de depredador)'
               : P.controller === 'neural' ? 'red de 16 entradas procesadas' : 'boids (reglas fijas con genes evolucionados)';
   const mov = +P.prey_stop ? 'puede pararse en seco' : +P.prey_accel ? `acelera o frena (${Math.round(P.prey_accel*100)} % por paso)` : 'velocidad constante';
   const info = pc === 'retina' ? 'retina binaria de 12 sectores (Olson)'
@@ -825,14 +984,29 @@ function describe(P, st) {
                  : pc === 'retina' ? 'su red decide el giro' : pc === 'neural' ? 'su red decide giro, velocidad y ataque' : 'reglas fijas';
   const arena = `${+P.walls ? 'caja cerrada' : 'toro'} de ${P.world}`;
   const nace = P.spawn_frac != null && P.spawn_frac < 1 ? `central (cuadrado de ${Math.round(P.spawn_frac*100)} % del lado)` : 'uniforme';
-  return {
-    'presa': presa, 'movimiento de la presa': mov, 'giro de la presa': `${deg(P.max_turn)} por paso`,
+  const d = { 'presa': presa };
+  if (rays) {
+    const fov = +P.ray_fov > 0 ? `${Math.min(360, +P.ray_fov)}°` : '180° (gen)';
+    d['visión de la presa'] = `${fov} · ${+(P.ray_occlusion ?? 1) ? 'oclusión: cada rayo ve solo el objeto más cercano' : 'transparente: cada rayo ve al congénere y al depredador más cercanos'}`;
+    if (+P.ray_pred_range > 0) d['alcance para ver al depredador'] = `${P.ray_pred_range} (a los congéneres, el de su gen)`;
+    if (+P.ray_body > 0) d['radio visual de las presas'] = `${P.ray_body} (captura: ${P.prey_radius ?? 2})`;
+    if (+P.ray_pred_miss > 0 || +P.ray_pred_false > 0)
+      d['ruido en la detección'] = [+P.ray_pred_miss > 0 ? `no registra al depredador el ${Math.round(P.ray_pred_miss*100)} % de los pasos` : '',
+                                    +P.ray_pred_false > 0 ? `depredador fantasma el ${+(P.ray_pred_false*100).toFixed(1)} % de los pasos` : ''].filter(Boolean).join(' · ');
+    if (+P.prey_burst > 0) d['arranque rápido'] = `×${P.prey_burst} durante ${P.prey_burst_len ?? 5} pasos; recarga ${P.prey_burst_cd ?? 50}`;
+  }
+  Object.assign(d, { 'movimiento de la presa': mov, 'giro de la presa': `${deg(P.max_turn)} por paso` });
+  if (+P.prey_mass > 0 || +P.pred_mass > 0) d['inercia (masa)'] = `presa ${+P.prey_mass || 0}, depredador ${+P.pred_mass || 0} (giro y rapidez avanzan 1/m por paso)`;
+  Object.assign(d, {
     'información del depredador': info, 'conducta del depredador': conducta,
     'giro del depredador': `${deg(P.pred_max_turn)} por paso`, 'velocidad del depredador': `${P.pred_speed ?? 3} (presa: 1)`,
     'visión del depredador': st && st[4] ? `${Math.round(2 * st[4] * 180 / Math.PI)}° en total` : '—',
-    'depredadores': P.init_pred, 'arena': arena, 'arranque de las presas': nace,
-    'confusión': $('confusion').checked ? 'activa (P = 1 / presas visibles)' : 'inactiva',
-  };
+    'depredadores': P.init_pred, 'presas': P.init_prey ?? 50, 'arena': arena, 'arranque de las presas': nace,
+  });
+  if (+P.pred_spawn_out) d['arranque del depredador'] = 'en la esquina, lejos de las presas';
+  d['confusión'] = $('confusion').checked ? 'activa (P = 1 / presas visibles)' : 'inactiva';
+  if (lesionText()) d['lesión'] = lesionText();
+  return d;
 }
 function renderConfig(st) {
   if (!CUR || !CUR.P) return;
@@ -852,6 +1026,18 @@ async function loadBrains(name) {
   BRAINS[name] = { prey: await get('prey'), pred: await get('pred') };
   return BRAINS[name];
 }
+// Lesiones de la presa "rays" (como en build/eval): se aplican al evaluar, no cambian el genoma
+const LESIONS = { l1: ['ray_lesion', 1, 'sin congéneres'], l2: ['ray_lesion', 2, 'sin depredador'],
+  n1: ['ray_lesion_near', 1, 'sin congéneres con el depredador cerca y oculto'], n2: ['ray_lesion_near', 2, 'sin congéneres con el depredador cerca y visto'],
+  l4: ['ray_lesion', 4, 'sin el canal de cambio de congéneres'] };
+const lesionOn = () => CUR && CUR.P && CUR.P.controller === 'rays' && LESIONS[$('lesion').value] ? LESIONS[$('lesion').value] : null;
+const lesionText = () => { const l = lesionOn(); return l ? l[2] : ''; };
+function syncLesionField() {
+  const rays = !!(CUR && CUR.P && CUR.P.controller === 'rays');
+  $('lesionField').hidden = !rays;
+  $('lesion').querySelector('option[value="l4"]').hidden = !(rays && +CUR.P.ray_delta);
+  if (!rays || ($('lesion').value === 'l4' && !+CUR.P.ray_delta)) $('lesion').value = '';
+}
 let brainKey = null;
 let accelMode = false;
 async function restart() {
@@ -865,6 +1051,7 @@ async function restart() {
   hist = [];
   for (const [k, val] of Object.entries(CUR.P)) api.set(k, String(val));
   api.set('confusion', $('confusion').checked ? '1' : '0');
+  const les = lesionOn(); if (les) api.set(les[0], String(les[1]));
   accelMode = +CUR.P.prey_accel > 0;
   if (!api.init(+$('seed').value + evalCount)) { initFailed(); return; }
   brainKey = brained ? sel : null;
@@ -889,8 +1076,9 @@ function readNet(i, a) {
   const nw = M.HEAPF32[bp >> 2];
   const all = heapSlice(bp + 4, 14 + 2*nw);
   const tp = api.trace(i);
-  const L = layoutFor(nw);
   const isPred = a[i*S+3] === 1, P = CUR.P;
+  let L = !isPred && P.controller === 'rays' ? raysLayout(P) : layoutFor(nw);
+  if (L && L.NW !== nw) L = null;  // los parámetros no corresponden al genoma: mejor no dibujar una red equivocada
   return { id: a[i*S+7], kind: a[i*S+3], nw, L, genes: all.slice(0, 14),
            // depredador neural con retina (entradas 1–12 = sectores) y depredador con velocidad y ataque fijos
            retina: isPred && predCtrl(P) === 'neural' && +P.pred_retina === 1,
@@ -948,21 +1136,39 @@ function liveFrame() {
   const n = api.count(), a = n ? heapSlice(api.agents(), n*S) : new Float32Array(0);
   const st = heapSlice(api.stats(), 8);  // t, presas, depredadores, L, semiángulo dep., ataques, capturas, confusiones
   const focus = resolveFocus(a, n, st[3]);
-  F = { L: st[3], a, n, walls: +CUR.P.walls === 1, retina: predRetina(CUR.P), preyRetina: CUR.P.controller === 'retina', cones: $('cones').checked,
-        preyView: $('preyView').checked, focus,
-        caption: `${CUR.label} · confusión ${$('confusion').checked ? 'activa' : 'inactiva'}${+CUR.P.walls ? ' · caja cerrada' : ''} · evaluación ${evalCount + 1} · paso ${thin(st[0])} / 2000` };
+  const pn = focus.pred >= 0 ? readNet(focus.pred, a) : null, qn = focus.prey >= 0 ? readNet(focus.prey, a) : null;
+  NETS = { pred: pn, prey: qn };
+  const P = CUR.P, isRays = P.controller === 'rays';
+  // rayos de la presa seguida: lo que su red recibió en la última decisión (traza)
+  let rays = null;
+  if (isRays && focus.prey >= 0) {
+    const o = focus.prey*S, L = qn && qn.L ? qn.L : raysLayout(P);
+    rays = { L, tr: qn && qn.trace ? qn.trace : null, half: raysHalf(P, a[o+5]), R: a[o+8], RP: +P.ray_pred_range > 0 ? +P.ray_pred_range : a[o+8] };
+  }
+  let burst = null, preyExtra = null;
+  if (isRays && +P.prey_burst > 0) {
+    burst = [];
+    for (let i = 0; i < n; i++) if (a[i*S+3] === 0) { const e = heapSlice(api.extra(i), 5); if (e[2] > 0) burst.push(i); }
+  }
+  if (focus.prey >= 0) preyExtra = heapSlice(api.extra(focus.prey), 5);
+  F = { L: st[3], a, n, walls: +P.walls === 1, retina: predRetina(P), preyRetina: P.controller === 'retina', cones: $('cones').checked,
+        preyView: $('preyView').checked, focus, rays, burst, rayBody: isRays && +P.ray_body > (+P.prey_radius || 2) ? +P.ray_body : 0,
+        caption: `${CUR.label} · confusión ${$('confusion').checked ? 'activa' : 'inactiva'}${+P.walls ? ' · caja cerrada' : ''}${lesionText() ? ' · lesión: ' + lesionText() : ''} · evaluación ${evalCount + 1} · paso ${thin(st[0])} / 2000` };
   if (stepped) { hist.push([st[0], st[1], st[2]]); if (hist.length > 3000) hist.shift(); }
   renderWorld();
   // redes
-  const pn = focus.pred >= 0 ? readNet(focus.pred, a) : null, qn = focus.prey >= 0 ? readNet(focus.prey, a) : null;
-  NETS = { pred: pn, prey: qn };
   const noNetPred = predCtrl(CUR.P) === 'boids' ? 'Perseguidor fijo (boids): gira hacia la presa más cercana que ve; no tiene red neuronal.' : 'Sin red.';
   const noNetPrey = CUR.P.controller === 'boids' ? 'Presa boids: se mueve con reglas fijas y genes evolucionados; no tiene red neuronal.' : 'Sin red.';
   setNetPanel('pred', pn, pn ? `Depredador #${pn.id}${focus.why.pred ? ' · ' + focus.why.pred : ''}` : 'Depredador', pn ? noNetPred : 'No hay depredadores vivos.');
   setNetPanel('prey', qn, qn ? `Presa #${qn.id} · ${focus.why.prey}` : 'Presa', qn ? noNetPrey : 'No hay presas vivas.');
   // estado y gráfica
-  setStats({ 'paso': `${thin(st[0])} / 2000`, 'presas vivas': `${st[1]} / 50`, 'evaluación': evalCount + 1,
-             'genoma': CUR.key,
+  const extra = {};
+  if (preyExtra && (isRays || +P.prey_mass > 0 || +P.prey_accel > 0)) {
+    extra['rapidez de la presa seguida'] = preyExtra[0].toFixed(2);
+    if (+P.prey_burst > 0) extra['arranque de la presa seguida'] = preyExtra[2] > 0 ? `en curso (${preyExtra[2]} pasos)` : preyExtra[3] > 0 ? `recargando (${preyExtra[3]} pasos)` : 'disponible';
+  }
+  setStats({ 'paso': `${thin(st[0])} / 2000`, 'presas vivas': `${st[1]} / ${P.init_prey ?? 50}`, 'evaluación': evalCount + 1,
+             'genoma': CUR.key, ...extra,
              'ataques': st[5], 'capturas': st[6], 'fallos por confusión': st[7] });
   $('chartAux').textContent = ghosts.length ? `evaluación actual y ${ghosts.length} anteriores` : 'evaluación actual';
   renderChart();
@@ -1059,7 +1265,7 @@ function exportFigureNow() {
 // ---------------------------------------------------------------- controles y bucle
 let stepOnce = false;
 $('restart').onclick = () => { ghosts = []; evalCount = 0; restart(); };
-['confusion', 'seed'].forEach(id => $(id).onchange = () => { resetEval(); restart(); });
+['confusion', 'seed', 'lesion'].forEach(id => $(id).onchange = () => { resetEval(); restart(); });
 $('expSel').onchange = () => chooseExp($('expSel').value);
 function togglePause() { paused = !paused; $('pause').textContent = paused ? 'Seguir' : 'Pausa'; }
 $('pause').onclick = togglePause;

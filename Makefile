@@ -19,7 +19,7 @@ wasm: viewer/sim.js
 viewer/sim.js: $(CORE) src/wasm_api.cpp $(HDRS)
 	em++ -std=c++17 -O3 $(CORE) src/wasm_api.cpp -o $@ \
 	  -sMODULARIZE -sEXPORT_NAME=SimModule -sALLOW_MEMORY_GROWTH -sENVIRONMENT=web -fexceptions \
-	  -sEXPORTED_FUNCTIONS=_sim_init,_sim_reset_params,_sim_set,_sim_set_gene,_sim_load_genome,_sim_step,_sim_count,_sim_agents,_sim_stats,_sim_trace,_sim_trace_size,_sim_brain,_malloc,_free \
+	  -sEXPORTED_FUNCTIONS=_sim_init,_sim_reset_params,_sim_set,_sim_set_gene,_sim_load_genome,_sim_step,_sim_count,_sim_agents,_sim_stats,_sim_trace,_sim_trace_size,_sim_brain,_sim_extra,_malloc,_free \
 	  -sEXPORTED_RUNTIME_METHODS=cwrap,HEAPF32
 
 serve:

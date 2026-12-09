@@ -188,6 +188,14 @@ gh run download <id> -D runs/gh_x/<id> -n resultados      # el artefacto "result
   - **Terminado (2026-12-08):** `olson2016_largo` (25 000 generaciones, con `prey_stop=1`) ya está en `runs/olson2016_largo`: 0/10 enjambres con confusión, densidad 1,40 ± 0,20 frente a 0,57 ± 0,09 sin confusión (p = 0,11). `prey_stop` sigue siendo una trampa aun con 20 veces más generaciones.
   - **Apagada desde el 2026-12-08.** Por decisión del usuario, las corridas nuevas van a GitHub; ia-lab queda solo como respaldo. `frontera_larga` empezó ahí, se detuvo a los pocos minutos y se relanzó en GitHub.
 - **Visor:** http://localhost:8790 (`make serve` o la launch config "swarmconfusion-viewer"). Se elige primero el **experimento** (con su pregunta y montaje) y luego la **variante**; el barrido giro × información es una tabla de réplicas con enjambre en la que cada celda se puede abrir (réplica típica y, si la hay, una de la minoría). Cada variante lleva los parámetros exactos de su JSON (el barrido los lee de `viewer/genomes/barrido.json`); el panel "Configuración en uso" los describe y avisa si la confusión no coincide con la de la evolución. Muestra el campo visual del depredador y el de la presa seguida (sectores con congéneres y con depredador). El enlace guarda la selección (`#barrido/exacta_g10_sin/1`). **Auditoría (2026-12-08):** las 75 combinaciones genoma + parámetros dan la misma densidad y supervivencia en el navegador que con `build/eval` (20 partidas). Los genomas se eligen con `build/eval`: la mediana de las réplicas de cada resultado.
+  - **Actualización (2026-12-09):** el visor reconoce la presa `rays` del paper 2. Su forma se calcula con los parámetros: `ray_n`, `ray_nh`, `ray_delta` y `prey_burst`. Ya se probaron 24 y 48 sectores, el canal de cambio y la 3.ª salida.
+    - **Rayos:** dibuja los de la presa seguida, cada uno hasta lo que su red recibe en ese sector, tomado de la traza, con oclusión, alcance, ruido y lesiones aplicados. Azul es congénere, rojo depredador; un anillo marca lo que se acerca con `ray_delta`.
+    - **Más dibujo:** el campo de 360° (`ray_fov`), el alcance corto para el depredador (`ray_pred_range`), el radio visual `ray_body` y las presas en arranque rápido.
+    - **Configuración en uso:** describe además la inercia, el ruido y `pred_spawn_out`.
+    - **Lesiones:** un selector aplica las de la presa `rays`: sin congéneres, sin depredador, near1, near2 y sin el canal de cambio.
+    - **`wasm_api.cpp`:** exporta `sim_extra`: rapidez, giro real, arranque y fracción de velocidad.
+    - **Experimentos nuevos:** `li` (reconciliar_li, 14 variantes), `frontera` (frontera_larga, 5), `oc_piloto` (2), `oc_piloto4` (6) y `oc_inercia` (3). Prefijos de genoma: `rnli_`, `rnfl_`, `ocp1_`, `oc4_`, `ocin_`.
+    - **Auditoría:** las 30 variantes coinciden con `build/eval` en 20 partidas. Las dos al límite, `oc4_oc_usa` y `ocin_oc_social`, coinciden con 100: 3,33 frente a 3,36 y 26,7 frente a 27,4; 1,17 frente a 1,22 y 23,4 frente a 23,3.
 
 ## 8. Trampas conocidas
 
@@ -197,7 +205,7 @@ gh run download <id> -D runs/gh_x/<id> -n resultados      # el artefacto "result
 - **En zsh, `$VAR` con espacios no se separa en palabras:** los scripts con listas de argumentos van en `bash -c` o con `${=VAR}`.
 - **Caché del visor:** si el mundo no inicia tras recompilar, recargar sin caché (Cmd+Shift+R).
 - **`sim_agents`** devuelve 10 floats por agente (x, y, rumbo, tipo, tamaño, semiángulo, bits de retina con enemigos, id, vrange, bits de retina con congéneres); **`sim_stats`** 8 (paso, presas, depredadores, L, semiángulo del depredador, ataques, capturas, fallos por confusión).
-- **Visor y tamaños de red:** reconoce la arquitectura por el número de pesos (264 neural, 297 retina, 330 retina con 2.ª salida). Una red nueva requiere agregar su forma a `LAYOUTS`.
+- **Visor y tamaños de red:** reconoce la arquitectura por el número de pesos (264 neural, 297 retina, 330 retina con 2.ª salida). La presa `rays` se reconoce por los parámetros (`raysLayout`), y si el número de pesos no cuadra, no dibuja la red. Una red nueva requiere agregar su forma a `LAYOUTS`.
 - **Columnas `prey_coh…prey_cruise`** no significan nada cuando la presa es neural o retina.
 
 ## 9. Plan del paper 1 (en orden)
@@ -248,7 +256,7 @@ gh run download <id> -D runs/gh_x/<id> -n resultados      # el artefacto "result
   - `oc_sobresalto` (360°, 24): `ray_delta`, `prey_burst=2` y ambos.
   - `oc_ruido` (360°, 24): `ray_pred_miss=0.3`, `ray_pred_false=0.02`.
   - **Análisis al bajarla:** `scripts/eval_lesion_fina.py experiments/oc_<x>.json` (índice social, supervivencia con near1/near2/les2 y fracción de pasos cerca-y-oculto; en transparente-360° debe ser 0). En `oc_sobresalto` añadir `ray_lesion 4` (solo el canal de cambio de congéneres).
-  - **Parámetros nuevos (commit e07eac2, regresión 11/11):** `ray_fov`, `ray_body`, `ray_delta`, `ray_pred_miss`, `ray_pred_false`, `prey_burst` (+`_len`, `_cd`), `pred_spawn_out`; `ray_lesion` admite los bits 4 y 8. El visor no conoce aún las redes nuevas (48 sectores, canal de cambio, 3 salidas).
+  - **Parámetros nuevos (commit e07eac2, regresión 11/11):** `ray_fov`, `ray_body`, `ray_delta`, `ray_pred_miss`, `ray_pred_false`, `prey_burst` (+`_len`, `_cd`), `pred_spawn_out`; `ray_lesion` admite los bits 4 y 8. El visor ya reconoce estas redes (48 sectores, canal de cambio, 3 salidas); falta cargar los genomas de la ronda cuando baje.
 - **Inercia `prey_mass`/`pred_mass` (commit b1a3cbb, regresión 11/11):** cada paso el giro y la rapidez reales avanzan 1/m hacia lo que pide la red (masa 0 o 1 = modelo original). Piloto local `oclusion_inercia` (masa 4 ambos, 360°/24, 4 réplicas, 1200 gen.): **7/8 usan al depredador** (les2 baja la supervivencia de ~25–35 a ~16), frente a ~3/10 sin inercia en el piloto 4; **pero no hay dependencia social**: near1 no baja la supervivencia con oclusión (33,3/26,1/26,0/31,8 frente a intacta 35,5/24,5/23,4/29,7) y el índice social queda en ±1°. Pasos cerca-y-oculto: 4–12 % con oclusión, 0 en transparente (correcto). Siguiente idea, pendiente de aprobación: masa asimétrica (presa 2, depredador 6 y 10), porque la masa de la presa es lo que hace valioso el aviso anticipado y la del depredador lo que hace posible escapar con él.
 - **Métrica:** reportar la reacción como intacta − `ray_lesion 2`, porque el movimiento en grupo da una línea base distinta de cero.
 - **Pendiente menor:** agregar dos configuraciones `rays` (oclusión y transparente corto) al arreglo `CFGS` de `scripts/regresion.sh`; pasaría a 13/13.
