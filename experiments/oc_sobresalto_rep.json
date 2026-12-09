@@ -1,0 +1,27 @@
+{
+  "name": "oc_sobresalto",
+  "_nota": "Repetición del trabajo fallido de 48143716587 (oc_sobresalto arranque_oc, semillas 9–12; runner perdido). Mismo name, cae en la misma carpeta.",
+  "config": "configs/olson.cfg",
+  "replicates": 4,
+  "gens": 1200,
+  "pop": 60,
+  "first_seed": 9,
+  "conditions": {
+    "arranque_oc": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "prey_burst": 2,
+        "ray_occlusion": 1
+      }
+    }
+  }
+}

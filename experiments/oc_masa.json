@@ -1,0 +1,153 @@
+{
+  "name": "oc_masa",
+  "_nota": "Paper 2, ronda con masa asimétrica (presa 2, depredador 6), donde en el piloto oclusion_masa_asim las 8 réplicas usan al depredador pero no hay dependencia social (near1 sin efecto; cerca-y-oculto 4–9 %). Pregunta: ¿qué falta para que el aviso de los vecinos valga? base = réplica del piloto con n=12; ruido = ray_pred_miss 0.5 (el depredador visible se pierde la mitad de los pasos: camuflaje); cuerpo6 = ray_body 6 (los cuerpos tapan más: más tiempo oculto); delta = ray_delta (canal de cambio: ver al vecino reaccionar). Cada una con oclusión y transparente (control: cerca-y-oculto = 0). Medida: scripts/eval_lesion_fina.py (índice social, near1 frente a intacta, les2+n1).",
+  "config": "configs/olson.cfg",
+  "replicates": 12,
+  "gens": 1200,
+  "pop": 60,
+  "first_seed": 1,
+  "conditions": {
+    "base_oc": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_occlusion": 1,
+        "prey_mass": 2,
+        "pred_mass": 6
+      }
+    },
+    "base_tr": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_occlusion": 0,
+        "prey_mass": 2,
+        "pred_mass": 6
+      }
+    },
+    "ruido_oc": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_occlusion": 1,
+        "prey_mass": 2,
+        "pred_mass": 6,
+        "ray_pred_miss": 0.5
+      }
+    },
+    "ruido_tr": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_occlusion": 0,
+        "prey_mass": 2,
+        "pred_mass": 6,
+        "ray_pred_miss": 0.5
+      }
+    },
+    "cuerpo6_oc": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_occlusion": 1,
+        "prey_mass": 2,
+        "pred_mass": 6,
+        "ray_body": 6
+      }
+    },
+    "cuerpo6_tr": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_occlusion": 0,
+        "prey_mass": 2,
+        "pred_mass": 6,
+        "ray_body": 6
+      }
+    },
+    "delta_oc": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_occlusion": 1,
+        "prey_mass": 2,
+        "pred_mass": 6,
+        "ray_delta": 1
+      }
+    },
+    "delta_tr": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 0,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_occlusion": 0,
+        "prey_mass": 2,
+        "pred_mass": 6,
+        "ray_delta": 1
+      }
+    }
+  }
+}
