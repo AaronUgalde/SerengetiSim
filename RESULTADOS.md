@@ -493,3 +493,7 @@ Evaluadas las semillas terminadas: oclusión 1–8 y transparente 9–12; faltan
 - Ninguna dependencia social: near1 no daña más de lo que daña sin entradas de depredador; índice social dentro de ±0,7°.
 - Cerca-y-oculto 0,10–0,17 con oclusión: el doble de presas apenas sube el tiempo oculto frente a 50 presas (0,06–0,15), porque la presa evoluciona a dispersarse (densidad 1–2; solo s2 llega a 5).
 - Lectura: más presas no basta; sin grupos densos la oclusión casi no tapa al depredador.
+
+### En curso: piloto `oc_heading` (GitHub 48396183477, lanzado el 2026-12-09 20:18 UTC)
+
+Confusión + masa asimétrica (presa 2, depredador 6) + `ray_heading` (rumbo de los vecinos visible). Condiciones: `hd` (velocidad 1,5), `sin` (igual sin rumbo) y `hd_v3` (velocidad 3), cada una con oclusión y transparente; 8 réplicas × 1200 gen., 12 trabajos.
