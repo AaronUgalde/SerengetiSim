@@ -422,3 +422,23 @@ Densidad: 0,94 ± 0,17 (oclusión) frente a 0,86 ± 0,13 (transparente), p_perm 
 - **No aparece información social:** cortar congéneres solo con el depredador cerca y oculto (near1) no baja la supervivencia con oclusión; el índice social queda dentro de ±1°. Los giros de huida siguen siendo negativos (hacia el depredador, la maniobra de meterse en su curva).
 - near2 (cortar congéneres cuando sí lo ve) a veces *sube* la supervivencia (s1: 41,6 frente a 35,5).
 - Falta comparar con `oc_campo` f360 (misma condición sin inercia) de la ronda 48143716587.
+
+### Ronda `oc_*`, parcial: `oc_campo` (GitHub 48143716587, bajada el 2026-12-09 ~03:00 UTC, 41/79 trabajos)
+
+Trabajos terminados bajados con `gh run download -p 'part-*'` a `runs/gh_dl/48143716587` y fusionados sin pisar (160 semillas, 0 conflictos). Falló un trabajo (`oc_sobresalto arranque_oc` 9–12, sin paso fallido, ~2 h: runner perdido; relanzar con `gh run rerun --failed` al terminar). Lesión fina completa en `runs/oc_campo_lesion_fina.txt`.
+
+| condición | n | enjambre | densidad | superv. |
+|---|---|---|---|---|
+| f180_oc | 12 | 1/12 | 2,02 ± 0,50 | 12,3 |
+| f180_tr | 12 | 1/12 | 2,51 ± 0,56 | 12,6 |
+| f335_oc | 12 | 1/12 | 1,99 ± 0,55 | 13,2 |
+| f335_tr | 8 | 0/8 | 1,91 ± 0,49 | 13,4 |
+| f360_oc | 12 | 0/12 | 0,98 ± 0,23 | 12,4 |
+| f360_tr | 8 | 0/8 | 0,89 ± 0,16 | 12,9 |
+| f360n48_oc | 12 | 0/12 | 1,45 ± 0,41 | 13,1 |
+| f360n48_tr | 8 | 0/8 | 2,28 ± 0,55 | 14,0 |
+
+- **Índice social ≈ 0 con oclusión en todos los campos** (|índice| < 1,3° en las 48 semillas con oclusión). Los valores grandes en transparente-360° (−7°) salen de n casi cero pasos y son ruido; ahí la fracción cerca-oculto es 0, como debe.
+- **near1 sí baja la supervivencia en varias semillas** (f180_oc s1, s8, s10; f335_oc s1, s2; f360_oc s11; f360n48_oc s4, s5: p. ej. 24,3 → 11,5), **pero igual con `ray_lesion 2`** (les2 24,2 → les2+n1 11,4). Lo que pierden no es información del depredador sino la cohesión del grupo durante el ataque: cortar a los vecinos con el depredador cerca rompe la maniobra aunque la presa no vea al depredador. Las semillas con ese efecto tienen fracción cerca-oculto alta (0,6–0,7), es decir, grupos densos.
+- **El campo de 180° crea mucho más tiempo cerca-y-oculto** (0,45–0,78) que 360° con oclusión (0,03–0,1 salvo grupos densos), por el punto ciego trasero, como ya se vio en el piloto 4.
+- **Inercia frente a sin inercia (360°, oclusión):** sin inercia la supervivencia intacta es ~13–21 y pocas semillas usan al depredador, con diferencias de 3–5 presas frente a les2 (s2, s5, s10); con masa 4 (`oclusion_inercia`) es 23–36 y 4/4 lo usan, con diferencias de 6–20. La inercia hace mucho más útil la información del depredador, aunque parte de la subida se debe a que el depredador también gira peor.
