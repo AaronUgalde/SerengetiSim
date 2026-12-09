@@ -450,3 +450,37 @@ Presa masa 2, depredador masa 6, resto como `oclusion_inercia`. Supervivientes i
 ### En curso: ronda `oc_masa` (GitHub 48247073515, lanzada el 2026-12-09 06:51 UTC)
 
 Masa asimétrica (presa 2, depredador 6) × {base, ruido `ray_pred_miss` 0,5, `ray_body` 6, `ray_delta`} × oclusión/transparente, 12 réplicas × 1200 gen., 24 trabajos; más la repetición de `oc_sobresalto arranque_oc` 9–12.
+
+### Rondas `oc_*` y `oc_masa` completas (GitHub 48143716587 y 48247073515; análisis del 2026-12-09)
+
+Bajadas con `gh run download -p 'part-*'` y fusionadas sin pisar (408 semillas en total, 0 conflictos). `oc_opacidad n100` quedó a medias (la etapa 2 no se encadenó porque un trabajo de la ronda falló); relanzada como etapa 2 en [48384649631](https://github.com/AaronUgalde/SwarmConfusion/actions/runs/48384649631). La repetición de `oc_sobresalto arranque_oc` 9–12 ya está. Lesión fina de cada diseño en `runs/<diseño>_lesion_fina.txt`.
+
+Resumen por condición (12 réplicas salvo donde se indica; "usan" = intacta − `ray_lesion 2` ≥ 5; "social" = réplicas donde el daño de near1 menos el de near1 sin entradas de depredador es ≥ 4 supervivientes; oculto = fracción de pasos con el depredador cerca y no visible):
+
+| diseño | condición | superv. intacta | sin depredador | usan | social | índice | oculto |
+|---|---|---|---|---|---|---|---|
+| oc_campo | f180_oc / _tr | 17,9 / 18,3 | 15,6 / 15,7 | 3 / 2 | 3 / 2 | −0,2 / −0,3° | 0,68 / 0,54 |
+| oc_campo | f360_oc / _tr (n=8) | 16,2 / 17,5 | 14,1 / 13,7 | 1 / 3 | 0 / 0 | ≈0 | 0,15 / 0 |
+| oc_opacidad | cuerpo4_oc / _tr | 18,5 / 18,3 | 17,8 / 14,2 | 1 / 4 | 1 / 0 | ≈0 | 0,47 / 0 |
+| oc_opacidad | cuerpo8_oc / _tr | 16,5 / 16,2 | 15,1 / 15,6 | 1 / 0 | 0 / 0 | ≈0 | 0,23 / 0 |
+| oc_ataque | fuera_v15_oc / _tr | 16,7 / 19,5 | 15,2 / 16,4 | 2 / 4 | 0 / 0 | ≈0 | 0,18 / 0 |
+| oc_ataque | fuera_v2_oc / _tr | 20,6 / 19,8 | 20,0 / 18,2 | 0 / 0 | 0 / 0 | ≈0 | 0,59 / 0 |
+| oc_sobresalto | delta_oc / _tr | 19,4 / 16,5 | 16,6 / 13,3 | 3 / 2 | 0 / 0 | ≈0 | 0,28 / 0 |
+| oc_sobresalto | arranque_oc / _tr | 20,5 / 19,3 | 14,7 / 14,7 | 6 / 4 | 0 / 0 | ≈0 | 0,07 / 0 |
+| oc_ruido | ruido_oc / _tr | 15,6 / 16,3 | 14,5 / 15,5 | 0 / 0 | 0 / 0 | ≈0 | 0,13 / 0 |
+| oc_masa | base_oc / _tr | 32,7 / 33,6 | 22,1 / 22,4 | 11 / 10 | 2 / 0 | +0,3° | 0,07 / 0 |
+| oc_masa | ruido_oc / _tr | 26,9 / 30,2 | 22,6 / 23,4 | 5 / 8 | 0 / 0 | ≈0 | 0,08 / 0 |
+| oc_masa | cuerpo6_oc / _tr | 32,3 / 33,9 | 22,5 / 22,5 | 10 / 12 | 0 / 0 | ≈0 | 0,12 / 0 |
+| oc_masa | delta_oc / _tr | 33,3 / 36,1 | 22,5 / 22,6 | 11 / 12 | 0 / 0 | ≈0 | 0,07 / 0 |
+| local | p2d10_oc / _tr (n=4) | 37,3 / 40,0 | 27,6 / 29,9 | 4 / 4 | 0 / 0 | ≈0 | 0,06 / 0 |
+
+Enjambres (densidad ≥ 5): solo `fuera_v2` (depredador que nace en la esquina, velocidad 2): oclusión 4/12, transparente 8/12; en todo lo demás 0–1/12.
+
+**Lectura:**
+
+1. **Ninguna variante produce información social sobre el depredador.** Fuera del campo de 180° (cuyo punto ciego trasero ya crea dependencia, igual con y sin oclusión), el efecto social específico es 0 en casi todas las réplicas; las 2 de `oc_masa base_oc` (s5, s6) están al nivel del ruido de 10 partidas.
+2. **La oclusión no cambia ni el uso del depredador ni la supervivencia** en ninguna variante: los pares `_oc`/`_tr` son iguales dentro del ruido.
+3. **La masa asimétrica es la palanca más fuerte para que detectar al depredador pague:** 10–12/12 réplicas lo usan y sobreviven ~33 frente a 16–20 sin masa. El arranque (`prey_burst`) también lo sube (6/12).
+4. **El ruido (camuflaje) no empuja hacia los vecinos sino a abandonar al depredador:** con `ray_pred_miss` 0,5 lo usan menos (masa: 5/12 con oclusión, 8/12 transparente; sin masa: 0/12).
+5. **Cuando near1 daña (cuerpo4_oc, fuera_v2_oc: −5,6), daña igual sin entradas de depredador:** es cohesión del grupo durante el ataque, no aviso.
+6. **Diagnóstico:** con oclusión a 360° el depredador está cerca y oculto solo 6–15 % del tiempo, y la presa reacciona a tiempo cuando lo ve. Los pasos ocultos casi no cuestan, así que el aviso social no se selecciona. Falta saber si es porque no paga o porque la búsqueda (1200 gen., pop 60) no lo encuentra: prueba de invasión con una regla social puesta a mano.
