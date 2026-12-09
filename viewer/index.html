@@ -1048,7 +1048,7 @@ async function restart() {
   }
   $('wasmMsg').textContent = '';
   api.reset();
-  hist = [];
+  hist = []; prevA = lastA = null;
   for (const [k, val] of Object.entries(CUR.P)) api.set(k, String(val));
   api.set('confusion', $('confusion').checked ? '1' : '0');
   const les = lesionOn(); if (les) api.set(les[0], String(les[1]));
@@ -1128,6 +1128,20 @@ function resolveFocus(a, n, L) {
   return { pred, prey, why };
 }
 
+let prevA = null, lastA = null;  // agentes en el paso anterior y en el último (para interpolar)
+function interpAgents(A, B, f, L) {
+  const out = B.slice(), byId = new Map();
+  for (let i = 0; i < A.length; i += S) byId.set(A[i+7], i);
+  for (let i = 0; i < B.length; i += S) {
+    const j = byId.get(B[i+7]); if (j == null) continue;
+    // en el toro, el trayecto corto (si cruzó el borde, se dibuja saliendo y la copia entra por el otro lado)
+    let x = B[i] - (1 - f) * wrapD(B[i] - A[j], L), y = B[i+1] - (1 - f) * wrapD(B[i+1] - A[j+1], L);
+    x = ((x % L) + L) % L; y = ((y % L) + L) % L;
+    let dh = B[i+2] - A[j+2]; dh = Math.atan2(Math.sin(dh), Math.cos(dh));
+    out[i] = x; out[i+1] = y; out[i+2] = B[i+2] - (1 - f) * dh;
+  }
+  return out;
+}
 function liveFrame() {
   if (!CUR || !CUR.v) return;
   // pasos de este cuadro según el tiempo real transcurrido (permite ir más lento que un paso por cuadro)
@@ -1136,8 +1150,15 @@ function liveFrame() {
   if (!paused) { stepAcc += stepsPerSec() * dt; k = Math.floor(stepAcc); stepAcc -= k; if (k) api.step(k); }
   else if (stepOnce) { api.step(1); k = 1; }
   const stepped = k > 0; stepOnce = false;
-  const n = api.count(), a = n ? heapSlice(api.agents(), n*S) : new Float32Array(0);
+  const n = api.count(), aNow = n ? heapSlice(api.agents(), n*S) : new Float32Array(0);
   const st = heapSlice(api.stats(), 8);  // t, presas, depredadores, L, semiángulo dep., ataques, capturas, confusiones
+  // Movimiento suave: por debajo de un paso por cuadro se dibuja entre el paso anterior y el actual, según la fracción
+  // de tiempo transcurrida hacia el siguiente (con un paso de retraso). Solo cambian posición y rumbo dibujados;
+  // la simulación, las redes y los rayos son los del último paso.
+  if (k === 1) { prevA = lastA; lastA = aNow; }
+  else if (k > 1 || !lastA) { prevA = null; lastA = aNow; }
+  const smooth = !paused && prevA && stepsPerSec() < 60;
+  const a = smooth ? interpAgents(prevA, aNow, stepAcc, st[3]) : aNow;
   const focus = resolveFocus(a, n, st[3]);
   const pn = focus.pred >= 0 ? readNet(focus.pred, a) : null, qn = focus.prey >= 0 ? readNet(focus.prey, a) : null;
   NETS = { pred: pn, prey: qn };
