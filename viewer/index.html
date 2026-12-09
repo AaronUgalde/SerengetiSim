@@ -881,7 +881,32 @@ const EXPERIMENTS = [
     variantes: [
       { g: 'ocin_oc', conf: 0, nombre: 'con oclusión · réplica típica', resultado: 'dispersas; usa al depredador (24,8 → 16,2)', dens: 0.67, params: { ray_occlusion: 1 } },
       { g: 'ocin_oc_social', conf: 0, nombre: 'con oclusión · mayor índice social (−1,0°)', resultado: 'dispersas; usa al depredador (24,7 → 15,5)', dens: 1.15, params: { ray_occlusion: 1 } },
+      { g: 'ocin_oc_mejor', conf: 0, nombre: 'con oclusión · la de más supervivientes', resultado: 'dispersas; usa al depredador (32,0 → 14,8)', dens: 0.57, params: { ray_occlusion: 1 } },
       { g: 'ocin_tr', conf: 0, nombre: 'transparente · réplica típica', resultado: 'dispersas; no usa al depredador (16,9 → 16,9)', dens: 0.44, params: { ray_occlusion: 0 } }] },
+  { id: 'oc_masa', titulo: 'Paper 2 · masa asimétrica (presa 2, depredador 6 y 10)', params: { ...RAYS, pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, prey_mass: 2 },
+    pregunta: 'Si el depredador es más pesado que la presa, ¿le sirve a la presa el aviso anticipado de sus vecinos?',
+    montaje: 'Como «inercia y visión de 360°», pero con la presa más ágil (masa 2) que el depredador (masa 6, y 10 en curso): la masa de la presa hace valioso el aviso anticipado y la del depredador hace posible escapar con él. Visión de 360° con 24 rayos; 4 réplicas, generación 1200. Casi todas usan al depredador y ninguna forma enjambre. Supervivientes en build/eval: intacta → sin depredador.',
+    variantes: [
+      { g: 'ocma_d6_oc', conf: 0, nombre: 'depredador masa 6 · con oclusión · réplica típica', resultado: 'dispersas; usa al depredador (38,5 → 19,4)', dens: 0.24, params: { ray_occlusion: 1, pred_mass: 6 } },
+      { g: 'ocma_d6_oc_s2', conf: 0, nombre: 'depredador masa 6 · con oclusión · semilla 2', resultado: 'dispersas; usa al depredador (39,1 → 21,9)', dens: 0.1, params: { ray_occlusion: 1, pred_mass: 6 } },
+      { g: 'ocma_d6_tr', conf: 0, nombre: 'depredador masa 6 · transparente · réplica típica', resultado: 'dispersas; usa al depredador (40,6 → 22,6)', dens: 0.64, params: { ray_occlusion: 0, pred_mass: 6 } },
+      { g: 'ocma_d6_tr_s2', conf: 0, nombre: 'depredador masa 6 · transparente · la de más supervivientes', resultado: 'dispersas; usa al depredador (42,6 → 22,7)', dens: 0.4, params: { ray_occlusion: 0, pred_mass: 6 } },
+      { g: 'ocma_d6_tr_s4', conf: 0, nombre: 'depredador masa 6 · transparente · contraste', resultado: 'dispersas; pocas supervivientes y casi no usa al depredador (25,8 → 21,9)', dens: 0.24, params: { ray_occlusion: 0, pred_mass: 6 } },
+      { g: 'ocma_d10_oc', conf: 0, nombre: 'depredador masa 10 · con oclusión · semilla 1 (las demás siguen corriendo)', resultado: 'dispersas; usa al depredador (31,4 → 22,5)', dens: 0.51, params: { ray_occlusion: 1, pred_mass: 10 } }] },
+  { id: 'oc_campo', titulo: 'Paper 2 · campo visual: 180°, 335° y 360°', params: { ...RAYS, pred_speed: 1.5, pred_max_turn: 0.1047 },
+    pregunta: '¿Crea la oclusión dependencia social cuando el campo visual no deja puntos ciegos propios?',
+    montaje: 'Ronda oc_campo (GitHub 48143716587, parcial): campo de 180° (24 rayos), 335° (45), 360° (24) y 360° (48), con oclusión y transparente; depredador a velocidad 1,5 y 6°, sin inercia. 12 réplicas con oclusión y 8 en transparente (335° y 360°), generación 1200. A 360° transparente la presa ve siempre al depredador en su alcance. Resultado: el índice social es ≈ 0 en los cuatro campos. Supervivientes en build/eval: intacta → sin depredador.',
+    variantes: [
+      { g: 'occ_f180_oc', conf: 0, nombre: '180° · con oclusión · réplica típica', resultado: '1/12 con enjambre; no usa al depredador (14,6 → 14,6)', dens: 0.54, params: { ray_occlusion: 1 } },
+      { g: 'occ_f180_oc_usa', conf: 0, nombre: '180° · con oclusión · usa al depredador', resultado: 'agrupamiento débil (24,9 → 13,2)', dens: 4.1, params: { ray_occlusion: 1 } },
+      { g: 'occ_f180_tr', conf: 0, nombre: '180° · transparente · réplica típica', resultado: '1/12 con enjambre; esta usa al depredador (29,9 → 9,7)', dens: 1.97, params: { ray_occlusion: 0 } },
+      { g: 'occ_f335_oc', conf: 0, nombre: '335° · con oclusión · réplica típica', resultado: '1/12 con enjambre; casi no usa al depredador (13,8 → 12,5)', dens: 0.78, params: { ray_occlusion: 1, ray_fov: 335, ray_n: 45 } },
+      { g: 'occ_f335_tr', conf: 0, nombre: '335° · transparente · réplica típica', resultado: '0/8 con enjambre; agrupamiento débil, no usa al depredador (20,9 → 20,8)', dens: 4.2, params: { ray_occlusion: 0, ray_fov: 335, ray_n: 45 } },
+      { g: 'occ_f360_oc', conf: 0, nombre: '360° · con oclusión · réplica típica', resultado: '0/12 con enjambre; dispersas (17,4 → 14,4)', dens: 0.47, params: { ray_occlusion: 1, ray_fov: 360, ray_n: 24 } },
+      { g: 'occ_f360_tr', conf: 0, nombre: '360° · transparente · réplica típica', resultado: '0/8 con enjambre; dispersas (16,4 → 13,2)', dens: 0.23, params: { ray_occlusion: 0, ray_fov: 360, ray_n: 24 } },
+      { g: 'occ_f360_tr_usa', conf: 0, nombre: '360° · transparente · usa al depredador', resultado: 'dispersas (21,6 → 12,1)', dens: 0.09, params: { ray_occlusion: 0, ray_fov: 360, ray_n: 24 } },
+      { g: 'occ_f360n48_oc', conf: 0, nombre: '360° con 48 rayos · con oclusión · réplica típica', resultado: '0/12 con enjambre; no usa al depredador (14,1 → 15,2)', dens: 0.41, params: { ray_occlusion: 1, ray_fov: 360, ray_n: 48 } },
+      { g: 'occ_f360n48_tr', conf: 0, nombre: '360° con 48 rayos · transparente · réplica típica', resultado: '0/8 con enjambre; dispersas (14,8 → 12,8)', dens: 0.59, params: { ray_occlusion: 0, ray_fov: 360, ray_n: 48 } }] },
   { id: 'antiguos', titulo: 'Modelos iniciales (boids y red de 16 entradas)',
     pregunta: 'Primeras versiones del modelo, antes de las retinas completas de Olson.',
     montaje: 'Presa boids con los genes medios evolucionados (cohesión, alineación, separación, huida) o presa con red neural de entradas procesadas frente a un depredador con retina.',
@@ -1039,10 +1064,12 @@ function syncLesionField() {
   if (!rays || ($('lesion').value === 'l4' && !+CUR.P.ray_delta)) $('lesion').value = '';
 }
 let brainKey = null;
+let worldReady = false;
 let accelMode = false;
 async function restart() {
   if (!api || !CUR || !CUR.v) return;
   const v = CUR.v, sel = CUR.key, brained = !v.boids;
+  worldReady = false;  // mientras llega el genoma no se avanza ni se cuentan evaluaciones
   if (brained) {
     try { await loadBrains(sel); } catch (e) { $('wasmMsg').textContent = `Falta el genoma ${sel} en viewer/genomes/.`; return; }
   }
@@ -1057,6 +1084,7 @@ async function restart() {
   brainKey = brained ? sel : null;
   if (brained) {
     if (!api.loadGenome(0, BRAINS[sel].prey) || !api.loadGenome(1, BRAINS[sel].pred)) $('wasmMsg').textContent = `No se pudo cargar el genoma ${sel}.`;
+    worldReady = true;
     return;
   }
   const g = OLSON_GENOMES[sel];
@@ -1064,6 +1092,7 @@ async function restart() {
   const pred = { vrange: 200, vangle: Math.PI/2, speed: 3, libre2: 0, chase: 3, cruise: 1, coh: 0, align: 0, sep: 0 };
   for (const [k, val] of Object.entries(prey)) api.gene(0, GENE[k], val);
   for (const [k, val] of Object.entries(pred)) api.gene(1, GENE[k], val);
+  worldReady = true;
 }
 function initFailed() {
   // p. ej. un sim.wasm viejo en caché que no conoce un controlador nuevo
@@ -1143,7 +1172,7 @@ function interpAgents(A, B, f, L) {
   return out;
 }
 function liveFrame() {
-  if (!CUR || !CUR.v) return;
+  if (!CUR || !CUR.v || !worldReady) { lastFrame = performance.now(); return; }
   // pasos de este cuadro según el tiempo real transcurrido (permite ir más lento que un paso por cuadro)
   const now = performance.now(), dt = Math.min(0.1, (now - lastFrame) / 1000); lastFrame = now;
   let k = 0;

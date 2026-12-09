@@ -196,6 +196,11 @@ gh run download <id> -D runs/gh_x/<id> -n resultados      # el artefacto "result
     - **`wasm_api.cpp`:** exporta `sim_extra`: rapidez, giro real, arranque y fracción de velocidad.
     - **Experimentos nuevos:** `li` (reconciliar_li, 14 variantes), `frontera` (frontera_larga, 5), `oc_piloto` (2), `oc_piloto4` (6) y `oc_inercia` (3). Prefijos de genoma: `rnli_`, `rnfl_`, `ocp1_`, `oc4_`, `ocin_`.
     - **Auditoría:** las 30 variantes coinciden con `build/eval` en 20 partidas. Las dos al límite, `oc4_oc_usa` y `ocin_oc_social`, coinciden con 100: 3,33 frente a 3,36 y 26,7 frente a 27,4; 1,17 frente a 1,22 y 23,4 frente a 23,3.
+    - **Agregados (2026-12-09, a pedido de la sesión del motor):**
+      - `oc_campo` (ronda 48143716587, parcial): las 8 condiciones con su réplica típica, más dos que usan al depredador (f180_oc s8, f360_tr s9). Prefijo `occ_`.
+      - `oc_masa` (`oclusion_masa_asim`): con el depredador de masa 6, las típicas s3 (oclusión y transparente), oclusión s2, transparente s2 y el contraste transparente s4. Con masa 10, solo oclusión s1, porque las demás semillas seguían corriendo. Prefijo `ocma_`.
+      - En `oc_inercia`, la réplica de más supervivientes: m4_oc s1, 32,0 → 14,8.
+      - Las etiquetas dan las supervivientes en `build/eval`: intacta → sin depredador (`ray_lesion 2`).
 
 ## 8. Trampas conocidas
 
