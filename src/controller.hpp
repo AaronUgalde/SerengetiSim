@@ -24,6 +24,7 @@ struct Perception {
     // Solo se llenan con el controlador "rays".
     static constexpr int RAYMAX = 64;
     float ray_kin[RAYMAX], ray_pred[RAYMAX];
+    float ray_kin_hc[RAYMAX], ray_kin_hs[RAYMAX];  // rumbo del congénere del sector relativo al propio (cos, sin)
     float pred_true_d = 1e9f;  // presa "rays": distancia al depredador más cercano dentro del alcance, lo vea o no
 };
 

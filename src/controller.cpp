@@ -243,7 +243,7 @@ class RaysController : public Controller {
 public:
     explicit RaysController(const Params& P)
         : N(std::clamp(P.ray_n, 1, Perception::RAYMAX)), NH(std::max(1, P.ray_nh)), DL(P.ray_delta != 0),
-          NI(1 + (DL ? 4 : 2) * N), NO(P.prey_burst > 0 ? 3 : 2),
+          HD(P.ray_heading != 0), HO(1 + (DL ? 4 : 2) * N), NI(HO + (HD ? 2 * N : 0)), NO(P.prey_burst > 0 ? 3 : 2),
           W_IH(0), W_HH(W_IH + NI * NH), W_HO(W_HH + NH * NH), W_IO(W_HO + NH * NO), NW(W_IO + NI * NO),
           accel((float)P.prey_accel) {}
     const char* name() const override { return "rays"; }
@@ -263,7 +263,8 @@ public:
         a.burst_t = a.burst_cd = 0;
     }
 
-    // entradas: [1 | cercanía congéneres (N) | cercanía depredador (N) | con ray_delta: cambio congéneres (N) | cambio depredador (N)]
+    // entradas: [1 | cercanía congéneres (N) | cercanía depredador (N) | con ray_delta: cambio congéneres (N) | cambio depredador (N)
+    //           | con ray_heading: cercanía·cos (N) | cercanía·sin (N) del rumbo relativo del congénere]
     Action decide(const Perception& p, Agent& a, const Params& P, Rng& rng, float* trace) const override {
         std::vector<float> in(NI), hid(NH);
         const float R = a.g.b[G_VRANGE], RP = P.ray_pred_range > 0 ? (float)P.ray_pred_range : R;
@@ -279,6 +280,11 @@ public:
             int s = (int)rng.below(N);
             in[1 + N + s] = std::max(in[1 + N + s], (float)rng.uni());
         }
+        if (HD)
+            for (int s = 0; s < N; s++) {
+                in[HO + s] = in[1 + s] * p.ray_kin_hc[s];
+                in[HO + N + s] = in[1 + s] * p.ray_kin_hs[s];
+            }
         if (DL) {
             if (a.rprev.size() != (size_t)(2 * N)) a.rprev.assign(2 * N, 0.f);
             for (int k = 0; k < 2 * N; k++) {
@@ -289,6 +295,7 @@ public:
         // lesiones (al evaluar): después de guardar el paso anterior, para que el canal de cambio no las note al quitarlas
         for (int s = 0; s < N; s++) {
             if (P.ray_lesion & 1) { in[1 + s] = 0; if (DL) in[1 + 2 * N + s] = 0; }
+            if (HD && (P.ray_lesion & 17)) in[HO + s] = in[HO + N + s] = 0;  // 16 = solo el canal de rumbo
             if (P.ray_lesion & 2) { in[1 + N + s] = 0; if (DL) in[1 + 3 * N + s] = 0; }
             if (DL && (P.ray_lesion & 4)) in[1 + 2 * N + s] = 0;
             if (DL && (P.ray_lesion & 8)) in[1 + 3 * N + s] = 0;
@@ -296,7 +303,11 @@ public:
         if (P.ray_lesion_near && p.pred_true_d < P.ray_lesion_dist) {
             const bool seen = p.retina != 0;  // algún sector con depredador (tras la oclusión y el alcance)
             if ((P.ray_lesion_near == 1 && !seen) || (P.ray_lesion_near == 2 && seen))
-                for (int s = 0; s < N; s++) { in[1 + s] = 0; if (DL) in[1 + 2 * N + s] = 0; }
+                for (int s = 0; s < N; s++) {
+                    in[1 + s] = 0;
+                    if (DL) in[1 + 2 * N + s] = 0;
+                    if (HD) in[HO + s] = in[HO + N + s] = 0;
+                }
         }
         const auto& w = a.g.w;
         const auto& on = a.g.on;
@@ -332,8 +343,8 @@ public:
     }
 
     const int N, NH;
-    const bool DL;
-    const int NI, NO, W_IH, W_HH, W_HO, W_IO, NW;
+    const bool DL, HD;
+    const int HO, NI, NO, W_IH, W_HH, W_HO, W_IO, NW;
     const float accel;
 };
 }  // namespace

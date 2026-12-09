@@ -1,0 +1,117 @@
+{
+  "name": "oc_heading",
+  "_nota": "Piloto del paper 2: juntar los eslabones de la cadena de información social. Confusión (confusion=1) para tener grupos densos, masa asimétrica (presa 2, depredador 6) para que detectar al depredador pague, y ray_heading para que la presa vea hacia dónde mira cada vecino (la reacción del vecino se vuelve visible). Base 360°/24, velocidad 1,5 y 6°. hd = con rumbo de vecinos; sin = mismo régimen sin rumbo (control del canal); hd_v3 = depredador a velocidad 3 (régimen del paper 1 donde la confusión da enjambres). Cada una con oclusión y transparente. Medida: densidad, uso del depredador, scripts/eval_lesion_fina.py y ray_lesion 16 (solo el canal de rumbo).",
+  "config": "configs/olson.cfg",
+  "replicates": 8,
+  "gens": 1200,
+  "pop": 60,
+  "first_seed": 1,
+  "conditions": {
+    "hd_oc": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 1,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_occlusion": 1,
+        "prey_mass": 2,
+        "pred_mass": 6,
+        "ray_heading": 1
+      }
+    },
+    "hd_tr": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 1,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_occlusion": 0,
+        "prey_mass": 2,
+        "pred_mass": 6,
+        "ray_heading": 1
+      }
+    },
+    "sin_oc": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 1,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_occlusion": 1,
+        "prey_mass": 2,
+        "pred_mass": 6
+      }
+    },
+    "sin_tr": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 1,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 1.5,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_occlusion": 0,
+        "prey_mass": 2,
+        "pred_mass": 6
+      }
+    },
+    "hd_v3_oc": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 1,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 3,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_occlusion": 1,
+        "prey_mass": 2,
+        "pred_mass": 6,
+        "ray_heading": 1
+      }
+    },
+    "hd_v3_tr": {
+      "set": {
+        "controller": "rays",
+        "pred_controller": "boids",
+        "pred_const": 1,
+        "confusion": 1,
+        "spawn_frac": 0.6,
+        "prey_accel": 0.05,
+        "pred_speed": 3,
+        "pred_max_turn": 0.1047,
+        "ray_fov": 360,
+        "ray_n": 24,
+        "ray_occlusion": 0,
+        "prey_mass": 2,
+        "pred_mass": 6,
+        "ray_heading": 1
+      }
+    }
+  }
+}

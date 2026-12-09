@@ -124,9 +124,9 @@ void World::perceive(int i, Perception& p) {
     const float ray_w = 2 * half / RN, far = 1e9f;
     const float pred_R = P.ray_pred_range > 0 ? (float)P.ray_pred_range : R;
     float near_d[Perception::RAYMAX];
-    int near_k[Perception::RAYMAX];
+    int near_k[Perception::RAYMAX], near_j[Perception::RAYMAX], kin_j[Perception::RAYMAX];
     if (ray)
-        for (int s = 0; s < RN; s++) { near_d[s] = far; near_k[s] = -1; p.ray_kin[s] = far; p.ray_pred[s] = far; }
+        for (int s = 0; s < RN; s++) { near_d[s] = far; near_k[s] = -1; near_j[s] = kin_j[s] = -1; p.ray_kin[s] = far; p.ray_pred[s] = far; }
     int cx0 = agent_cell[i] % an, cy0 = agent_cell[i] / an;
     for (int dy = -span; dy <= span; dy++) {
         int cy = (cy0 + dy + an) % an;
@@ -156,8 +156,9 @@ void World::perceive(int i, Perception& p) {
                         else { s0 = std::max(0, s0); s1 = std::min(RN - 1, s1); }
                         for (int ss = s0; ss <= s1; ss++) {
                             const int s = full ? ((ss % RN) + RN) % RN : ss;
-                            if (d < near_d[s]) { near_d[s] = d; near_k[s] = o.kind; }
+                            if (d < near_d[s]) { near_d[s] = d; near_k[s] = o.kind; near_j[s] = j; }
                             float& slot = o.kind == a.kind ? p.ray_kin[s] : p.ray_pred[s];
+                            if (o.kind == a.kind && d < slot) kin_j[s] = j;
                             slot = std::min(slot, d);
                         }
                     }
@@ -195,6 +196,15 @@ void World::perceive(int i, Perception& p) {
                 p.ray_kin[s] = near_k[s] == a.kind ? near_d[s] : far;
                 p.ray_pred[s] = near_k[s] >= 0 && near_k[s] != a.kind ? near_d[s] : far;
             }
+        }
+        // rumbo relativo del congénere que se ve en cada sector (el más cercano; con oclusión, solo si no lo tapa nada)
+        for (int s = 0; s < RN; s++) {
+            const int j = P.ray_occlusion ? (near_k[s] == a.kind ? near_j[s] : -1) : kin_j[s];
+            if (j >= 0) {
+                const Agent& o = agents[j];
+                p.ray_kin_hc[s] = o.hx * a.hx + o.hy * a.hy;
+                p.ray_kin_hs[s] = a.hx * o.hy - a.hy * o.hx;
+            } else p.ray_kin_hc[s] = p.ray_kin_hs[s] = 0;
         }
         // bits para el visor y las métricas: sector con congénere / con depredador
         p.retina = p.retina_kin = 0;
