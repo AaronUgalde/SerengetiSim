@@ -234,14 +234,14 @@
         <option value="n2">sin congéneres con el depredador cerca y visto</option>
         <option value="l4">sin el canal de cambio de congéneres</option>
       </select></label>
-      <label class="field"><span>Pasos por cuadro</span>
-        <span class="range"><input id="speed" type="range" min="1" max="300" value="10"><output id="speedv">10</output></span></label>
+      <label class="field"><span>Velocidad (pasos por segundo)</span>
+        <span class="range"><input id="speed" type="range" min="0" max="100" step="0.5" value="65"><output id="speedv"></output></span></label>
       <div class="row">
         <button id="restart" class="primary">Reiniciar</button>
         <button id="pause">Pausa</button>
         <button id="stepBtn" class="quiet" title="Avanza un paso (con la simulación en pausa)">+1</button>
       </div>
-      <p class="note">Clic sobre una presa para seguirla y ver su campo visual; clic en vacío vuelve a la automática. <span class="kbd">espacio</span> pausa.</p>
+      <p class="note">Clic sobre una presa para seguirla y ver su campo visual; clic en vacío vuelve a la automática. <span class="kbd">espacio</span> pausa · <span class="kbd">[</span> <span class="kbd">]</span> más lento o más rápido · el botón +1 avanza un paso.</p>
       <p id="wasmMsg" class="note"></p>
     </section>
 
@@ -1130,9 +1130,12 @@ function resolveFocus(a, n, L) {
 
 function liveFrame() {
   if (!CUR || !CUR.v) return;
-  if (!paused) api.step(+$('speed').value);
-  else if (stepOnce) { api.step(1); }
-  const stepped = !paused || stepOnce; stepOnce = false;
+  // pasos de este cuadro según el tiempo real transcurrido (permite ir más lento que un paso por cuadro)
+  const now = performance.now(), dt = Math.min(0.1, (now - lastFrame) / 1000); lastFrame = now;
+  let k = 0;
+  if (!paused) { stepAcc += stepsPerSec() * dt; k = Math.floor(stepAcc); stepAcc -= k; if (k) api.step(k); }
+  else if (stepOnce) { api.step(1); k = 1; }
+  const stepped = k > 0; stepOnce = false;
   const n = api.count(), a = n ? heapSlice(api.agents(), n*S) : new Float32Array(0);
   const st = heapSlice(api.stats(), 8);  // t, presas, depredadores, L, semiángulo dep., ataques, capturas, confusiones
   const focus = resolveFocus(a, n, st[3]);
@@ -1270,7 +1273,20 @@ $('expSel').onchange = () => chooseExp($('expSel').value);
 function togglePause() { paused = !paused; $('pause').textContent = paused ? 'Seguir' : 'Pausa'; }
 $('pause').onclick = togglePause;
 $('stepBtn').onclick = () => { if (!paused) togglePause(); stepOnce = true; };
-$('speed').oninput = () => $('speedv').textContent = $('speed').value;
+// Velocidad en escala logarítmica: de 1 a 18 000 pasos por segundo (a 60 cuadros por segundo, de 1 paso cada
+// segundo a 300 pasos por cuadro). Por debajo de 60 pasos/s no se avanza en todos los cuadros.
+let stepAcc = 0, lastFrame = performance.now();
+const SPEED_MAX = 18000;
+const stepsPerSec = () => Math.pow(SPEED_MAX, +$('speed').value / 100);
+function showSpeed() {
+  const v = stepsPerSec();
+  $('speedv').textContent = v < 10 ? v.toFixed(1).replace('.', ',') : thin(Math.round(v));
+}
+$('speed').oninput = showSpeed; showSpeed();
+document.addEventListener('keydown', e => {  // [ y ] cambian la velocidad
+  if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.id !== 'speed') return;
+  if (e.key === '[' || e.key === ']') { $('speed').value = Math.max(0, Math.min(100, +$('speed').value + (e.key === ']' ? 5 : -5))); showSpeed(); }
+});
 $('exportFig').onclick = exportFigure;
 $('exportWorld').onclick = exportWorld;
 $('theme').onclick = () => { setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); if (CUR) renderExpPanel(); };
