@@ -18,5 +18,7 @@ struct Agent {
     std::vector<float> hstate;  // estado oculto de la red (recurrente)
     std::vector<float> rprev;   // presa "rays" con ray_delta: cercanías del paso anterior
     float omega = 0;  // prey_mass / pred_mass: velocidad de giro real (rad/paso)
-    int burst_t = 0, burst_cd = 0;  // prey_burst: pasos de arranque restantes y periodo refractario
+    int burst_t = 0, burst_cd = 0;
+    float dh = 0;         // giro real del último paso (visible para los vecinos en la prueba de invasión)
+    bool mutant = false;  // prueba de invasión: presa con la regla social puesta a mano  // prey_burst: pasos de arranque restantes y periodo refractario
 };

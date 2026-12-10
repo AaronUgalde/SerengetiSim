@@ -41,6 +41,11 @@ struct Params {
     // Extensiones del paper 2 (informe research_notes/informacion_social_oclusion.md §9); todas apagadas por defecto.
     double ray_fov = 0;           // > 0: campo visual de la presa "rays" en grados (360 = panorámico); 0 = el del genoma (180°)
     double ray_body = 0;          // > 0: radio visual de la presa para los rayos (opacidad del grupo); no cambia la captura
+    // Prueba de invasión (solo para evaluar): una fracción de las presas son mutantes con una regla social puesta a mano.
+    double inv_frac = 0;          // > 0: fracción de presas mutantes (las primeras en nacer)
+    int inv_rule = 1;             // 0 = mutantes sin regla (control); 1 = copian el giro del vecino visible que más giró en el
+                                  // paso anterior si supera inv_thresh; 2 = igual, pero solo si ellas mismas no ven al depredador
+    double inv_thresh = 0.08;     // giro mínimo del vecino (rad/paso) que dispara la copia
     int ray_heading = 0;          // 1 = la presa "rays" ve además hacia dónde mira el congénere de cada sector: cercanía·cos y
                                   // cercanía·sin de su rumbo relativo al propio (postura visible, respeta la oclusión)
     int ray_delta = 0;            // 1 = la presa "rays" recibe además el cambio de cercanía por sector respecto al paso anterior

@@ -61,6 +61,11 @@ World::World(const Params& p) : P(p), rng((uint64_t)p.seed) {
         }
     // un número aleatorio por agente que no se usa: conserva la secuencia de las corridas publicadas
     for (size_t i = 0; i < agents.size(); i++) rng.uni();
+    // prueba de invasión: las primeras presas en nacer son mutantes (sin usar números aleatorios)
+    if (P.inv_frac > 0) {
+        int nm = (int)std::lround(P.inv_frac * P.init_prey), k = 0;
+        for (auto& a : agents) if (a.kind == PREY && k < nm) { a.mutant = true; k++; }
+    }
 }
 
 void World::set_genomes(const Genome& prey, const Genome& pred) {
@@ -204,7 +209,8 @@ void World::perceive(int i, Perception& p) {
                 const Agent& o = agents[j];
                 p.ray_kin_hc[s] = o.hx * a.hx + o.hy * a.hy;
                 p.ray_kin_hs[s] = a.hx * o.hy - a.hy * o.hx;
-            } else p.ray_kin_hc[s] = p.ray_kin_hs[s] = 0;
+                p.ray_kin_dh[s] = o.dh;
+            } else p.ray_kin_hc[s] = p.ray_kin_hs[s] = p.ray_kin_dh[s] = 0;
         }
         // bits para el visor y las métricas: sector con congénere / con depredador
         p.retina = p.retina_kin = 0;
@@ -267,6 +273,13 @@ void World::step() {
         a.retina = p.retina;
         a.retina_kin = p.retina_kin;
         actions[i] = ctrl[a.kind]->decide(p, a, P, rng, nullptr);
+        if (a.mutant && P.inv_rule > 0 && rays && (P.inv_rule == 1 || p.retina == 0)) {
+            // regla social: copiar el giro del vecino visible que más giró en el paso anterior
+            const int RN = std::clamp(P.ray_n, 1, Perception::RAYMAX);
+            float best = 0;
+            for (int s = 0; s < RN; s++) if (std::fabs(p.ray_kin_dh[s]) > std::fabs(best)) best = p.ray_kin_dh[s];
+            if (std::fabs(best) > P.inv_thresh) actions[i].turn = std::clamp(best / (float)P.max_turn, -1.f, 1.f);
+        }
         if (P.pred_const && a.kind == PRED) { actions[i].throttle = 1.f; actions[i].attack = true; }
     }
 
@@ -275,7 +288,7 @@ void World::step() {
         Agent& a = agents[i];
         const Action& act = actions[i];
         float mt = (float)(a.kind == PRED && P.pred_max_turn > 0 ? P.pred_max_turn : P.max_turn);
-        const float mass = (float)(a.kind == PREY ? P.prey_mass : P.pred_mass), v0 = a.speed;
+        const float mass = (float)(a.kind == PREY ? P.prey_mass : P.pred_mass), v0 = a.speed, h0 = a.h;
         if (mass > 0) {
             a.omega += (std::clamp(act.turn, -1.f, 1.f) * mt - a.omega) / std::max(1.f, mass);
             a.h = wrap_angle(a.h + a.omega);
@@ -283,6 +296,7 @@ void World::step() {
             a.h = wrap_angle(a.h + std::clamp(act.turn, -1.f, 1.f) * mt);
         a.hx = std::cos(a.h);
         a.hy = std::sin(a.h);
+        a.dh = wrap_angle(a.h - h0);
         a.speed = std::clamp(act.throttle, 0.f, 1.f) * a.g.b[G_SPEED];
         if (P.prey_burst > 0 && a.kind == PREY) {
             if (a.burst_cd > 0) a.burst_cd--;

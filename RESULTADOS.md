@@ -519,3 +519,25 @@ Confusión + masa asimétrica (presa 2, depredador 6) + `ray_heading` (rumbo de 
 **Lectura:** los eslabones 1 y 2 parecen excluirse. Cuando el grupo protege (confusión), detectar al depredador no se selecciona; cuando detectar paga (masa sin confusión), las presas se dispersan. Siguiente paso propuesto: confusión graduada (`confusion_k` 0,1–0,5) para buscar un punto intermedio donde el grupo proteja a medias y detectar siga pagando.
 
 **`oc_opacidad n100` completo** (`runs/oc_n100_resto_lesion_fina.txt`): las 12 réplicas restantes confirman lo parcial. Usan al depredador ≥ 5 en 2/4 (oclusión 9–12) y 3/8 (transparente 1–8), índice social ≈ 0. Dos réplicas con oclusión (s9, s10) forman grupo y llegan a 0,64 de cerca-oculto, sin dependencia social.
+
+### Prueba de invasión: regla social puesta a mano (local, 2026-12-10)
+
+Parámetros nuevos del motor (solo para evaluar, apagados por defecto; regresión 11/11): `inv_frac` (fracción de presas mutantes, aquí 0,2 = 10 de 50), `inv_rule` (0 = mutantes sin regla, control; 1 = copian el giro del vecino visible que más giró en el paso anterior; 2 = igual, pero solo cuando ellas mismas no ven al depredador) e `inv_thresh` (giro mínimo del vecino, rad/paso). `build/eval` reporta la fracción superviviente de mutantes y de residentes en las mismas partidas. Script: `scripts/eval_invasion.py`. Ventaja = mutante − residente, menos la del control (regla 0) de la misma réplica.
+
+**Pasada 1 (20 partidas por genoma; `runs/oc_masa_invasion.txt`, `runs/oc_heading_invasion.txt`):**
+
+| régimen | regla 1 (copiar siempre) | regla 2 (copiar solo sin ver al depredador) |
+|---|---|---|
+| oc_masa base_oc (12) | −7 a −9 pp (p < 0,01) | +2 a +5 pp (umbral 0,04: p = 0,04) |
+| oc_masa base_tr (12) | −14 a −16 pp | −2 a −3 pp |
+| oc_heading hd_oc / hd_tr / sin_oc (8 c/u) | −21 a −30 pp | −11 a −23 pp |
+
+**Confirmación (100 partidas por genoma, solo `oc_masa`; `runs/oc_masa_invasion_100.txt`):** regla 2 con oclusión +1,5 pp (umbral 0,04; 8/12 réplicas positivas; p = 0,35) y +1,1 pp (0,08); transparente −1,4 y −0,8 pp; oclusión − transparente +2,9 pp (p_perm = 0,12) y +1,9 pp (p = 0,35). El control queda en +0,3 pp.
+
+**Lectura:**
+
+1. **Copiar siempre al vecino perjudica en todos los regímenes:** tapa la propia reacción al depredador.
+2. **Copiar solo cuando no se ve al depredador da, como mucho, una ventaja chica con oclusión (~1–3 pp) y ninguna en transparente.** La dirección es la de la hipótesis, pero con 100 partidas no es significativa; el +4–5 pp de la pasada 1 era en parte ruido (y se probaron 3 umbrales).
+3. **Hay heterogeneidad:** en tres réplicas con oclusión (s7, s10, s12) la ventaja es de +5 a +10 pp en las dos pasadas.
+4. **En los enjambres con confusión copiar siempre perjudica,** porque los residentes no reaccionan al depredador y sus giros no llevan información.
+5. **Conclusión provisional:** la falta de información social no parece un fallo de búsqueda; en estos regímenes la regla social sencilla paga poco o nada, y solo con oclusión. Para que pague haría falta que la señal de los vecinos sea más informativa (residentes que reaccionen más fuerte o antes) o que el costo de no ver sea mayor.

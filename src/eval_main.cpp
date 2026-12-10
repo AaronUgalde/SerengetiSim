@@ -43,7 +43,7 @@ int main(int argc, char** argv) {
     }
     Genome prey, pred;
     if (!load(argv[1], prey) || !load(argv[2], pred)) { std::fprintf(stderr, "no se pudo leer un genoma\n"); return 2; }
-    double D = 0, Sv = 0, V = 0, Q = 0;
+    double D = 0, Sv = 0, V = 0, Q = 0, Smut = 0;
     long NV = 0;
     // Reacción al depredador cercano (< 60), separada según si la presa lo ve en ese paso (a.retina: sectores con
     // depredador tras la oclusión) y comparada con la presa lejana (> 150). Dos medidas que no dependen de dónde esté:
@@ -205,7 +205,7 @@ int main(int argc, char** argv) {
         }
         if (n) D += d / n;
         int s = 0;
-        for (auto& a : w.agents) s += a.kind == PREY;
+        for (auto& a : w.agents) { s += a.kind == PREY; if (a.kind == PREY && a.mutant) Smut++; }
         Sv += s;
         if (fa)
             std::fprintf(fa, "%d,%d,%ld,%ld,%ld,%ld,%ld,%ld,%ld,%ld,%ld,%ld,%.2f,%ld,%ld,%ld,%.3f,%.3f,%.2f\n", r, s, k_cap,
@@ -215,6 +215,11 @@ int main(int argc, char** argv) {
     if (fa) std::fclose(fa);
     std::printf("densidad %.2f  supervivientes %.1f  velocidad %.2f  parada %.0f%%  (%d partidas)\n", D / R, Sv / R,
                 NV ? V / NV : 0, NV ? 100 * Q / NV : 0, R);
+    if (P.inv_frac > 0) {
+        const int nm = (int)std::lround(P.inv_frac * P.init_prey), nr = P.init_prey - nm;
+        std::printf("invasión · mutantes %.3f · residentes %.3f (fracción superviviente; %d mutantes, %d residentes)\n",
+                    Smut / R / std::max(1, nm), (Sv - Smut) / R / std::max(1, nr), nm, nr);
+    }
     auto pr = [&](int k) { std::printf("giro de huida %+.3f° · Δvelocidad %+.4f (n=%ld)", en[k] ? eg[k] / en[k] : 0, en[k] ? ev[k] / en[k] : 0, en[k]); };
     std::printf("reacción · cerca y lo ve: "); pr(0);
     std::printf("\nreacción · cerca sin verlo: "); pr(1);
