@@ -503,10 +503,10 @@ Confusión + masa asimétrica (presa 2, depredador 6) + `ray_heading` (rumbo de 
 | condición | enjambre | densidad | superv. intacta | sin congéneres (les1) | sin depredador (les2) | sin rumbo (les16) | cerca-oculto |
 |---|---|---|---|---|---|---|---|
 | hd_oc | 6/8 | 5,6 | 38,0 | 22,6 | 38,1 | 34,8 | 0,50–0,65 |
-| hd_tr | 4/8 | 4,4 | 35,4 | 22,5 | 35,3 | 33,0 | 0 |
+| hd_tr | 4/8 | 4,4 | 35,4 | 22,5 | 34,8 | 33,0 | 0 |
 | sin_oc | 6/8 | 5,4 | 37,9 | 21,5 | 38,2 | — | 0,44–0,70 |
-| sin_tr | 6/8 | 5,3 | 39,1 | 24,7 | 38,6 | — | 0 |
-| hd_v3_oc | 7/8 | 6,8 | 39,8 | 13,4 | 39,4 | 37,6 | 0,42–0,73 |
+| sin_tr | 6/8 | 5,3 | 39,0 | 24,7 | 38,6 | — | 0 |
+| hd_v3_oc | 7/8 | 6,8 | 39,8 | 13,4 | 39,4 | 37,5 | 0,42–0,73 |
 | hd_v3_tr | 7/8 | 6,4 | 38,7 | 17,4 | 38,8 | 37,1 | 0 |
 
 (supervivencias: media de las 8 réplicas con `build/eval --reps 10`; la tabla de enjambres usa el promedio de las últimas generaciones.)
