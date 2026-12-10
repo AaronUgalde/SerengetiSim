@@ -183,7 +183,7 @@ void World::perceive(int i, Perception& p) {
                     p.n_enemy++;
                     if (sector >= 0) p.retina |= 1u << sector;
                     if (d < p.enemy_d) { p.enemy_d = d; p.enemy_x = ex; p.enemy_y = ey; p.enemy_idx = j; }
-                    if (lock && o.id == a.target_id && vis) { lk_d = d; lk_x = ex; lk_y = ey; lk_j = j; }
+                    if (lock && o.id == a.target_id && vis && !((P.pred_occlusion & 2) && occluded_from(a, o))) { lk_d = d; lk_x = ex; lk_y = ey; lk_j = j; }
                 }
             }
         }
@@ -217,6 +217,14 @@ void World::perceive(int i, Perception& p) {
                 p.ray_pred_ang = -half + (s + 0.5f) * ray_w;
             }
         }
+        // detección propia dependiente de la distancia: si falla, este paso la presa no ve al depredador
+        if (P.ray_pred_d50 > 0 && p.ray_pred_d < far) {
+            const double pd = 1.0 / (1.0 + std::pow(p.ray_pred_d / P.ray_pred_d50, P.ray_pred_dexp));
+            if (rng.uni() >= pd) {
+                for (int s = 0; s < RN; s++) p.ray_pred[s] = far;
+                p.ray_pred_d = 1e9f;
+            }
+        }
         // bits para el visor y las métricas: sector con congénere / con depredador
         p.retina = p.retina_kin = 0;
         for (int s = 0; s < RN; s++) {
@@ -245,11 +253,28 @@ int World::count_visible_prey_near(const Agent& pred, const Agent& target) {
                 float ex = delta(pred.x, o.x), ey = delta(pred.y, o.y), d = std::sqrt(ex * ex + ey * ey);
                 if (d > R) continue;
                 if (d > 1e-6f && (ex * pred.hx + ey * pred.hy) < cos_half * d) continue;
+                if ((P.pred_occlusion & 1) && &o != &target && occluded_from(pred, o)) continue;
                 n++;
             }
         }
     }
     return std::max(n, 1);
+}
+
+// ¿otra presa más cercana al depredador tapa la línea de vista hacia el centro de o? (cuerpo de radio ray_body o prey_radius)
+bool World::occluded_from(const Agent& pred, const Agent& o) const {
+    const float r = (float)(P.ray_body > 0 ? P.ray_body : P.prey_radius);
+    const float ex = delta(pred.x, o.x), ey = delta(pred.y, o.y), d = std::sqrt(ex * ex + ey * ey);
+    if (d < 1e-6f) return false;
+    for (const auto& k : agents) {
+        if (&k == &o || !k.alive || k.kind != PREY) continue;
+        const float fx = delta(pred.x, k.x), fy = delta(pred.y, k.y), dk2 = fx * fx + fy * fy;
+        if (dk2 >= d * d) continue;
+        const float t = (fx * ex + fy * ey) / d;  // proyección sobre la línea de vista
+        if (t <= 0) continue;
+        if (dk2 - t * t < r * r) return true;
+    }
+    return false;
 }
 
 int World::prey_neighbors(const Agent& p) const {

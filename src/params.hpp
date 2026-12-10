@@ -59,6 +59,12 @@ struct Params {
     int ray_delta = 0;            // 1 = la presa "rays" recibe además el cambio de cercanía por sector respecto al paso anterior
     double ray_pred_miss = 0;     // probabilidad por paso de no registrar al depredador (falso negativo, todas las entradas)
     double ray_pred_false = 0;    // probabilidad por paso de un depredador fantasma en un sector al azar (falsa alarma)
+    double ray_pred_d50 = 0;      // > 0: detección propia dependiente de la distancia: cada paso, cada presa registra al
+                                  // depredador visible más cercano (a distancia d) con P = 1/(1+(d/d50)^dexp); si falla,
+                                  // no ve ningún sector de depredador (sorteo independiente por presa y por paso)
+    double ray_pred_dexp = 2;     // exponente de esa curva (mayor = umbral más brusco)
+    int pred_occlusion = 0;       // oclusión en la vista del depredador (bits): 1 = la confusión solo cuenta presas que
+                                  // no tapa otra presa más cercana; 2 = con pred_lock, pierde la presa fijada si otra la tapa
     double prey_burst = 0;        // > 1: arranque rápido; 3.ª salida de la presa "rays": multiplica su velocidad por este factor
     int prey_burst_len = 5;       //     durante estos pasos
     int prey_burst_cd = 50;       //     y no puede repetirlo hasta pasados estos pasos (costo: periodo refractario)

@@ -36,6 +36,7 @@ private:
     void build_grid();
     void perceive(int i, Perception& p);
     int count_visible_prey_near(const Agent& pred, const Agent& target);
+    bool occluded_from(const Agent& pred, const Agent& o) const;
     int prey_neighbors(const Agent& p) const;
     float delta(float a, float b) const {
         float d = b - a;
