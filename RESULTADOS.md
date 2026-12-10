@@ -494,6 +494,28 @@ Evaluadas las semillas terminadas: oclusión 1–8 y transparente 9–12; faltan
 - Cerca-y-oculto 0,10–0,17 con oclusión: el doble de presas apenas sube el tiempo oculto frente a 50 presas (0,06–0,15), porque la presa evoluciona a dispersarse (densidad 1–2; solo s2 llega a 5).
 - Lectura: más presas no basta; sin grupos densos la oclusión casi no tapa al depredador.
 
-### En curso: piloto `oc_heading` (GitHub 48396183477, lanzado el 2026-12-09 20:18 UTC)
+### Piloto `oc_heading` (GitHub 48396183477 + etapa 2 48450196485, analizado el 2026-12-10)
 
 Confusión + masa asimétrica (presa 2, depredador 6) + `ray_heading` (rumbo de los vecinos visible). Condiciones: `hd` (velocidad 1,5), `sin` (igual sin rumbo) y `hd_v3` (velocidad 3), cada una con oclusión y transparente; 8 réplicas × 1200 gen., 12 trabajos.
+
+**Resultados de `oc_heading`** (8 réplicas por condición; `runs/oc_heading_lesion_fina.txt`, `runs/oc_heading_lesion_rumbo.txt`):
+
+| condición | enjambre | densidad | superv. intacta | sin congéneres (les1) | sin depredador (les2) | sin rumbo (les16) | cerca-oculto |
+|---|---|---|---|---|---|---|---|
+| hd_oc | 6/8 | 5,6 | 38,0 | 22,6 | 38,1 | 34,8 | 0,50–0,65 |
+| hd_tr | 4/8 | 4,4 | 35,4 | 22,5 | 35,3 | 33,0 | 0 |
+| sin_oc | 6/8 | 5,4 | 37,9 | 21,5 | 38,2 | — | 0,44–0,70 |
+| sin_tr | 6/8 | 5,3 | 39,1 | 24,7 | 38,6 | — | 0 |
+| hd_v3_oc | 7/8 | 6,8 | 39,8 | 13,4 | 39,4 | 37,6 | 0,42–0,73 |
+| hd_v3_tr | 7/8 | 6,4 | 38,7 | 17,4 | 38,8 | 37,1 | 0 |
+
+(supervivencias: media de las 8 réplicas con `build/eval --reps 10`; la tabla de enjambres usa el promedio de las últimas generaciones.)
+
+1. **La confusión da los grupos (eslabón 1) y con oclusión el depredador cercano queda oculto la mitad del tiempo (eslabón 3),** contra 6–15 % sin grupos.
+2. **Pero la presa deja de usar al depredador (se rompe el eslabón 2):** `ray_lesion 2` no cambia la supervivencia en ninguna réplica (38,1 frente a 38,0). Cortar congéneres la hunde (13–25) y deshace el grupo (densidad ~1). Es la defensa del paper 1: con confusión el grupo basta y detectar no paga, aun con masa asimétrica.
+3. **El canal de rumbo se usa, pero para la cohesión, no para el aviso:** `ray_lesion 16` baja la supervivencia ≥ 5 en 5/24 réplicas con rumbo (hd_oc s2, s7; hd_tr s1, s2; hd_v3_oc s4), y en ellas cae la densidad (p. ej. hd_tr s1 15,0 → 3,9; hd_oc s7 9,5 → 3,6). No sube la frecuencia de enjambre frente a `sin` (6/8 en ambos con oclusión).
+4. **Índice social ≈ 0 en todas.** near1 baja la supervivencia en varias réplicas con oclusión, pero igual sin entradas de depredador (p. ej. hd_oc s1: 35,1 → 28,7 y les2 35,4 → 27,2): es cohesión.
+
+**Lectura:** los eslabones 1 y 2 parecen excluirse. Cuando el grupo protege (confusión), detectar al depredador no se selecciona; cuando detectar paga (masa sin confusión), las presas se dispersan. Siguiente paso propuesto: confusión graduada (`confusion_k` 0,1–0,5) para buscar un punto intermedio donde el grupo proteja a medias y detectar siga pagando.
+
+**`oc_opacidad n100` completo** (`runs/oc_n100_resto_lesion_fina.txt`): las 12 réplicas restantes confirman lo parcial. Usan al depredador ≥ 5 en 2/4 (oclusión 9–12) y 3/8 (transparente 1–8), índice social ≈ 0. Dos réplicas con oclusión (s9, s10) forman grupo y llegan a 0,64 de cerca-oculto, sin dependencia social.
