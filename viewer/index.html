@@ -233,6 +233,7 @@
         <option value="n1">sin congéneres con el depredador cerca y oculto</option>
         <option value="n2">sin congéneres con el depredador cerca y visto</option>
         <option value="l4">sin el canal de cambio de congéneres</option>
+        <option value="l16">sin el canal de rumbo de los vecinos</option>
       </select></label>
       <label class="field"><span>Velocidad (pasos por segundo)</span>
         <span class="range"><input id="speed" type="range" min="0" max="100" step="0.5" value="65"><output id="speedv"></output></span></label>
@@ -315,12 +316,13 @@ function mkStop(base) {
 const LAYOUTS = [mkLayout(16, 8, 3, 'neural'), mkLayout(25, 8, 1, 'retina'), mkStop(mkLayout(25, 8, 1, 'retina'))];
 const layoutFor = nw => LAYOUTS.find(L => L.NW === nw) || null;
 // Presa "rays" (paper 2): su forma depende de los parámetros, no solo del número de pesos.
-// Entradas [sesgo | cercanía de congéneres (N) | cercanía del depredador (N) | con ray_delta: cambio de ambas (N + N)];
+// Entradas [sesgo | cercanía de congéneres (N) | cercanía del depredador (N) | con ray_delta: cambio de ambas (N + N)
+//           | con ray_heading: cercanía·cos y cercanía·sin del rumbo relativo del congénere visible (N + N)];
 // salidas [girar, acelerar (con prey_accel; si no, sin efecto), arranque rápido (solo con prey_burst)].
 function raysLayout(P) {
   const N = Math.min(64, Math.max(1, Math.round(+(P.ray_n ?? 24)))), NH = Math.max(1, Math.round(+(P.ray_nh ?? 8)));
-  const DL = +P.ray_delta ? 1 : 0;
-  return { ...mkLayout(1 + (DL ? 4 : 2)*N, NH, +P.prey_burst > 0 ? 3 : 2, 'rays'), N, DL };
+  const DL = +P.ray_delta ? 1 : 0, HD = +P.ray_heading ? 1 : 0, HO = 1 + (DL ? 4 : 2)*N;
+  return { ...mkLayout(HO + (HD ? 2*N : 0), NH, +P.prey_burst > 0 ? 3 : 2, 'rays'), N, DL, HD, HO };
 }
 // Semiángulo del campo de la presa "rays": ray_fov (grados totales) o, si es 0, el del genoma
 const raysHalf = (P, gene) => +P.ray_fov > 0 ? Math.min(Math.PI, +P.ray_fov * Math.PI / 360) : gene;
@@ -438,7 +440,7 @@ function drawWorld(x, W, F, focus) {
     // presa "rays": cada sector es un rayo; llega hasta lo que la red recibe en ese sector (traza: cercanía 1 − d/alcance,
     // ya con oclusión, alcance, ruido y lesiones). Azul = congénere, rojo = depredador, gris = nada.
     const o = focus.prey*S, px = a[o]*s, py = a[o+1]*s, h = a[o+2], Rr = F.rays;
-    const { N, DL } = Rr.L, half = Rr.half, w = 2*half/N, R = Rr.R*s, RP = Rr.RP*s, tr = Rr.tr;
+    const { N, DL, HD, HO } = Rr.L, half = Rr.half, w = 2*half/N, R = Rr.R*s, RP = Rr.RP*s, tr = Rr.tr;
     copies(px, py, Math.max(R, RP), (cx, cy) => {
       x.beginPath();
       if (half < Math.PI - 1e-6) { x.moveTo(cx, cy); x.arc(cx, cy, R, h - half, h + half); x.closePath(); }
@@ -467,6 +469,11 @@ function drawWorld(x, W, F, focus) {
           x.beginPath(); x.arc(cx + Math.cos(am)*d, cy + Math.sin(am)*d, 2, 0, 7); x.fillStyle = col; x.fill();
           if (DL && dv > 0.01) {  // canal de cambio: se acerca (la cercanía sube)
             x.beginPath(); x.arc(cx + Math.cos(am)*d, cy + Math.sin(am)*d, 4.5, 0, 7); x.strokeStyle = col; x.lineWidth = 1; x.stroke();
+          }
+          if (HD && col === C.prey && ck > 0) {  // canal de rumbo: hacia dónde mira el congénere (relativo al propio rumbo)
+            const hr = h + Math.atan2(tr[HO + N + k], tr[HO + k]), ex = cx + Math.cos(am)*d, ey = cy + Math.sin(am)*d;
+            x.beginPath(); x.moveTo(ex, ey); x.lineTo(ex + Math.cos(hr)*9, ey + Math.sin(hr)*9);
+            x.strokeStyle = C.amber; x.lineWidth = 1.6; x.stroke();
           }
         }
       }
@@ -531,7 +538,7 @@ function drawWorldFooter(x, W, F) {
   if (F.preyView && F.focus && F.focus.prey >= 0) {
     const ray = col => (px, py) => { x.beginPath(); x.moveTo(px - 6, py + 3); x.lineTo(px + 3, py - 3); x.strokeStyle = col; x.lineWidth = 1.2; x.stroke();
                                      x.beginPath(); x.arc(px + 3, py - 3, 2, 0, 7); x.fillStyle = col; x.fill(); };
-    if (F.rays) { item(ray(C.prey), 'rayo: congénere'); item(ray(C.pred), 'rayo: depredador'); if (F.rays.L.DL) item((px, py) => { x.beginPath(); x.arc(px, py, 4.5, 0, 7); x.strokeStyle = C.muted; x.lineWidth = 1; x.stroke(); }, 'se acerca'); }
+    if (F.rays) { item(ray(C.prey), 'rayo: congénere'); item(ray(C.pred), 'rayo: depredador'); if (F.rays.L.HD) item((px, py) => { x.beginPath(); x.moveTo(px - 5, py); x.lineTo(px + 5, py); x.strokeStyle = C.amber; x.lineWidth = 1.6; x.stroke(); }, 'rumbo del vecino'); if (F.rays.L.DL) item((px, py) => { x.beginPath(); x.arc(px, py, 4.5, 0, 7); x.strokeStyle = C.muted; x.lineWidth = 1; x.stroke(); }, 'se acerca'); }
     else if (F.preyRetina) { item(wedge(alpha(C.prey, .4)), 'la presa ve congénere'); item(wedge(alpha(C.pred, .45)), 've depredador'); }
     else item(wedge(alpha(C.prey, .2)), 'visión de la presa');
   }
@@ -672,6 +679,7 @@ function drawNet(x, W, H, net) {
     const { N, DL } = net.L, gap = (H - Lr.pt - Lr.pb) / Math.max(1, NI - 1), r = Math.max(1.6, Math.min(4.2, gap * .42));
     const groups = [['sesgo', 0, 0], ['congéneres', 1, N], ['depredador', 1 + N, 2*N]];
     if (DL) groups.push(['cambio · congéneres', 1 + 2*N, 3*N], ['cambio · depredador', 1 + 3*N, 4*N]);
+    if (net.L.HD) groups.push(['rumbo · cos', net.L.HO, net.L.HO + N - 1], ['rumbo · sen', net.L.HO + N, net.L.HO + 2*N - 1]);
     for (let i = 0; i < NI; i++) node(Lr.inX, Lr.yi(i), r, act.i(i), used.i[i]);
     for (const [g, i0, i1] of groups) {
       const y0 = Lr.yi(i0), y1 = Lr.yi(i1), ym = (y0 + y1) / 2, bx = Lr.inX - 9;
@@ -883,16 +891,18 @@ const EXPERIMENTS = [
       { g: 'ocin_oc_social', conf: 0, nombre: 'con oclusión · mayor índice social (−1,0°)', resultado: 'dispersas; usa al depredador (24,7 → 15,5)', dens: 1.15, params: { ray_occlusion: 1 } },
       { g: 'ocin_oc_mejor', conf: 0, nombre: 'con oclusión · la de más supervivientes', resultado: 'dispersas; usa al depredador (32,0 → 14,8)', dens: 0.57, params: { ray_occlusion: 1 } },
       { g: 'ocin_tr', conf: 0, nombre: 'transparente · réplica típica', resultado: 'dispersas; no usa al depredador (16,9 → 16,9)', dens: 0.44, params: { ray_occlusion: 0 } }] },
-  { id: 'oc_masa', titulo: 'Paper 2 · masa asimétrica (presa 2, depredador 6 y 10)', params: { ...RAYS, pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, prey_mass: 2 },
+  { id: 'oc_masa', titulo: 'Paper 2 · piloto de masa asimétrica (presa 2, depredador 6 y 10)', params: { ...RAYS, pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, prey_mass: 2 },
     pregunta: 'Si el depredador es más pesado que la presa, ¿le sirve a la presa el aviso anticipado de sus vecinos?',
-    montaje: 'Como «inercia y visión de 360°», pero con la presa más ágil (masa 2) que el depredador (masa 6, y 10 en curso): la masa de la presa hace valioso el aviso anticipado y la del depredador hace posible escapar con él. Visión de 360° con 24 rayos; 4 réplicas, generación 1200. Casi todas usan al depredador y ninguna forma enjambre. Supervivientes en build/eval: intacta → sin depredador.',
+    montaje: 'Como «inercia y visión de 360°», pero con la presa más ágil (masa 2) que el depredador (masa 6 y 10): la masa de la presa hace valioso el aviso anticipado y la del depredador hace posible escapar con él. Visión de 360° con 24 rayos; 4 réplicas, generación 1200. Casi todas usan al depredador y ninguna forma enjambre. Supervivientes en build/eval: intacta → sin depredador.',
     variantes: [
       { g: 'ocma_d6_oc', conf: 0, nombre: 'depredador masa 6 · con oclusión · réplica típica', resultado: 'dispersas; usa al depredador (38,5 → 19,4)', dens: 0.24, params: { ray_occlusion: 1, pred_mass: 6 } },
       { g: 'ocma_d6_oc_s2', conf: 0, nombre: 'depredador masa 6 · con oclusión · semilla 2', resultado: 'dispersas; usa al depredador (39,1 → 21,9)', dens: 0.1, params: { ray_occlusion: 1, pred_mass: 6 } },
       { g: 'ocma_d6_tr', conf: 0, nombre: 'depredador masa 6 · transparente · réplica típica', resultado: 'dispersas; usa al depredador (40,6 → 22,6)', dens: 0.64, params: { ray_occlusion: 0, pred_mass: 6 } },
       { g: 'ocma_d6_tr_s2', conf: 0, nombre: 'depredador masa 6 · transparente · la de más supervivientes', resultado: 'dispersas; usa al depredador (42,6 → 22,7)', dens: 0.4, params: { ray_occlusion: 0, pred_mass: 6 } },
       { g: 'ocma_d6_tr_s4', conf: 0, nombre: 'depredador masa 6 · transparente · contraste', resultado: 'dispersas; pocas supervivientes y casi no usa al depredador (25,8 → 21,9)', dens: 0.24, params: { ray_occlusion: 0, pred_mass: 6 } },
-      { g: 'ocma_d10_oc', conf: 0, nombre: 'depredador masa 10 · con oclusión · semilla 1 (las demás siguen corriendo)', resultado: 'dispersas; usa al depredador (31,4 → 22,5)', dens: 0.51, params: { ray_occlusion: 1, pred_mass: 10 } }] },
+      { g: 'ocma_d10_oc', conf: 0, nombre: 'depredador masa 10 · con oclusión · semilla 1', resultado: 'dispersas; usa al depredador (31,4 → 22,5)', dens: 0.51, params: { ray_occlusion: 1, pred_mass: 10 } },
+      { g: 'ocma_d10_oc_tip', conf: 0, nombre: 'depredador masa 10 · con oclusión · réplica típica', resultado: '0/4 con enjambre; esta: dispersas, usa al depredador (37,6 → 29,1)', dens: 0.4, params: { ray_occlusion: 1, pred_mass: 10 } },
+      { g: 'ocma_d10_tr', conf: 0, nombre: 'depredador masa 10 · transparente · réplica típica', resultado: '0/4 con enjambre; esta: dispersas, usa al depredador (37,0 → 28,9)', dens: 0.16, params: { ray_occlusion: 0, pred_mass: 10 } }] },
   { id: 'oc_campo', titulo: 'Paper 2 · campo visual: 180°, 335° y 360°', params: { ...RAYS, pred_speed: 1.5, pred_max_turn: 0.1047 },
     pregunta: '¿Crea la oclusión dependencia social cuando el campo visual no deja puntos ciegos propios?',
     montaje: 'Ronda oc_campo (GitHub 48143716587, parcial): campo de 180° (24 rayos), 335° (45), 360° (24) y 360° (48), con oclusión y transparente; depredador a velocidad 1,5 y 6°, sin inercia. 12 réplicas con oclusión y 8 en transparente (335° y 360°), generación 1200. A 360° transparente la presa ve siempre al depredador en su alcance. Resultado: el índice social es ≈ 0 en los cuatro campos. Supervivientes en build/eval: intacta → sin depredador.',
@@ -907,6 +917,67 @@ const EXPERIMENTS = [
       { g: 'occ_f360_tr_usa', conf: 0, nombre: '360° · transparente · usa al depredador', resultado: 'dispersas (21,6 → 12,1)', dens: 0.09, params: { ray_occlusion: 0, ray_fov: 360, ray_n: 24 } },
       { g: 'occ_f360n48_oc', conf: 0, nombre: '360° con 48 rayos · con oclusión · réplica típica', resultado: '0/12 con enjambre; no usa al depredador (14,1 → 15,2)', dens: 0.41, params: { ray_occlusion: 1, ray_fov: 360, ray_n: 48 } },
       { g: 'occ_f360n48_tr', conf: 0, nombre: '360° con 48 rayos · transparente · réplica típica', resultado: '0/8 con enjambre; dispersas (14,8 → 12,8)', dens: 0.59, params: { ray_occlusion: 0, ray_fov: 360, ray_n: 48 } }] },
+  { id: 'oc_masa12', titulo: 'Paper 2 · ronda oc_masa: masa asimétrica con ruido, cuerpo y cambio', params: RAYS,
+    pregunta: '¿Con la presa más ágil que el depredador, alguna variante hace que la oclusión cree dependencia social?',
+    montaje: 'GitHub 48247073515: presa masa 2 y depredador masa 6, visión de 360° con 24 rayos, depredador a velocidad 1,5 y 6°, sin confusión. Variantes: base, ruido (no registra al depredador el 50 % de los pasos), radio visual 6 y canal de cambio; cada una con oclusión y transparente, 12 réplicas, generación 1200. Casi todas usan al depredador, ninguna forma enjambre. Supervivientes en build/eval: intacta → sin depredador (lesión 2); «k/n con enjambre» cuenta réplicas de la población (densidad ≥ 5 en el último 10 % de generaciones).',
+    variantes: [
+      { g: 'ocm12_base_oc', conf: 0, nombre: 'base · con oclusión · réplica típica', resultado: '0/12 con enjambre; esta: dispersas, usa al depredador (30,9 → 20,5)', dens: 0.39, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_occlusion: 1, prey_mass: 2, pred_mass: 6 } },
+      { g: 'ocm12_base_tr', conf: 0, nombre: 'base · transparente · réplica típica', resultado: '0/12 con enjambre; esta: dispersas, usa al depredador (30,4 → 17,2)', dens: 0.23, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_occlusion: 0, prey_mass: 2, pred_mass: 6 } },
+      { g: 'ocm12_ruido_oc', conf: 0, nombre: 'no registra al depredador el 50 % de los pasos · con oclusión · réplica típica', resultado: '0/12 con enjambre; esta: dispersas, no usa al depredador (26,6 → 22,6)', dens: 0.37, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_occlusion: 1, prey_mass: 2, pred_mass: 6, ray_pred_miss: 0.5 } },
+      { g: 'ocm12_ruido_tr', conf: 0, nombre: 'no registra al depredador el 50 % de los pasos · transparente · réplica típica', resultado: '0/12 con enjambre; esta: dispersas, usa al depredador (32,5 → 22,4)', dens: 0.17, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_occlusion: 0, prey_mass: 2, pred_mass: 6, ray_pred_miss: 0.5 } },
+      { g: 'ocm12_cuerpo6_oc', conf: 0, nombre: 'radio visual 6 · con oclusión · réplica típica', resultado: '0/12 con enjambre; esta: dispersas, usa al depredador (33,2 → 23,9)', dens: 0.32, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_occlusion: 1, prey_mass: 2, pred_mass: 6, ray_body: 6 } },
+      { g: 'ocm12_cuerpo6_tr', conf: 0, nombre: 'radio visual 6 · transparente · réplica típica', resultado: '0/12 con enjambre; esta: dispersas, usa al depredador (36,4 → 22,4)', dens: 0.61, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_occlusion: 0, prey_mass: 2, pred_mass: 6, ray_body: 6 } },
+      { g: 'ocm12_delta_oc', conf: 0, nombre: 'canal de cambio · con oclusión · réplica típica', resultado: '0/12 con enjambre; esta: dispersas, usa al depredador (34,4 → 25,8)', dens: 0.34, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_occlusion: 1, prey_mass: 2, pred_mass: 6, ray_delta: 1 } },
+      { g: 'ocm12_delta_tr', conf: 0, nombre: 'canal de cambio · transparente · réplica típica', resultado: '0/12 con enjambre; esta: dispersas, usa al depredador (43,1 → 25,0)', dens: 0.33, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_occlusion: 0, prey_mass: 2, pred_mass: 6, ray_delta: 1 } },
+      { g: 'ocm12_base_oc_mejor', conf: 0, nombre: 'base · con oclusión · la de más supervivientes', resultado: 'esta: dispersas, usa al depredador (39,0 → 18,9)', dens: 0.74, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_occlusion: 1, prey_mass: 2, pred_mass: 6 } },
+      { g: 'ocm12_delta_tr_mejor', conf: 0, nombre: 'canal de cambio · transparente · la de más supervivientes', resultado: 'esta: dispersas, usa al depredador (44,5 → 23,1)', dens: 0.17, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_occlusion: 0, prey_mass: 2, pred_mass: 6, ray_delta: 1 } }] },
+  { id: 'oc_opacidad', titulo: 'Paper 2 · opacidad del grupo y 100 presas', params: RAYS,
+    pregunta: '¿Más oclusión (cuerpos visuales más grandes o más presas) crea dependencia social?',
+    montaje: 'Ronda oc_* (GitHub 48143716587): visión de 360° con 24 rayos, depredador a velocidad 1,5 y 6°, sin confusión ni inercia. Radio visual de las presas 4 u 8 (la captura sigue a radio 2) y 100 presas; con oclusión y transparente, 12 réplicas, generación 1200. Supervivientes en build/eval: intacta → sin depredador (lesión 2); «k/n con enjambre» cuenta réplicas de la población (densidad ≥ 5 en el último 10 % de generaciones).',
+    variantes: [
+      { g: 'ocop_cuerpo4_oc', conf: 0, nombre: 'radio visual 4 · con oclusión · réplica típica', resultado: '0/12 con enjambre; esta: agrupamiento débil, no usa al depredador (18,5 → 19,1)', dens: 3.42, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_body: 4, ray_occlusion: 1 } },
+      { g: 'ocop_cuerpo4_tr', conf: 0, nombre: 'radio visual 4 · transparente · réplica típica', resultado: '0/12 con enjambre; esta: dispersas, no usa al depredador (17,0 → 15,4)', dens: 0.32, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_body: 4, ray_occlusion: 0 } },
+      { g: 'ocop_cuerpo8_oc', conf: 0, nombre: 'radio visual 8 · con oclusión · réplica típica', resultado: '0/12 con enjambre; esta: dispersas, no usa al depredador (14,7 → 13,3)', dens: 0.31, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_body: 8, ray_occlusion: 1 } },
+      { g: 'ocop_cuerpo8_tr', conf: 0, nombre: 'radio visual 8 · transparente · réplica típica', resultado: '0/12 con enjambre; esta: dispersas, no usa al depredador (15,2 → 14,8)', dens: 0.33, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_body: 8, ray_occlusion: 0 } },
+      { g: 'ocop_n100_oc', conf: 0, nombre: '100 presas · con oclusión · réplica típica', resultado: '2/12 con enjambre; esta: dispersas, no usa al depredador (48,9 → 47,4)', dens: 0.94, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, init_prey: 100, ray_occlusion: 1 } },
+      { g: 'ocop_n100_tr', conf: 0, nombre: '100 presas · transparente · réplica típica', resultado: '0/12 con enjambre; esta: dispersas, usa al depredador (52,5 → 46,0)', dens: 0.96, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, init_prey: 100, ray_occlusion: 0 } }] },
+  { id: 'oc_ataque', titulo: 'Paper 2 · depredador que llega desde fuera', params: RAYS,
+    pregunta: '¿Cambia algo si el depredador nace lejos del grupo y llega desde fuera?',
+    montaje: 'Ronda oc_*: el depredador nace en la esquina del toro, lejos del cuadrado central de las presas, a velocidad 1,5 o 2. Visión de 360° con 24 rayos, sin confusión; 12 réplicas, generación 1200. A velocidad 2 es la única condición sin confusión con enjambres (4/12 con oclusión, 8/12 transparente). Supervivientes en build/eval: intacta → sin depredador (lesión 2); «k/n con enjambre» cuenta réplicas de la población (densidad ≥ 5 en el último 10 % de generaciones).',
+    variantes: [
+      { g: 'ocat_fuera_v15_oc', conf: 0, nombre: 'desde la esquina, velocidad 1,5 · con oclusión · réplica típica', resultado: '0/12 con enjambre; esta: dispersas, no usa al depredador (14,3 → 15,2)', dens: 0.54, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, pred_spawn_out: 1, ray_occlusion: 1 } },
+      { g: 'ocat_fuera_v15_tr', conf: 0, nombre: 'desde la esquina, velocidad 1,5 · transparente · réplica típica', resultado: '1/12 con enjambre; esta: agrupamiento débil, no usa al depredador (14,1 → 15,3)', dens: 2.1, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, pred_spawn_out: 1, ray_occlusion: 0 } },
+      { g: 'ocat_fuera_v2_oc', conf: 0, nombre: 'desde la esquina, velocidad 2 · con oclusión · réplica típica', resultado: '4/12 con enjambre; esta: enjambre, no usa al depredador (20,9 → 19,6)', dens: 7.93, params: { pred_speed: 2, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, pred_spawn_out: 1, ray_occlusion: 1 } },
+      { g: 'ocat_fuera_v2_tr', conf: 0, nombre: 'desde la esquina, velocidad 2 · transparente · réplica típica', resultado: '8/12 con enjambre; esta: enjambre, no usa al depredador (21,2 → 20,4)', dens: 6.46, params: { pred_speed: 2, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, pred_spawn_out: 1, ray_occlusion: 0 } },
+      { g: 'ocat_fuera_v2_tr_enj', conf: 0, nombre: 'desde la esquina, velocidad 2 · transparente · el enjambre más denso', resultado: 'esta: enjambre, no usa al depredador (22,8 → 20,4)', dens: 11.74, params: { pred_speed: 2, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, pred_spawn_out: 1, ray_occlusion: 0 } }] },
+  { id: 'oc_sobresalto', titulo: 'Paper 2 · canal de cambio y arranque rápido', params: RAYS,
+    pregunta: '¿Ayuda ver cómo cambia cada rayo (detector de movimiento) o poder arrancar de golpe?',
+    montaje: 'Ronda oc_*: canal de cambio por rayo (diferencia con el paso anterior), arranque rápido (×2 durante 5 pasos, recarga 50) o ambos. Visión de 360° con 24 rayos, depredador a velocidad 1,5 y 6°, sin confusión; 12 réplicas, generación 1200. Supervivientes en build/eval: intacta → sin depredador (lesión 2); «k/n con enjambre» cuenta réplicas de la población (densidad ≥ 5 en el último 10 % de generaciones).',
+    variantes: [
+      { g: 'ocsb_delta_oc', conf: 0, nombre: 'canal de cambio · con oclusión · réplica típica', resultado: '0/12 con enjambre; esta: dispersas, no usa al depredador (15,1 → 12,8)', dens: 0.46, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_delta: 1, ray_occlusion: 1 } },
+      { g: 'ocsb_delta_tr', conf: 0, nombre: 'canal de cambio · transparente · réplica típica', resultado: '0/12 con enjambre; esta: dispersas, no usa al depredador (16,4 → 14,1)', dens: 0.39, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_delta: 1, ray_occlusion: 0 } },
+      { g: 'ocsb_arranque_oc', conf: 0, nombre: 'arranque rápido · con oclusión · réplica típica', resultado: '0/12 con enjambre; esta: dispersas, no usa al depredador (17,7 → 15,9)', dens: 0.34, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, prey_burst: 2, ray_occlusion: 1 } },
+      { g: 'ocsb_arranque_tr', conf: 0, nombre: 'arranque rápido · transparente · réplica típica', resultado: '0/12 con enjambre; esta: dispersas, no usa al depredador (19,7 → 16,1)', dens: 0.35, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, prey_burst: 2, ray_occlusion: 0 } },
+      { g: 'ocsb_delta_arranque_oc', conf: 0, nombre: 'canal de cambio y arranque · con oclusión · réplica típica', resultado: '0/12 con enjambre; esta: dispersas, no usa al depredador (16,8 → 16,1)', dens: 0.38, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_delta: 1, prey_burst: 2, ray_occlusion: 1 } },
+      { g: 'ocsb_delta_arranque_tr', conf: 0, nombre: 'canal de cambio y arranque · transparente · réplica típica', resultado: '0/12 con enjambre; esta: dispersas, no usa al depredador (18,6 → 14,6)', dens: 0.41, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_delta: 1, prey_burst: 2, ray_occlusion: 0 } }] },
+  { id: 'oc_ruido', titulo: 'Paper 2 · ruido en la detección del depredador', params: RAYS,
+    pregunta: 'Si la presa a veces no registra al depredador o ve uno fantasma, ¿confía más en sus vecinos?',
+    montaje: 'Ronda oc_*: no registra al depredador el 30 % de los pasos y ve un depredador fantasma el 2 %. Visión de 360° con 24 rayos, depredador a velocidad 1,5 y 6°, sin confusión; 12 réplicas, generación 1200. Supervivientes en build/eval: intacta → sin depredador (lesión 2); «k/n con enjambre» cuenta réplicas de la población (densidad ≥ 5 en el último 10 % de generaciones).',
+    variantes: [
+      { g: 'ocru_ruido_oc', conf: 0, nombre: 'ruido en la detección · con oclusión · réplica típica', resultado: '0/12 con enjambre; esta: dispersas, no usa al depredador (16,6 → 14,8)', dens: 0.51, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_pred_miss: 0.3, ray_pred_false: 0.02, ray_occlusion: 1 } },
+      { g: 'ocru_ruido_tr', conf: 0, nombre: 'ruido en la detección · transparente · réplica típica', resultado: '0/12 con enjambre; esta: dispersas, no usa al depredador (13,7 → 13,6)', dens: 0.47, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_pred_miss: 0.3, ray_pred_false: 0.02, ray_occlusion: 0 } }] },
+  { id: 'oc_heading', titulo: 'Paper 2 · la presa ve hacia dónde mira cada vecino', params: RAYS,
+    pregunta: 'Si la presa ve la postura de sus vecinos (hacia dónde miran), ¿la usa para seguir al grupo o para enterarse del depredador?',
+    montaje: 'GitHub 48396183477 y 48450196485: canal de rumbo (ray_heading), por sector la cercanía por el coseno y el seno del rumbo relativo del congénere visible, respetando la oclusión. Con confusión, presa masa 2 y depredador masa 6, visión de 360° con 24 rayos, depredador a velocidad 1,5 (y 3); 8 réplicas, generación 1200. El trazo ámbar en cada rayo azul es el rumbo del vecino. Elige la lesión «sin el canal de rumbo» para quitárselo. Supervivientes en build/eval: intacta → sin depredador (lesión 2); «k/n con enjambre» cuenta réplicas de la población (densidad ≥ 5 en el último 10 % de generaciones).',
+    variantes: [
+      { g: 'ochd_hd_oc', conf: 1, nombre: 'con canal de rumbo · con oclusión · réplica típica', resultado: '6/8 con enjambre; esta: enjambre, no usa al depredador (40,4 → 41,6); sin canal de rumbo, densidad 3,7', dens: 10.22, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_occlusion: 1, prey_mass: 2, pred_mass: 6, ray_heading: 1 } },
+      { g: 'ochd_hd_tr', conf: 1, nombre: 'con canal de rumbo · transparente · réplica típica', resultado: '4/8 con enjambre; esta: enjambre, no usa al depredador (35,6 → 36,1); sin canal de rumbo, densidad 8,0', dens: 7.74, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_occlusion: 0, prey_mass: 2, pred_mass: 6, ray_heading: 1 } },
+      { g: 'ochd_sin_oc', conf: 1, nombre: 'sin canal de rumbo · con oclusión · réplica típica', resultado: '6/8 con enjambre; esta: enjambre, no usa al depredador (39,1 → 37,5)', dens: 9.43, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_occlusion: 1, prey_mass: 2, pred_mass: 6 } },
+      { g: 'ochd_sin_tr', conf: 1, nombre: 'sin canal de rumbo · transparente · réplica típica', resultado: '6/8 con enjambre; esta: enjambre, no usa al depredador (38,0 → 38,4)', dens: 10.48, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_occlusion: 0, prey_mass: 2, pred_mass: 6 } },
+      { g: 'ochd_hd_v3_oc', conf: 1, nombre: 'canal de rumbo, depredador a velocidad 3 · con oclusión · réplica típica', resultado: '7/8 con enjambre; esta: enjambre, no usa al depredador (41,0 → 41,2); sin canal de rumbo, densidad 8,9', dens: 9.93, params: { pred_speed: 3, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_occlusion: 1, prey_mass: 2, pred_mass: 6, ray_heading: 1 } },
+      { g: 'ochd_hd_v3_tr', conf: 1, nombre: 'canal de rumbo, depredador a velocidad 3 · transparente · réplica típica', resultado: '7/8 con enjambre; esta: enjambre, no usa al depredador (42,4 → 41,0); sin canal de rumbo, densidad 6,8', dens: 8.33, params: { pred_speed: 3, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_occlusion: 0, prey_mass: 2, pred_mass: 6, ray_heading: 1 } },
+      { g: 'ochd_hd_tr_rumbo', conf: 1, nombre: 'con canal de rumbo · transparente · usa el rumbo para la cohesión', resultado: 'esta: enjambre, no usa al depredador (42,6 → 43,1); sin canal de rumbo, densidad 4,0', dens: 16.62, params: { pred_speed: 1.5, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_occlusion: 0, prey_mass: 2, pred_mass: 6, ray_heading: 1 } },
+      { g: 'ochd_hd_v3_oc_denso', conf: 1, nombre: 'canal de rumbo, velocidad 3 · con oclusión · la más densa', resultado: 'esta: enjambre, no usa al depredador (42,2 → 43,7); sin canal de rumbo, densidad 10,5', dens: 14.74, params: { pred_speed: 3, pred_max_turn: 0.1047, ray_fov: 360, ray_n: 24, ray_occlusion: 1, prey_mass: 2, pred_mass: 6, ray_heading: 1 } }] },
   { id: 'antiguos', titulo: 'Modelos iniciales (boids y red de 16 entradas)',
     pregunta: 'Primeras versiones del modelo, antes de las retinas completas de Olson.',
     montaje: 'Presa boids con los genes medios evolucionados (cohesión, alineación, separación, huida) o presa con red neural de entradas procesadas frente a un depredador con retina.',
@@ -997,7 +1068,7 @@ const predCtrl = P => P.pred_controller || P.controller;
 const predRetina = P => predCtrl(P) === 'retina' || (predCtrl(P) === 'neural' && +P.pred_retina === 1);
 function describe(P, st) {
   const pc = predCtrl(P), rays = P.controller === 'rays', RL = rays ? raysLayout(P) : null;
-  const presa = rays ? `red recurrente con ${RL.N} rayos (cercanía del congénere y del depredador más próximos por sector${RL.DL ? ', más su cambio respecto al paso anterior' : ''}) y ${RL.NH} ocultas`
+  const presa = rays ? `red recurrente con ${RL.N} rayos (cercanía del congénere y del depredador más próximos por sector${RL.DL ? ', más su cambio respecto al paso anterior' : ''}${RL.HD ? ', y hacia dónde mira el congénere visible' : ''}) y ${RL.NH} ocultas`
               : P.controller === 'retina' ? 'red con retina de Olson (12 sectores de congéneres + 12 de depredador)'
               : P.controller === 'neural' ? 'red de 16 entradas procesadas' : 'boids (reglas fijas con genes evolucionados)';
   const mov = +P.prey_stop ? 'puede pararse en seco' : +P.prey_accel ? `acelera o frena (${Math.round(P.prey_accel*100)} % por paso)` : 'velocidad constante';
@@ -1054,14 +1125,15 @@ async function loadBrains(name) {
 // Lesiones de la presa "rays" (como en build/eval): se aplican al evaluar, no cambian el genoma
 const LESIONS = { l1: ['ray_lesion', 1, 'sin congéneres'], l2: ['ray_lesion', 2, 'sin depredador'],
   n1: ['ray_lesion_near', 1, 'sin congéneres con el depredador cerca y oculto'], n2: ['ray_lesion_near', 2, 'sin congéneres con el depredador cerca y visto'],
-  l4: ['ray_lesion', 4, 'sin el canal de cambio de congéneres'] };
+  l4: ['ray_lesion', 4, 'sin el canal de cambio de congéneres'], l16: ['ray_lesion', 16, 'sin el canal de rumbo de los vecinos'] };
 const lesionOn = () => CUR && CUR.P && CUR.P.controller === 'rays' && LESIONS[$('lesion').value] ? LESIONS[$('lesion').value] : null;
 const lesionText = () => { const l = lesionOn(); return l ? l[2] : ''; };
 function syncLesionField() {
   const rays = !!(CUR && CUR.P && CUR.P.controller === 'rays');
   $('lesionField').hidden = !rays;
   $('lesion').querySelector('option[value="l4"]').hidden = !(rays && +CUR.P.ray_delta);
-  if (!rays || ($('lesion').value === 'l4' && !+CUR.P.ray_delta)) $('lesion').value = '';
+  $('lesion').querySelector('option[value="l16"]').hidden = !(rays && +CUR.P.ray_heading);
+  if (!rays || ($('lesion').value === 'l4' && !+CUR.P.ray_delta) || ($('lesion').value === 'l16' && !+CUR.P.ray_heading)) $('lesion').value = '';
 }
 let brainKey = null;
 let worldReady = false;

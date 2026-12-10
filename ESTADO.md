@@ -201,6 +201,16 @@ gh run download <id> -D runs/gh_x/<id> -n resultados      # el artefacto "result
       - `oc_masa` (`oclusion_masa_asim`): con el depredador de masa 6, las típicas s3 (oclusión y transparente), oclusión s2, transparente s2 y el contraste transparente s4. Con masa 10, solo oclusión s1, porque las demás semillas seguían corriendo. Prefijo `ocma_`.
       - En `oc_inercia`, la réplica de más supervivientes: m4_oc s1, 32,0 → 14,8.
       - Las etiquetas dan las supervivientes en `build/eval`: intacta → sin depredador (`ray_lesion 2`).
+    - **Agregados (2026-12-09, segunda tanda, a pedido de la sesión del motor):** el visor reconoce `ray_heading`: 97 entradas y 1050 pesos con 24 sectores; el rumbo de cada vecino visible se dibuja como un trazo ámbar sobre su rayo, y hay una lesión «sin el canal de rumbo» (`ray_lesion 16`).
+      - Piloto de masa asimétrica: con el depredador de masa 10, las típicas con oclusión (s3) y transparente (s1).
+      - `oc_masa12`: ronda oc_masa, GitHub 48247073515. Las típicas de las 8 condiciones, más base_oc s4 y delta_tr s11, las de más supervivientes.
+      - Resto de la ronda `oc_*`, con la típica de cada condición:
+        - `oc_opacidad`, más n100;
+        - `oc_ataque`, más el enjambre más denso de fuera_v2_tr (s10);
+        - `oc_sobresalto`;
+        - `oc_ruido`.
+      - `oc_heading`: GitHub 48396183477 y 48450196485. Las típicas de las 6 condiciones, más hd_tr s1 (usa el rumbo para la cohesión) y hd_v3_oc s2 (la más densa); hd_oc s7 ya es la típica.
+      - Prefijos: `ocm12_`, `ocop_`, `ocat_`, `ocsb_`, `ocru_`, `ochd_`. La típica es la mediana de densidad en `build/eval`.
 
 ## 8. Trampas conocidas
 
