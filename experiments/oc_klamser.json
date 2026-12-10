@@ -1,8 +1,8 @@
 {
   "name": "oc_klamser",
-  "_nota": "Piloto local del paper 2, diseño estilo Klamser y Romanczuk 2021: la huida es un reflejo fijo (prey_reflex 40: si la presa ve al depredador a < 40, gira alejándose y arranca con prey_burst 2) y moverse cuesta (prey_speed_cost 0,2 × v² por presa y paso), así que la presa navega lenta y el arranque es un sobresalto visible. La red ve cercanía, rumbo y velocidad de cada vecino (ray_heading 2, 12 sectores) y decide cómo responder a ellos. Confusión + masa asimétrica (2/6) para tener grupos; 360°, depredador a 1,5 y 6°. Medida: lesión fina, ray_lesion 16 y prueba de invasión (regla 3: copiar el sobresalto del vecino cuando no se ve al depredador).",
+  "_nota": "Piloto del paper 2 (GitHub), diseño estilo Klamser y Romanczuk 2021: la huida es un reflejo fijo (prey_reflex 40: si la presa ve al depredador a < 40, gira alejándose y arranca con prey_burst 2) y moverse cuesta (prey_speed_cost 0,2 × v² por presa y paso), así que la presa navega lenta y el arranque es un sobresalto visible. La red ve cercanía, rumbo y velocidad de cada vecino (ray_heading 2, 12 sectores) y decide cómo responder a ellos. Confusión + masa asimétrica (2/6) para tener grupos; 360°, depredador a 1,5 y 6°. Medida: lesión fina, ray_lesion 16 y prueba de invasión (regla 3: copiar el sobresalto del vecino cuando no se ve al depredador).",
   "config": "configs/olson.cfg",
-  "replicates": 4,
+  "replicates": 12,
   "gens": 1200,
   "pop": 60,
   "first_seed": 1,
