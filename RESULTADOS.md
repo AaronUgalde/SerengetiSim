@@ -545,3 +545,7 @@ Parámetros nuevos del motor (solo para evaluar, apagados por defecto; regresió
 ### En curso: piloto `oc_klamser` (GitHub 48486211985, lanzado el 2026-12-10 06:17 UTC)
 
 Huida fija (`prey_reflex` 40 + arranque 2×) y costo de velocidad (0,2·v²); la red decide la respuesta a los vecinos (ve cercanía, rumbo y velocidad). Confusión + masa 2/6, 360°, 12 sectores; con oclusión y transparente, 12 réplicas × 1200 gen.
+
+### En curso: ronda `oc_klamser_var` (GitHub 48486595414, lanzada el 2026-12-10 06:20 UTC)
+
+Nueve variantes del diseño estilo Klamser × oclusión/transparente, 12 réplicas × 1200 gen. (54 trabajos): 100 presas, sin confusión, reflejo a 25 y 60, sin costo de velocidad, depredador desde fuera, depredador a velocidad 2, sin canal de velocidad y solo cercanía.
