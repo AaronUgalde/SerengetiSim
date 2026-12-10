@@ -41,13 +41,21 @@ struct Params {
     // Extensiones del paper 2 (informe research_notes/informacion_social_oclusion.md §9); todas apagadas por defecto.
     double ray_fov = 0;           // > 0: campo visual de la presa "rays" en grados (360 = panorámico); 0 = el del genoma (180°)
     double ray_body = 0;          // > 0: radio visual de la presa para los rayos (opacidad del grupo); no cambia la captura
+    // Diseño "estilo Klamser" (paper 2): huida fija y costo de velocidad; lo que evoluciona es la respuesta a los vecinos.
+    double prey_reflex = 0;       // > 0: reflejo fijo de la presa "rays": si ve al depredador (tras oclusión y alcance) a menos
+                                  // de esta distancia, gira a tope alejándose, va a tope y dispara el arranque (prey_burst)
+    double prey_speed_cost = 0;   // > 0: el fitness de la presa resta esto × (velocidad/velocidad máxima)² por presa viva y paso
     // Prueba de invasión (solo para evaluar): una fracción de las presas son mutantes con una regla social puesta a mano.
     double inv_frac = 0;          // > 0: fracción de presas mutantes (las primeras en nacer)
     int inv_rule = 1;             // 0 = mutantes sin regla (control); 1 = copian el giro del vecino visible que más giró en el
-                                  // paso anterior si supera inv_thresh; 2 = igual, pero solo si ellas mismas no ven al depredador
+                                  // paso anterior si supera inv_thresh; 2 = igual, pero solo si ellas mismas no ven al depredador;
+                                  // 3 = si no ven al depredador y un vecino visible va a más de inv_speed (sobresalto), arrancan
+                                  // (prey_burst) y giran hacia el rumbo de ese vecino
+    double inv_speed = 1.3;       // velocidad relativa del vecino (velocidad/máxima) que cuenta como sobresalto (regla 3)
     double inv_thresh = 0.08;     // giro mínimo del vecino (rad/paso) que dispara la copia
     int ray_heading = 0;          // 1 = la presa "rays" ve además hacia dónde mira el congénere de cada sector: cercanía·cos y
-                                  // cercanía·sin de su rumbo relativo al propio (postura visible, respeta la oclusión)
+                                  // cercanía·sin de su rumbo relativo al propio (postura visible, respeta la oclusión);
+                                  // 2 = además cercanía·(velocidad/máxima) del congénere (se ve su arranque)
     int ray_delta = 0;            // 1 = la presa "rays" recibe además el cambio de cercanía por sector respecto al paso anterior
     double ray_pred_miss = 0;     // probabilidad por paso de no registrar al depredador (falso negativo, todas las entradas)
     double ray_pred_false = 0;    // probabilidad por paso de un depredador fantasma en un sector al azar (falsa alarma)

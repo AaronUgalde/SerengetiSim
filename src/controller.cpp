@@ -243,7 +243,7 @@ class RaysController : public Controller {
 public:
     explicit RaysController(const Params& P)
         : N(std::clamp(P.ray_n, 1, Perception::RAYMAX)), NH(std::max(1, P.ray_nh)), DL(P.ray_delta != 0),
-          HD(P.ray_heading != 0), HO(1 + (DL ? 4 : 2) * N), NI(HO + (HD ? 2 * N : 0)), NO(P.prey_burst > 0 ? 3 : 2),
+          HD(P.ray_heading != 0), SP(P.ray_heading >= 2), HO(1 + (DL ? 4 : 2) * N), NI(HO + (HD ? (SP ? 3 : 2) * N : 0)), NO(P.prey_burst > 0 ? 3 : 2),
           W_IH(0), W_HH(W_IH + NI * NH), W_HO(W_HH + NH * NH), W_IO(W_HO + NH * NO), NW(W_IO + NI * NO),
           accel((float)P.prey_accel) {}
     const char* name() const override { return "rays"; }
@@ -284,6 +284,7 @@ public:
             for (int s = 0; s < N; s++) {
                 in[HO + s] = in[1 + s] * p.ray_kin_hc[s];
                 in[HO + N + s] = in[1 + s] * p.ray_kin_hs[s];
+                if (SP) in[HO + 2 * N + s] = in[1 + s] * p.ray_kin_sp[s];
             }
         if (DL) {
             if (a.rprev.size() != (size_t)(2 * N)) a.rprev.assign(2 * N, 0.f);
@@ -295,7 +296,7 @@ public:
         // lesiones (al evaluar): después de guardar el paso anterior, para que el canal de cambio no las note al quitarlas
         for (int s = 0; s < N; s++) {
             if (P.ray_lesion & 1) { in[1 + s] = 0; if (DL) in[1 + 2 * N + s] = 0; }
-            if (HD && (P.ray_lesion & 17)) in[HO + s] = in[HO + N + s] = 0;  // 16 = solo el canal de rumbo
+            if (HD && (P.ray_lesion & 17)) { in[HO + s] = in[HO + N + s] = 0; if (SP) in[HO + 2 * N + s] = 0; }  // 16 = solo rumbo y velocidad
             if (P.ray_lesion & 2) { in[1 + N + s] = 0; if (DL) in[1 + 3 * N + s] = 0; }
             if (DL && (P.ray_lesion & 4)) in[1 + 2 * N + s] = 0;
             if (DL && (P.ray_lesion & 8)) in[1 + 3 * N + s] = 0;
@@ -306,7 +307,7 @@ public:
                 for (int s = 0; s < N; s++) {
                     in[1 + s] = 0;
                     if (DL) in[1 + 2 * N + s] = 0;
-                    if (HD) in[HO + s] = in[HO + N + s] = 0;
+                    if (HD) { in[HO + s] = in[HO + N + s] = 0; if (SP) in[HO + 2 * N + s] = 0; }
                 }
         }
         const auto& w = a.g.w;
@@ -343,7 +344,7 @@ public:
     }
 
     const int N, NH;
-    const bool DL, HD;
+    const bool DL, HD, SP;
     const int HO, NI, NO, W_IH, W_HH, W_HO, W_IO, NW;
     const float accel;
 };

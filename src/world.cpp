@@ -210,7 +210,12 @@ void World::perceive(int i, Perception& p) {
                 p.ray_kin_hc[s] = o.hx * a.hx + o.hy * a.hy;
                 p.ray_kin_hs[s] = a.hx * o.hy - a.hy * o.hx;
                 p.ray_kin_dh[s] = o.dh;
-            } else p.ray_kin_hc[s] = p.ray_kin_hs[s] = p.ray_kin_dh[s] = 0;
+                p.ray_kin_sp[s] = o.speed / o.g.b[G_SPEED];
+            } else p.ray_kin_hc[s] = p.ray_kin_hs[s] = p.ray_kin_dh[s] = p.ray_kin_sp[s] = 0;
+            if (p.ray_pred[s] < pred_R && p.ray_pred[s] < p.ray_pred_d) {
+                p.ray_pred_d = p.ray_pred[s];
+                p.ray_pred_ang = -half + (s + 0.5f) * ray_w;
+            }
         }
         // bits para el visor y las métricas: sector con congénere / con depredador
         p.retina = p.retina_kin = 0;
@@ -278,7 +283,27 @@ void World::step() {
             const int RN = std::clamp(P.ray_n, 1, Perception::RAYMAX);
             float best = 0;
             for (int s = 0; s < RN; s++) if (std::fabs(p.ray_kin_dh[s]) > std::fabs(best)) best = p.ray_kin_dh[s];
-            if (std::fabs(best) > P.inv_thresh) actions[i].turn = std::clamp(best / (float)P.max_turn, -1.f, 1.f);
+            if (P.inv_rule <= 2 && std::fabs(best) > P.inv_thresh)
+                actions[i].turn = std::clamp(best / (float)P.max_turn, -1.f, 1.f);
+            if (P.inv_rule == 3) {
+                // sobresalto del vecino: arrancar y girar hacia su rumbo
+                int bs = -1;
+                for (int s = 0; s < RN; s++)
+                    if (p.ray_kin_sp[s] > P.inv_speed && (bs < 0 || p.ray_kin_sp[s] > p.ray_kin_sp[bs])) bs = s;
+                if (bs >= 0) {
+                    actions[i].turn = std::clamp(std::atan2(p.ray_kin_hs[bs], p.ray_kin_hc[bs]) / (float)P.max_turn, -1.f, 1.f);
+                    actions[i].throttle = 1.f;
+                    a.vfrac = 1.f;
+                    actions[i].burst = true;
+                }
+            }
+        }
+        if (P.prey_reflex > 0 && rays && a.kind == PREY && p.ray_pred_d < P.prey_reflex) {
+            // reflejo fijo de huida: girar alejándose del depredador visible, a tope y con arranque
+            actions[i].turn = p.ray_pred_ang > 0 ? -1.f : 1.f;
+            actions[i].throttle = 1.f;
+            a.vfrac = 1.f;
+            actions[i].burst = true;
         }
         if (P.pred_const && a.kind == PRED) { actions[i].throttle = 1.f; actions[i].attack = true; }
     }

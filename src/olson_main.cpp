@@ -63,7 +63,7 @@ Eval evaluate(const Params& base, const Genome& prey, const Genome& pred, long s
     for (int t = 0; t < ticks; t++) {
         w.step();
         int A = 0, still = 0, nw = 0;
-        double sp = 0;
+        double sp = 0, sp2 = 0;
         for (auto& a : w.agents) {
             if (a.kind != PREY) continue;
             A++;
@@ -71,10 +71,11 @@ Eval evaluate(const Params& base, const Genome& prey, const Genome& pred, long s
             if (P.walls) nw += std::min(std::min(a.x, L - a.x), std::min(a.y, L - a.y)) < 10.f;
             double v = a.speed / a.g.b[G_SPEED];
             sp += v;
+            sp2 += v * v;
             if (a.retina_kin) { e.sp_group += v; e.n_group++; } else { e.sp_alone += v; e.n_alone++; }
         }
         if (A) { e.still += (double)still / A; e.speed += sp / A; e.wall += (double)nw / A; }
-        e.prey_fit += A;
+        e.prey_fit += P.prey_speed_cost > 0 ? std::max(0.0, A - P.prey_speed_cost * sp2) : A;  // la ruleta no admite negativos
         e.pred_fit += S - A;
         if (t % 20 == 0 && A > 1) {
             std::vector<const Agent*> pr;
