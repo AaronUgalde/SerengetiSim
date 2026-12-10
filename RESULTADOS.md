@@ -546,6 +546,31 @@ Parámetros nuevos del motor (solo para evaluar, apagados por defecto; regresió
 
 Huida fija (`prey_reflex` 40 + arranque 2×) y costo de velocidad (0,2·v²); la red decide la respuesta a los vecinos (ve cercanía, rumbo y velocidad). Confusión + masa 2/6, 360°, 12 sectores; con oclusión y transparente, 12 réplicas × 1200 gen.
 
-### En curso: ronda `oc_klamser_var` (GitHub 48486595414, lanzada el 2026-12-10 06:20 UTC)
+### 2026-12-10 · Diseño estilo Klamser (`oc_klamser` y `oc_klamser_var`): sin información social
 
-Nueve variantes del diseño estilo Klamser × oclusión/transparente, 12 réplicas × 1200 gen. (54 trabajos): 100 presas, sin confusión, reflejo a 25 y 60, sin costo de velocidad, depredador desde fuera, depredador a velocidad 2, sin canal de velocidad y solo cercanía.
+**Pregunta:** si se le da a la presa una huida fija (reflejo a distancia d del depredador visto), un costo de velocidad y la velocidad del vecino como entrada, ¿evoluciona la copia de los sobresaltos de los vecinos cuando la oclusión esconde al depredador?
+
+**Corridas:** `oc_klamser` (GitHub 48486211985 + etapa 2 48537418641) y `oc_klamser_var` (48486595414 + etapa 2 48580815147). 12 réplicas × 1200 gen. por condición; `n100` aún incompleta (4/12 por condición).
+
+| condición | enjambres | superv. intacta | near1 | les2 | réplicas que usan al depredador (les2 > 3) | índice social | fracción cerca-oculto |
+|---|---|---|---|---|---|---|---|
+| k_oc | 0/12 | 35,7 | 36,2 | 35,8 | 0 | +0,04° | 0,31 |
+| k_tr | 0/12 | 35,6 | 35,4 | 35,5 | 0 | −0,45° | 0 |
+| costo0_oc / _tr | 0/12 · 1/12 | 36,4 · 37,3 | 36,1 · 37,4 | 36,0 · 37,5 | 0 · 0 | +0,06 · +0,81 | 0,39 · 0 |
+| fuera_oc / _tr | 0 · 0 | 36,5 · 36,4 | 36,3 · 36,2 | 36,2 · 36,1 | 1 · 0 | +0,02 · −0,01 | 0,33 · 0 |
+| r25_oc / _tr | 0 · 0 | 35,4 · 37,5 | 35,7 · 37,5 | 35,4 · 37,1 | 1 · 1 | +0,11 · −1,42 | 0,34 · 0 |
+| r60_oc / _tr | 0 · 0 | 37,3 · 36,2 | 37,0 · 36,1 | 37,3 · 35,9 | 0 · 0 | −0,03 · +0,17 | 0,34 · 0 |
+| rumbo_oc / _tr | 0 · 0 | 35,6 · 35,5 | 35,4 · 35,6 | 35,6 · 36,3 | 0 · 0 | 0,00 · −0,48 | 0,29 · 0 |
+| sinconf_oc / _tr | 0 · 0 | 30,6 · 31,1 | 30,2 · 31,3 | 29,9 · 31,0 | 0 · 0 | +0,07 · +0,55 | 0,28 · 0 |
+| solodist_oc / _tr | 0 · 0 | 36,3 · 35,9 | 36,6 · 35,9 | 36,2 · 36,4 | 0 · 0 | −0,02 · −0,23 | 0,34 · 0 |
+| v2_oc / _tr | 0 · 0 | 31,0 · 32,4 | 31,4 · 32,5 | 32,0 · 31,6 | 0 · 0 | 0,00 · +0,26 | 0,39 · 0 |
+| n100_oc / _tr (4/12) | 0/4 · 0/4 | superv. 86,1 · 86,8 | — | — | — | — | — |
+
+**Invasión regla 3** (20 % de mutantes que copian al vecino que arranca, `inv_speed` 1,3, cuando no ven al depredador; 200 rep. por semilla; `runs/oc_klamser_invasion_200.txt`): ventaja de la mutante oc −0,3 pp (control regla 0: −0,7) y tr −1,5 pp (control −0,2). Respecto al control: oc +0,35 pp, tr −1,4 pp; oc−tr +1,2 pp, p_perm 0,17. Con 50 rep. el efecto parecía mayor (oc +1,3, tr −2,0): otra vez se encogió al subir las repeticiones.
+
+**Interpretación:**
+- **Seguro:** el reflejo fijo sustituye la percepción aprendida del depredador: `les2` no cambia nada en 216 semillas, así que la red no usa el canal del depredador; y sin presión para detectar tampoco hay presión para avisar. Además desaparecen los enjambres que la confusión producía en `oc_heading`.
+- **Seguro:** ninguna de las 8 variantes (tamaño de reflejo, costo, ataque desde fuera, depredador rápido, canales) cambia esto.
+- **Tentativo:** la dirección oc > tr en la invasión se repite en dos pruebas (oc_masa regla 2, oc_klamser regla 3), siempre pequeña y no significativa; la copia social casi no paga porque la información propia casi siempre basta (el depredador oculto y cercano rara vez es el que mata).
+- **Siguiente idea:** hacer que la detección propia falle de forma independiente por presa y más con la distancia (P(ver) decreciente con d), en vez de dar la huida hecha.
+
