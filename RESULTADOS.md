@@ -541,3 +541,7 @@ Parámetros nuevos del motor (solo para evaluar, apagados por defecto; regresió
 3. **Hay heterogeneidad:** en tres réplicas con oclusión (s7, s10, s12) la ventaja es de +5 a +10 pp en las dos pasadas.
 4. **En los enjambres con confusión copiar siempre perjudica,** porque los residentes no reaccionan al depredador y sus giros no llevan información.
 5. **Conclusión provisional:** la falta de información social no parece un fallo de búsqueda; en estos regímenes la regla social sencilla paga poco o nada, y solo con oclusión. Para que pague haría falta que la señal de los vecinos sea más informativa (residentes que reaccionen más fuerte o antes) o que el costo de no ver sea mayor.
+
+### En curso: piloto `oc_klamser` (GitHub 48486211985, lanzado el 2026-12-10 06:17 UTC)
+
+Huida fija (`prey_reflex` 40 + arranque 2×) y costo de velocidad (0,2·v²); la red decide la respuesta a los vecinos (ve cercanía, rumbo y velocidad). Confusión + masa 2/6, 360°, 12 sectores; con oclusión y transparente, 12 réplicas × 1200 gen.
