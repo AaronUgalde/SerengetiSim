@@ -1,17 +1,18 @@
 {
  "name": "oc_dist",
- "_nota": "Paper 2, ronda con detección propia dependiente de la distancia (ray_pred_d50: P(ver al depredador) = 1/(1+(d/d50)^2), sorteo independiente por presa y paso) y oclusión física también para el depredador (pred_occlusion 1: la confusión solo cuenta presas no tapadas). Factores: confusión 0/1 × d50 ∞/60/30 × oclusión de la presa oc/tr. Base = oc_masa (masa 2/6, 24 sectores, 360°) + ray_heading 2 (rumbo y velocidad del vecino), sin reflejo ni costo. Pregunta: ¿con la detección propia degradada evoluciona dependencia de los vecinos, y más con oclusión? Medida: eval_lesion_fina.py, ray_lesion 16 e invasión.",
+ "_nota": "Paper 2, ronda que junta lo que mejor funcionó: confusión (enjambres, oc_heading), masa 2/6 (uso del depredador, oc_masa), ray_heading 2 (rumbo y velocidad del vecino), 24 sectores, 360°, más la detección propia dependiente de la distancia (ray_pred_d50: P(ver al depredador) = 1/(1+(d/d50)^2), sorteo independiente por presa y paso). Factores: presas 50/100 × d50 ∞/60/30 × oclusión de la presa oc/tr. Sin pred_occlusion (se probará aparte), sin reflejo ni costo. Pregunta: ¿con la detección propia degradada aparecen juntos enjambre y uso del depredador, y evoluciona dependencia de los vecinos, más con oclusión y con 100 presas? Medida: tabla_enjambres, eval_lesion_fina.py, ray_lesion 16 e invasión.",
  "config": "configs/olson.cfg",
  "replicates": 12,
  "gens": 1200,
  "pop": 60,
  "first_seed": 1,
  "conditions": {
-  "c0_dinf_oc": {
+  "n50_dinf_oc": {
    "set": {
     "controller": "rays",
     "pred_controller": "boids",
     "pred_const": 1,
+    "confusion": 1,
     "spawn_frac": 0.6,
     "prey_accel": 0.05,
     "pred_speed": 1.5,
@@ -21,16 +22,15 @@
     "prey_mass": 2,
     "pred_mass": 6,
     "ray_heading": 2,
-    "pred_occlusion": 1,
-    "confusion": 0,
     "ray_occlusion": 1
    }
   },
-  "c0_dinf_tr": {
+  "n50_dinf_tr": {
    "set": {
     "controller": "rays",
     "pred_controller": "boids",
     "pred_const": 1,
+    "confusion": 1,
     "spawn_frac": 0.6,
     "prey_accel": 0.05,
     "pred_speed": 1.5,
@@ -40,16 +40,15 @@
     "prey_mass": 2,
     "pred_mass": 6,
     "ray_heading": 2,
-    "pred_occlusion": 1,
-    "confusion": 0,
     "ray_occlusion": 0
    }
   },
-  "c0_d60_oc": {
+  "n50_d60_oc": {
    "set": {
     "controller": "rays",
     "pred_controller": "boids",
     "pred_const": 1,
+    "confusion": 1,
     "spawn_frac": 0.6,
     "prey_accel": 0.05,
     "pred_speed": 1.5,
@@ -59,17 +58,16 @@
     "prey_mass": 2,
     "pred_mass": 6,
     "ray_heading": 2,
-    "pred_occlusion": 1,
-    "confusion": 0,
     "ray_occlusion": 1,
     "ray_pred_d50": 60
    }
   },
-  "c0_d60_tr": {
+  "n50_d60_tr": {
    "set": {
     "controller": "rays",
     "pred_controller": "boids",
     "pred_const": 1,
+    "confusion": 1,
     "spawn_frac": 0.6,
     "prey_accel": 0.05,
     "pred_speed": 1.5,
@@ -79,17 +77,16 @@
     "prey_mass": 2,
     "pred_mass": 6,
     "ray_heading": 2,
-    "pred_occlusion": 1,
-    "confusion": 0,
     "ray_occlusion": 0,
     "ray_pred_d50": 60
    }
   },
-  "c0_d30_oc": {
+  "n50_d30_oc": {
    "set": {
     "controller": "rays",
     "pred_controller": "boids",
     "pred_const": 1,
+    "confusion": 1,
     "spawn_frac": 0.6,
     "prey_accel": 0.05,
     "pred_speed": 1.5,
@@ -99,17 +96,16 @@
     "prey_mass": 2,
     "pred_mass": 6,
     "ray_heading": 2,
-    "pred_occlusion": 1,
-    "confusion": 0,
     "ray_occlusion": 1,
     "ray_pred_d50": 30
    }
   },
-  "c0_d30_tr": {
+  "n50_d30_tr": {
    "set": {
     "controller": "rays",
     "pred_controller": "boids",
     "pred_const": 1,
+    "confusion": 1,
     "spawn_frac": 0.6,
     "prey_accel": 0.05,
     "pred_speed": 1.5,
@@ -119,17 +115,16 @@
     "prey_mass": 2,
     "pred_mass": 6,
     "ray_heading": 2,
-    "pred_occlusion": 1,
-    "confusion": 0,
     "ray_occlusion": 0,
     "ray_pred_d50": 30
    }
   },
-  "c1_dinf_oc": {
+  "n100_dinf_oc": {
    "set": {
     "controller": "rays",
     "pred_controller": "boids",
     "pred_const": 1,
+    "confusion": 1,
     "spawn_frac": 0.6,
     "prey_accel": 0.05,
     "pred_speed": 1.5,
@@ -139,55 +134,16 @@
     "prey_mass": 2,
     "pred_mass": 6,
     "ray_heading": 2,
-    "pred_occlusion": 1,
-    "confusion": 1,
-    "ray_occlusion": 1
-   }
-  },
-  "c1_dinf_tr": {
-   "set": {
-    "controller": "rays",
-    "pred_controller": "boids",
-    "pred_const": 1,
-    "spawn_frac": 0.6,
-    "prey_accel": 0.05,
-    "pred_speed": 1.5,
-    "pred_max_turn": 0.1047,
-    "ray_fov": 360,
-    "ray_n": 24,
-    "prey_mass": 2,
-    "pred_mass": 6,
-    "ray_heading": 2,
-    "pred_occlusion": 1,
-    "confusion": 1,
-    "ray_occlusion": 0
-   }
-  },
-  "c1_d60_oc": {
-   "set": {
-    "controller": "rays",
-    "pred_controller": "boids",
-    "pred_const": 1,
-    "spawn_frac": 0.6,
-    "prey_accel": 0.05,
-    "pred_speed": 1.5,
-    "pred_max_turn": 0.1047,
-    "ray_fov": 360,
-    "ray_n": 24,
-    "prey_mass": 2,
-    "pred_mass": 6,
-    "ray_heading": 2,
-    "pred_occlusion": 1,
-    "confusion": 1,
     "ray_occlusion": 1,
-    "ray_pred_d50": 60
+    "init_prey": 100
    }
   },
-  "c1_d60_tr": {
+  "n100_dinf_tr": {
    "set": {
     "controller": "rays",
     "pred_controller": "boids",
     "pred_const": 1,
+    "confusion": 1,
     "spawn_frac": 0.6,
     "prey_accel": 0.05,
     "pred_speed": 1.5,
@@ -197,17 +153,16 @@
     "prey_mass": 2,
     "pred_mass": 6,
     "ray_heading": 2,
-    "pred_occlusion": 1,
-    "confusion": 1,
     "ray_occlusion": 0,
-    "ray_pred_d50": 60
+    "init_prey": 100
    }
   },
-  "c1_d30_oc": {
+  "n100_d60_oc": {
    "set": {
     "controller": "rays",
     "pred_controller": "boids",
     "pred_const": 1,
+    "confusion": 1,
     "spawn_frac": 0.6,
     "prey_accel": 0.05,
     "pred_speed": 1.5,
@@ -217,17 +172,57 @@
     "prey_mass": 2,
     "pred_mass": 6,
     "ray_heading": 2,
-    "pred_occlusion": 1,
-    "confusion": 1,
     "ray_occlusion": 1,
+    "init_prey": 100,
+    "ray_pred_d50": 60
+   }
+  },
+  "n100_d60_tr": {
+   "set": {
+    "controller": "rays",
+    "pred_controller": "boids",
+    "pred_const": 1,
+    "confusion": 1,
+    "spawn_frac": 0.6,
+    "prey_accel": 0.05,
+    "pred_speed": 1.5,
+    "pred_max_turn": 0.1047,
+    "ray_fov": 360,
+    "ray_n": 24,
+    "prey_mass": 2,
+    "pred_mass": 6,
+    "ray_heading": 2,
+    "ray_occlusion": 0,
+    "init_prey": 100,
+    "ray_pred_d50": 60
+   }
+  },
+  "n100_d30_oc": {
+   "set": {
+    "controller": "rays",
+    "pred_controller": "boids",
+    "pred_const": 1,
+    "confusion": 1,
+    "spawn_frac": 0.6,
+    "prey_accel": 0.05,
+    "pred_speed": 1.5,
+    "pred_max_turn": 0.1047,
+    "ray_fov": 360,
+    "ray_n": 24,
+    "prey_mass": 2,
+    "pred_mass": 6,
+    "ray_heading": 2,
+    "ray_occlusion": 1,
+    "init_prey": 100,
     "ray_pred_d50": 30
    }
   },
-  "c1_d30_tr": {
+  "n100_d30_tr": {
    "set": {
     "controller": "rays",
     "pred_controller": "boids",
     "pred_const": 1,
+    "confusion": 1,
     "spawn_frac": 0.6,
     "prey_accel": 0.05,
     "pred_speed": 1.5,
@@ -237,9 +232,8 @@
     "prey_mass": 2,
     "pred_mass": 6,
     "ray_heading": 2,
-    "pred_occlusion": 1,
-    "confusion": 1,
     "ray_occlusion": 0,
+    "init_prey": 100,
     "ray_pred_d50": 30
    }
   }
