@@ -574,3 +574,7 @@ Huida fija (`prey_reflex` 40 + arranque 2×) y costo de velocidad (0,2·v²); la
 - **Tentativo:** la dirección oc > tr en la invasión se repite en dos pruebas (oc_masa regla 2, oc_klamser regla 3), siempre pequeña y no significativa; la copia social casi no paga porque la información propia casi siempre basta (el depredador oculto y cercano rara vez es el que mata).
 - **Siguiente idea:** hacer que la detección propia falle de forma independiente por presa y más con la distancia (P(ver) decreciente con d), en vez de dar la huida hecha.
 
+
+### En curso: ronda `oc_dist` (GitHub 48646448694, lanzada el 2026-12-10 21:00 UTC)
+
+Confusión + masa 2/6 + rumbo y velocidad del vecino, con detección propia dependiente de la distancia. Factores: 50/100 presas × d50 ∞/60/30 × oclusión/transparente; 12 réplicas × 1200 gen. (36 trabajos).
