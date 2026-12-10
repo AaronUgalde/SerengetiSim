@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "SwarmConfusion: replicating and extending Olson et al. on predator confusion and the evolution of swarming"
+type: software
+authors:
+  - family-names: "Ugalde Téllez"
+    given-names: "Aarón"
+    orcid: "https://orcid.org/0009-0005-5045-630X"
+    affiliation: "Instituto Politécnico Nacional, Escuela Superior de Cómputo (ESCOM)"
+repository-code: "https://github.com/AaronUgalde/SwarmConfusion"
+abstract: >-
+  A deterministic C++17 engine (native and WebAssembly) that replicates and extends
+  Olson et al. (2013, 2016) to test whether predator confusion is necessary for
+  prey swarming to evolve, and how the answer depends on the predator's
+  maneuverability and sensory information.
+keywords:
+  - artificial life
+  - evolutionary computation
+  - swarming
+  - predator confusion
+  - genetic algorithm
+references:
+  - type: article
+    authors:
+      - family-names: "Olson"
+        given-names: "Randal S."
+      - family-names: "Hintze"
+        given-names: "Arend"
+      - family-names: "Dyer"
+        given-names: "Fred C."
+      - family-names: "Knoester"
+        given-names: "David B."
+      - family-names: "Adami"
+        given-names: "Christoph"
+    title: "Predator confusion is sufficient to evolve swarming behaviour"
+    journal: "Journal of the Royal Society Interface"
+    year: 2013
+    doi: "10.1098/rsif.2013.0305"
