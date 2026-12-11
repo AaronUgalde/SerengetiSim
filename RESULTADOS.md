@@ -606,3 +606,7 @@ Huida fija (`prey_reflex` 40 + arranque 2×) y costo de velocidad (0,2·v²); la
 - **Seguro:** `near1` duele en 5–8 de 12 réplicas con oclusión, pero `les2+near1` duele igual, así que es cohesión (quitar a los vecinos en esos pasos deshace el grupo), no aviso; índice social ≈ 0 en todas. Duele más con oclusión simplemente porque ahí la lesión se aplica más a menudo (cerca-oculto 0,55–0,79 frente a 0–0,50).
 - **Conclusión:** degradar la detección propia no basta si la presa no necesita detectar al depredador. Ni la oclusión ni la detección por distancia crean dependencia social mientras la confusión haga del enjambre una defensa suficiente.
 
+
+### En curso: ronda `oc_social` (GitHub 48861350923, lanzada el 2026-12-11 19:44 UTC)
+
+Sin confusión, masa 2/6, depredador desde fuera a velocidad 2, rumbo, velocidad y arranque del vecino visibles. Factores: 50/100 presas × d50 ∞/30 × oclusión/transparente; 12 réplicas × 1200 gen. (24 trabajos).
