@@ -32,6 +32,7 @@ public:
     Action decide(const Perception& p, Agent& a, const Params& P, Rng& rng, float* trace) const override {
         int n = inner->trace_size();
         if (n <= 0) return inner->decide(p, a, P, rng, trace);
+        pred_d[a.id] = p.ray_pred_d;  // depredador visible más cercano (presa "rays"), para mostrar el reflejo
         auto& buf = traces[a.id];
         buf.resize(n);
         Action act = inner->decide(p, a, P, rng, buf.data());
@@ -40,6 +41,7 @@ public:
     }
     std::unique_ptr<Controller> inner;
     mutable std::unordered_map<int, std::vector<float>> traces;  // id de agente -> última traza
+    mutable std::unordered_map<int, float> pred_d;               // id de agente -> distancia al depredador visible
 };
 static TracingController* g_tracer[2] = {nullptr, nullptr};
 
@@ -150,12 +152,15 @@ API float* sim_brain(int i) {
 }
 
 // Estado de movimiento del agente i: [rapidez real, velocidad de giro real (rad/paso, solo con masa),
-// pasos de arranque restantes, pasos de periodo refractario, fracción de velocidad pedida (prey_accel)].
+// pasos de arranque restantes, pasos de periodo refractario, fracción de velocidad pedida (prey_accel),
+// distancia al depredador visible más cercano en su última percepción (presa "rays"; 1e9 = no lo ve, -1 = sin dato)].
 API float* sim_extra(int i) {
-    static float buf[5];
+    static float buf[6];
     if (!g_world || i < 0 || i >= (int)g_world->agents.size()) return nullptr;
     const Agent& a = g_world->agents[i];
     buf[0] = a.speed; buf[1] = a.omega; buf[2] = (float)a.burst_t; buf[3] = (float)a.burst_cd; buf[4] = a.vfrac;
+    buf[5] = -1;
+    if (auto* t = g_tracer[a.kind]) { auto it = t->pred_d.find(a.id); if (it != t->pred_d.end()) buf[5] = it->second; }
     return buf;
 }
 

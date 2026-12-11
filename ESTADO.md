@@ -211,6 +211,11 @@ gh run download <id> -D runs/gh_x/<id> -n resultados      # el artefacto "result
         - `oc_ruido`.
       - `oc_heading`: GitHub 48396183477 y 48450196485. Las típicas de las 6 condiciones, más hd_tr s1 (usa el rumbo para la cohesión) y hd_v3_oc s2 (la más densa); hd_oc s7 ya es la típica.
       - Prefijos: `ocm12_`, `ocop_`, `ocat_`, `ocsb_`, `ocru_`, `ochd_`. La típica es la mediana de densidad en `build/eval`.
+    - **Agregados (2026-12-11, tercera tanda, a pedido de la sesión del motor):** el visor reconoce `ray_heading 2` (también la velocidad del vecino): 61 entradas y 759 pesos con 12 sectores y arranque; 121 entradas y 1290 pesos con 24 sectores. El trazo ámbar del rumbo se alarga cuando el vecino va rápido. La lesión 16 quita rumbo y velocidad.
+      - `prey_reflex`: cruz roja sobre las presas en reflejo. `sim_extra` devuelve, en un sexto valor, la distancia al depredador visible de la última percepción; es solo lectura en `wasm_api.cpp`. `ray_pred_d50`, `prey_speed_cost` y `pred_occlusion` salen en «Configuración en uso». No hacen falta en el visor más allá de eso: es el mismo motor compilado y sortea igual.
+      - `oc_klamser` (oc_klamser + oc_klamser_var): las típicas de las 20 condiciones, más la más densa de costo0_oc (s1). Prefijo `ockl_`.
+      - `oc_dist`: las típicas de las 12 condiciones, más el enjambre más denso de n100_dinf_oc (s7). Prefijo `ocdi_`.
+      - Auditoría: las 34 variantes contra `build/eval`, con 20 partidas (detalle en el commit).
 
 ## 8. Trampas conocidas
 
