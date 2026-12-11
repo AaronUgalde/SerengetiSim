@@ -575,6 +575,34 @@ Huida fija (`prey_reflex` 40 + arranque 2×) y costo de velocidad (0,2·v²); la
 - **Siguiente idea:** hacer que la detección propia falle de forma independiente por presa y más con la distancia (P(ver) decreciente con d), en vez de dar la huida hecha.
 
 
-### En curso: ronda `oc_dist` (GitHub 48646448694, lanzada el 2026-12-10 21:00 UTC)
+### 2026-12-11 · `oc_dist`: detección por distancia + confusión + masa + rumbo del vecino
 
-Confusión + masa 2/6 + rumbo y velocidad del vecino, con detección propia dependiente de la distancia. Factores: 50/100 presas × d50 ∞/60/30 × oclusión/transparente; 12 réplicas × 1200 gen. (36 trabajos).
+**Pregunta:** juntando lo que mejor funcionó (confusión → enjambres; masa 2/6 → uso del depredador; `ray_heading 2`) y degradando la detección propia con la distancia (`ray_pred_d50`), ¿aparecen juntos enjambre y uso del depredador, y evoluciona dependencia de los vecinos?
+
+**Corrida:** GitHub 48646448694 (etapa 1) → 48788556040 (etapa 4, artefacto completo). 50/100 presas × d50 ∞/60/30 × oclusión/transparente; 12 réplicas × 1200 gen. Se bajó también la etapa 3 de `oc_klamser_var` (48644461366): `n100_oc` 0/12 y `n100_tr` 1/12 enjambres, densidad 3,2–3,4.
+
+| condición | enjambres | dens. | superv. intacta | near1 | near2 | les2 | les2+near1 | usa al depredador (les2 > 3) | near1 duele (> 3) | índice social | cerca-oculto |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| n50_dinf_oc | 10/12 | 5,89 | 37,6 | 35,5 | 33,4 | 37,8 | 34,8 | 1/12 | 5/12 | +0,08° | 0,55 |
+| n50_dinf_tr | 7/12 | 5,69 | 37,6 | 37,7 | 32,1 | 37,1 | 37,1 | 0/12 | 0/12 | −1,07° | 0 |
+| n50_d60_oc | 8/12 | 5,05 | 38,4 | 34,9 | 36,8 | 37,6 | 34,9 | 1/12 | 6/12 | −0,01° | 0,65 |
+| n50_d60_tr | 11/12 | 6,30 | 37,7 | 36,2 | 34,6 | 37,7 | 37,0 | 0/12 | 1/12 | +0,08° | 0,23 |
+| n50_d30_oc | 9/12 | 6,15 | 37,5 | 32,9 | 36,0 | 37,1 | 32,7 | 0/12 | 8/12 | −0,05° | 0,76 |
+| n50_d30_tr | 10/12 | 6,06 | 38,1 | 36,4 | 35,4 | 38,3 | 35,9 | 0/12 | 4/12 | +0,01° | 0,48 |
+| n100_dinf_oc | 11/12 | 9,67 | 87,6 | 82,0 | 82,0 | 87,8 | 81,8 | 0/12 | 8/12 | −0,04° | 0,73 |
+| n100_dinf_tr | 10/12 | 6,89 | 83,5 | 83,7 | 78,2 | 83,5 | 83,5 | 0/12 | 0/12 | −1,92° | 0 |
+| n100_d60_oc | 10/12 | 8,62 | 87,8 | 82,1 | 84,1 | 87,6 | 81,4 | 1/12 | 8/12 | 0,00° | 0,78 |
+| n100_d60_tr | 10/12 | 7,97 | 84,3 | 83,4 | 80,1 | 84,1 | 84,4 | 1/12 | 1/12 | +0,02° | 0,25 |
+| n100_d30_oc | 8/12 | 6,70 | 83,9 | 80,0 | 81,9 | 84,3 | 80,3 | 1/12 | 6/12 | −0,03° | 0,79 |
+| n100_d30_tr | 8/12 | 7,33 | 85,1 | 81,8 | 81,1 | 85,0 | 82,5 | 0/12 | 5/12 | +0,04° | 0,50 |
+
+(`runs/oc_dist_lesion_fina.txt`; 10 rep. por evaluación.)
+
+**Invasión** (100 rep., `runs/oc_dist_invasion.txt`): regla 2 (copiar el giro del vecino cuando no se ve al depredador) perjudica fuerte en todas: −10 a −25 pp, más en d30; control regla 0 ≈ 0. La regla 3 no aplica porque sin `prey_burst` nadie arranca.
+
+**Interpretación:**
+- **Seguro:** enjambres en 7–11 de 12 réplicas en todas las condiciones (densidad 5–10); con 100 presas y oclusión, el más denso (9,7).
+- **Seguro:** las presas siguen sin usar al depredador: `les2` no cambia la supervivencia (≤ 1/12 réplicas por condición). La detección por distancia no rompe la exclusión entre los eslabones 1 y 2: con confusión, la defensa es el enjambre y el depredador sobra.
+- **Seguro:** `near1` duele en 5–8 de 12 réplicas con oclusión, pero `les2+near1` duele igual, así que es cohesión (quitar a los vecinos en esos pasos deshace el grupo), no aviso; índice social ≈ 0 en todas. Duele más con oclusión simplemente porque ahí la lesión se aplica más a menudo (cerca-oculto 0,55–0,79 frente a 0–0,50).
+- **Conclusión:** degradar la detección propia no basta si la presa no necesita detectar al depredador. Ni la oclusión ni la detección por distancia crean dependencia social mientras la confusión haga del enjambre una defensa suficiente.
+
