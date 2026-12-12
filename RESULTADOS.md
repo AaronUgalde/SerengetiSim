@@ -607,6 +607,20 @@ Huida fija (`prey_reflex` 40 + arranque 2×) y costo de velocidad (0,2·v²); la
 - **Conclusión:** degradar la detección propia no basta si la presa no necesita detectar al depredador. Ni la oclusión ni la detección por distancia crean dependencia social mientras la confusión haga del enjambre una defensa suficiente.
 
 
-### En curso: ronda `oc_social` (GitHub 48861350923, lanzada el 2026-12-11 19:44 UTC)
+### Ronda `oc_social`, mitad n50 (GitHub 48861350923 → 48910450335; bajada el 2026-12-12)
 
-Sin confusión, masa 2/6, depredador desde fuera a velocidad 2, rumbo, velocidad y arranque del vecino visibles. Factores: 50/100 presas × d50 ∞/30 × oclusión/transparente; 12 réplicas × 1200 gen. (24 trabajos).
+Sin confusión, masa 2/6, depredador desde fuera a velocidad 2, rumbo, velocidad y arranque del vecino visibles. Factores: 50/100 presas × d50 ∞/30 × oclusión/transparente; 12 réplicas × 1200 gen. (24 trabajos). Las 48 semillas n50 terminaron en la etapa 2; las n100 seguían corriendo (etapa 2, 48910450335) al bajar esto.
+
+| condición | enjambres | densidad | superv. intacta | `les2` | duele `les2` (> 1,5) | `near1` | índice social |
+|---|---|---|---|---|---|---|---|
+| n50_d30_oc | 0/12 | 0,87 | 21,8 | 18,3 | 9/12 | −0,03 | +0,06 ± 0,07 |
+| n50_d30_tr | 1/12 | 1,26 | 21,2 | 18,2 | 8/12 | −0,49 | −0,03 ± 0,05 |
+| n50_dinf_oc | 1/12 | 1,59 | 23,2 | 18,3 | 10/12 | −0,78 | −0,15 ± 0,12 |
+| n50_dinf_tr | 0/12 | 0,84 | 24,0 | 19,6 | 10/12 | −0,07 | −0,11 ± 0,10 |
+
+Invasión (100 partidas, umbral 0,08), regla − control, en pp: d30_oc r2 −0,7 ± 1,2, r3 −1,5 ± 1,0; d30_tr r2 −3,3 ± 2,2, r3 −1,2 ± 1,1; dinf_oc r2 −1,0 ± 1,5, r3 −1,7 ± 1,0; dinf_tr r2 −0,9 ± 1,1, r3 −0,5 ± 0,9. Archivos: `runs/oc_social_n50_lesion_fina.txt`, `runs/oc_social_n50_invasion.txt`.
+
+- **Nuevo y seguro:** por primera vez con presas `rays` sin reflejo, la presa usa al depredador. Quitarle esa entrada (`les2`) le cuesta 3–5 supervivientes, en 37 de 48 réplicas. Al quitar la confusión se consigue el eslabón 2.
+- **Seguro:** sin confusión tampoco hay enjambre (2/48), así que el eslabón 1 se pierde. Los dos siguen siendo excluyentes, ahora en el otro sentido.
+- **Seguro:** no hay dependencia social. `near1` no duele en promedio, el índice social es ≈ 0 en las cuatro condiciones, y copiar el giro o el sobresalto del vecino no da ventaja: todas las reglas quedan entre −3 y 0 pp. Sin vecinos cerca no hay de quién aprender, aunque las presas sí reaccionen al depredador.
+- **Conclusión provisional:** para la información social hacen falta las dos cosas a la vez: grupo (que aquí exigía confusión) y uso del depredador (que la confusión anulaba). Siguiente paso propuesto: cohesión fija regalada, más detección propia corta, sin confusión; y "Klamser ligero" como control positivo.
