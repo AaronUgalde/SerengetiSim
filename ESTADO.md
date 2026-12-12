@@ -14,7 +14,7 @@ Actualizado el 2026-12-08. Este documento basta para retomar el proyecto en otro
 - **Carpeta local:** `/Users/huron/proyects/SwarmConfusion`.
 - **Motor:** C++17 determinista (RNG xoshiro256**). Compila a nativo (`build/olson`, `build/eval`) y a WebAssembly (`viewer/sim.js` y `viewer/sim.wasm`).
 - **Análisis:** Python con la biblioteca estándar únicamente (sin numpy).
-- **Objetivo actual: paper 1 para ALIFE 2027** (Praga, 19–23 de julio de 2027; la convocatoria aún no sale, el plazo de full papers suele ser en marzo–abril; formato de 2026: 3–8 páginas sin referencias). Pregunta: **¿es necesaria la confusión para que evolucione el enjambre?** Respuesta: depende de la información y del giro del depredador (sección 5). Ver el plan en la sección 9.
+- **Objetivo actual: paper 1 para ALIFE 2027** (Praga, 19–23 de julio de 2027; convocatoria publicada el 10 dic 2026: full papers ≤ 8 páginas sin referencias, **doble ciego**, plazo **21 feb 2027 AoE**; propuesta consensuada en `research_notes/propuesta_alife2027.md`). Pregunta: **¿es necesaria la confusión para que evolucione el enjambre?** Respuesta: depende de la información y del giro del depredador (sección 5). Ver el plan en la sección 9.
 - **Después: paper 2 (oclusión visual),** decidido con el usuario el 2026-12-07; ver la sección 10.
 
 ## 2. Preferencias del usuario (respetarlas)
@@ -296,6 +296,10 @@ gh run download <id> -D runs/gh_x/<id> -n resultados      # el artefacto "result
   - `les2` duele en 37/48: por primera vez la presa usa al depredador.
   - Enjambres 2/48.
   - Índice social ≈ 0; invasión: ninguna regla de copia da ventaja.
-  - Detalle en RESULTADOS. Falta bajar n100 al terminar la etapa 2 (o la 3).
+  - Detalle en RESULTADOS.
+- **`oc_social` n100 bajada (2026-12-12; etapa 3 48941603741, ronda completa 96/96):**
+  - Igual que n50: usa al depredador, sin enjambre (3/48), índice social ≈ 0.
+  - Único indicio: invasión regla 2 en `n100_d30_oc`, +1,1 ± 0,8 pp con 200 partidas; no significativo.
+  - Siguiente propuesto (pendiente de aprobación): cohesión fija + detección corta sin confusión, y "Klamser ligero" como control positivo.
 - **Métrica:** reportar la reacción como intacta − `ray_lesion 2`, porque el movimiento en grupo da una línea base distinta de cero.
 - **Pendiente menor:** agregar dos configuraciones `rays` (oclusión y transparente corto) al arreglo `CFGS` de `scripts/regresion.sh`; pasaría a 13/13.

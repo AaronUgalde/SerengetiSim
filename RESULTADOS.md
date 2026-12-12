@@ -607,7 +607,7 @@ Huida fija (`prey_reflex` 40 + arranque 2×) y costo de velocidad (0,2·v²); la
 - **Conclusión:** degradar la detección propia no basta si la presa no necesita detectar al depredador. Ni la oclusión ni la detección por distancia crean dependencia social mientras la confusión haga del enjambre una defensa suficiente.
 
 
-### Ronda `oc_social`, mitad n50 (GitHub 48861350923 → 48910450335; bajada el 2026-12-12)
+### Ronda `oc_social` (GitHub 48861350923 → 48910450335 → 48941603741; bajada el 2026-12-12)
 
 Sin confusión, masa 2/6, depredador desde fuera a velocidad 2, rumbo, velocidad y arranque del vecino visibles. Factores: 50/100 presas × d50 ∞/30 × oclusión/transparente; 12 réplicas × 1200 gen. (24 trabajos). Las 48 semillas n50 terminaron en la etapa 2; las n100 seguían corriendo (etapa 2, 48910450335) al bajar esto.
 
@@ -623,4 +623,19 @@ Invasión (100 partidas, umbral 0,08), regla − control, en pp: d30_oc r2 −0,
 - **Nuevo y seguro:** por primera vez con presas `rays` sin reflejo, la presa usa al depredador. Quitarle esa entrada (`les2`) le cuesta 3–5 supervivientes, en 37 de 48 réplicas. Al quitar la confusión se consigue el eslabón 2.
 - **Seguro:** sin confusión tampoco hay enjambre (2/48), así que el eslabón 1 se pierde. Los dos siguen siendo excluyentes, ahora en el otro sentido.
 - **Seguro:** no hay dependencia social. `near1` no duele en promedio, el índice social es ≈ 0 en las cuatro condiciones, y copiar el giro o el sobresalto del vecino no da ventaja: todas las reglas quedan entre −3 y 0 pp. Sin vecinos cerca no hay de quién aprender, aunque las presas sí reaccionen al depredador.
+
+**Mitad n100 (etapa 3 48941603741, bajada el 2026-12-12; 96/96 semillas):**
+
+| condición | enjambres | densidad | superv. intacta | `les2` | duele `les2` (> 3) | `near1` | índice social |
+|---|---|---|---|---|---|---|---|
+| n100_d30_oc | 0/12 | 1,60 | 61,4 | 59,9 | 5/12 | +0,09 | +0,00 ± 0,03 |
+| n100_d30_tr | 1/12 | 2,55 | 61,5 | 59,3 | 5/12 | −0,28 | +0,02 ± 0,03 |
+| n100_dinf_oc | 1/12 | 2,34 | 63,0 | 58,8 | 9/12 | +0,55 | +0,14 ± 0,08 |
+| n100_dinf_tr | 1/12 | 2,67 | 60,9 | 57,5 | 6/12 | −0,05 | −0,15 ± 0,36 |
+
+Invasión (100 partidas), regla − control, en pp: d30_oc r2 +1,7 ± 0,9, r3 −0,6 ± 0,7; d30_tr r2 −0,1 ± 2,4, r3 −0,6 ± 1,3; dinf_oc r2 −0,0 ± 0,7, r3 −0,6 ± 0,7; dinf_tr r2 +0,2 ± 1,1, r3 −0,3 ± 0,6. Repetido d30 con 200 partidas: oc r2 +1,1 ± 0,8 (7/12 positivas), tr +0,0 ± 2,2. Archivos: `runs/oc_social_n100_lesion_fina.txt`, `runs/oc_social_n100_invasion.txt`, `runs/oc_social_n100_d30_invasion_200.txt`.
+
+- **Seguro:** con 100 presas, igual que con 50. La presa usa al depredador (`les2` cuesta 1,5–4 de 100 supervivientes); no hay enjambre (3/48) ni índice social.
+- **Indicio débil, no significativo:** solo `n100_d30_oc` (oclusión + detección por distancia, la condición predicha) da ventaja a la regla 2, copiar el giro sin ver al depredador. Con 200 partidas queda en +1,1 ± 0,8 pp, a ~1,4 errores estándar, y es 1 de 8 pruebas.
+
 - **Conclusión provisional:** para la información social hacen falta las dos cosas a la vez: grupo (que aquí exigía confusión) y uso del depredador (que la confusión anulaba). Siguiente paso propuesto: cohesión fija regalada, más detección propia corta, sin confusión; y "Klamser ligero" como control positivo.
